@@ -1,32 +1,32 @@
 {
- "at": "2026-12-25T17:32:09.831Z",
- "photos": 42,
+ "at": "2026-12-25T18:08:21.804Z",
+ "photos": 281,
  "foundNothing": 0,
  "severalItems": 0,
- "category": "41/42 (98%)",
+ "category": "280/281 (100%)",
  "categoryByGroup": {
-  "top": "3/3",
-  "outerwear": "3/3",
-  "pants": "3/3",
-  "shorts": "3/3",
-  "skirt": "3/3",
+  "top": "129/130",
+  "outerwear": "52/52",
+  "pants": "55/55",
+  "shorts": "14/14",
+  "skirt": "4/4",
   "shoes": "3/3",
   "bags": "3/3",
   "boots": "3/3",
   "jewellery": "3/3",
-  "sandals": "2/3",
+  "sandals": "2/2",
   "hats": "3/3",
   "ties": "3/3",
   "eyewear": "3/3",
   "watches": "3/3"
  },
  "categoryMisses": [
-  "abo-B07QDS9KTF White flat sandal: source sandals, got Headband"
+  "cd-0bd7a506-9042-4dfc-b061-0a8279c887bb Black open cardigan: source top, got Cardigan"
  ],
- "genderSourceStated": 24,
- "genderExact": "13/24 (54%)",
- "genderOpposite": "0/24 (0%)",
- "genderNotSure": "0/24 (0%)",
+ "genderSourceStated": 23,
+ "genderExact": "13/23 (57%)",
+ "genderOpposite": "0/23 (0%)",
+ "genderNotSure": "0/23 (0%)",
  "genderSourceByAnswer": {
   "Male": {
    "Unisex": 9,
@@ -34,7 +34,7 @@
   },
   "Female": {
    "Female": 6,
-   "Unisex": 2
+   "Unisex": 1
   },
   "Unisex": {
    "Unisex": 3
@@ -44,6 +44,6 @@
  "materialAnswered": "17/17 (100%)",
  "materialCorrectWhenAnswered": "11/17 (65%)",
  "materialMistakesFlagged": "4/6 (67%)",
- "averageConfidence": 0.87,
- "medianMs": 3277
+ "averageConfidence": 0.86,
+ "medianMs": 3695
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import './approved.css'
 import './app.css'
 import './ai.css'
+import './dashboard.css'
 
 export const metadata: Metadata = {
   title: 'PAKAI · Your closet, your style',

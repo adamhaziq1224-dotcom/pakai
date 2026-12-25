@@ -1,0 +1,34 @@
+/* Dashboard opened from the PAKAI logo. */
+#pakai header .logo{font-size:inherit;border-radius:12px}
+#pakai header .logo:disabled{opacity:1}
+#pakai .dashVeil{z-index:8;animation:dash-fade .2s}
+#pakai .dashboard{position:absolute;inset:0 auto 0 0;z-index:9;width:min(91%,400px);background:var(--paper);border-radius:0 28px 28px 0;box-shadow:0 0 34px #23141c40;display:flex;flex-direction:column;overflow:hidden;animation:dash-in .24s ease-out}
+@keyframes dash-in{from{transform:translateX(-100%)}}
+@keyframes dash-fade{from{opacity:0}}
+#pakai .dashBody{flex:1;min-height:0;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 20px;overscroll-behavior:contain}
+#pakai .dashTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:12px}
+#pakai .dashTop button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--g)}
+#pakai .dashTop h2{flex:1;font-size:22px}
+#pakai .dashLogo{display:flex;align-items:center;font-size:24px;font-weight:700;letter-spacing:1.5px;color:var(--g)}
+#pakai .dashLogo svg{width:29px;height:29px;margin-right:8px}
+#pakai .dashLogo em{font-style:normal;color:#e2703a}
+#pakai .dashboard h2{letter-spacing:-.7px}
+#pakai .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0 18px}
+#pakai .stat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:22px;padding:15px 16px;box-shadow:0 2px 8px #2e14230d}
+#pakai .stat svg{width:23px;height:23px;color:var(--g)}
+#pakai .stat b{font-size:29px;line-height:1.25;letter-spacing:-1px;margin-top:4px}
+#pakai .stat span{font-size:13px;line-height:1.35;color:#6c5a65}
+#pakai .dashLine{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:8px 0;min-height:60px}
+#pakai .dashLine>span:nth-child(2){flex:1;min-width:0}
+#pakai .dashLine>span b{display:block;font-size:15.5px;line-height:1.3}
+#pakai .dashLine small{display:block;font-weight:400;color:#6c5a65}
+#pakai .dashLine>svg{color:#6c5a65}
+#pakai .badge{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--mint);color:var(--g)}
+#pakai .dashFoot{background:#fff;border-radius:26px 26px 0 0;padding:10px 16px max(12px,env(safe-area-inset-bottom));box-shadow:0 -3px 14px #2e142310}
+#pakai .setting{background:#fff;border-radius:22px;padding:16px;margin-bottom:12px}
+#pakai .setting p{font-size:13px;margin:5px 0 10px}
+#pakai .setting .chips{margin:0}
+#pakai .setting .chips button{min-height:44px;padding:8px 14px;font-size:14px}
+#pakai .setting .switch{background:#f3eaee;margin:8px 0 0}
+#pakai .setting .settingNote{margin:11px 0 0;color:#4d3345}
+#pakai .setting .models{margin:12px 0 0}

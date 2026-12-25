@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { AI_TABS, TABS } from '@/lib/i18n'
 import { AppProvider, useApp, type View } from './AppContext'
 import { CreditsPage } from './CreditsPage'
+import { Dashboard } from './Dashboard'
 import { DetailSheet } from './Outfits'
 import { Browse, HomePage, SamplesGrid } from './HomePage'
 import { PakaiPage } from './PakaiPage'
@@ -29,7 +30,10 @@ function PreviewControls({ size, setSize }: { size: number; setSize: (i: number)
 }
 function Screen({ preview }: { preview: boolean }) {
   const app = useApp(), { view, stack, ready, lang, viewer, message, storageError, t, tx, go, push, plan, aiTab, settings } = app, asking = ready && settings.fashion === null
-  const [size, setSize] = useState(1), [filter, setFilter] = useState(-1)
+  const [size, setSize] = useState(1), [filter, setFilter] = useState(-1), [dashboard, setDashboard] = useState(false), covered = !!viewer || dashboard
+  const logo = useRef<HTMLButtonElement>(null)
+  // The header cannot take focus until the dashboard is gone.
+  const closeDashboard = () => { setDashboard(false); requestAnimationFrame(() => logo.current?.focus({ preventScroll: true })) }
   const main = useRef<HTMLElement>(null), positions = useRef(new Map<string, number>())
   // A form and its result are separate screens, so each starts at the top.
   const key = viewKey(view, stack.length) + (view.page === 2 && view.kind === 'root' ? `|${aiTab}|${plan ? plan.status : 'form'}` : ''), current = useRef(key)
@@ -46,16 +50,17 @@ function Screen({ preview }: { preview: boolean }) {
       {preview && <PreviewControls size={size} setSize={setSize} />}
       <div className="phone" style={preview ? { width: `min(100%,${SIZES[size][0]}px)`, height: SIZES[size][1] } : undefined}>
         {preview && <div className="status row" aria-hidden="true"><span>9:41</span><span>▂▄▆█　▰</span></div>}
-        <header className="row" inert={!!viewer}>
-          <b aria-label="PAKAI"><Icon name="hanger" />P<em>A</em>KAI</b><span>{t('Your closet, your style', 'Almari anda, gaya anda')}</span>
-          <button type="button" aria-label={t('Language: English. Switch to Bahasa Melayu', 'Bahasa: Melayu. Tukar kepada English')} onClick={() => app.patchSettings({ lang: lang === 'ms' ? 'en' : 'ms' })}>{lang === 'ms' ? 'BM' : 'EN'}</button>
+        <header className="row" inert={covered}>
+          <button ref={logo} type="button" className="logo" aria-haspopup="dialog" aria-label={t('PAKAI. Open my dashboard', 'PAKAI. Buka papan pemuka saya')} disabled={!ready || asking} onClick={() => setDashboard(true)}><b><Icon name="hanger" />P<em>A</em>KAI</b></button><span>{t('Your closet, your style', 'Almari anda, gaya anda')}</span>
+          <button type="button" className="langButton" aria-label={t('Language: English. Switch to Bahasa Melayu', 'Bahasa: Melayu. Tukar kepada English')} onClick={() => app.patchSettings({ lang: lang === 'ms' ? 'en' : 'ms' })}>{lang === 'ms' ? 'BM' : 'EN'}</button>
         </header>
-        <main ref={main} inert={!!viewer} onScroll={e => { positions.current.set(current.current, e.currentTarget.scrollTop) }}>
+        <main ref={main} inert={covered} onScroll={e => { positions.current.set(current.current, e.currentTarget.scrollTop) }}>
           {storageError && <div className="notice row" role="alert"><span>{t('Storage unavailable or full. Changes last this session only.', 'Storan penuh atau tidak tersedia. Perubahan untuk sesi ini sahaja.')}</span><button type="button" aria-label={t('Dismiss', 'Tutup')} onClick={app.dismissStorageError}>×</button></div>}
           {asking ? <FashionStep /> : ready && page}
         </main>
-        <nav inert={!!viewer || asking} aria-label={t('Main', 'Utama')}>{TABS.map((tab, i) => <button key={i} type="button" className={i === view.page ? 'active' : ''} aria-current={i === view.page ? 'page' : undefined} onClick={() => open(i)}><Icon name={TAB_ICONS[i]} />{tx(tab)}</button>)}</nav>
+        <nav inert={covered || asking} aria-label={t('Main', 'Utama')}>{TABS.map((tab, i) => <button key={i} type="button" className={i === view.page ? 'active' : ''} aria-current={i === view.page ? 'page' : undefined} onClick={() => open(i)}><Icon name={TAB_ICONS[i]} />{tx(tab)}</button>)}</nav>
         {viewer && <DetailSheet raw={viewer} />}
+        {dashboard && <Dashboard close={closeDashboard} openTab={open} />}
         <div role="status" className="toast" hidden={!message}>{message && tx(message)}</div>
       </div>
     </div>
