@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PAKAI</string>
+    <color name="paper">#F7F4F1</color>
+    <color name="plum">#582944</color>
+    <style name="Theme.Pakai" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/plum</item>
+        <item name="android:colorAccent">@color/plum</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

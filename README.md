@@ -7,6 +7,7 @@ Your closet, your style. A mobile-first wardrobe and outfit app in English and B
 | `app/` | The Next.js app, dataset importer and tests |
 | `dataset/` | PAKAI Studio 320: men's and women's clothes with their ready outfits |
 | `app/public/catalog/` | The Outfit Library built from the dataset |
+| `android/` | The Android app. Build steps are in `android/README.md` |
 | `design/` | Design examples |
 | `models/` | HD photos of the two PAKAI models (AI-generated) |
 | `reference/` | Files of the approved prototype |

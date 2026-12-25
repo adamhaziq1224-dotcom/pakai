@@ -767,3 +767,15 @@ test('an outfit from the library alone carries the reminder', async ({ page }) =
   const missing = await page.locator('.planResult .closetStatus').innerText(), [ready, all] = missing.match(/(\d+)\/(\d+)/)!.slice(1).map(Number)
   await expect(page.locator('.notOwnedList button')).toHaveCount(all - ready)
 })
+
+test('a tall phone photo stays inside its box on Upload', async ({ page }) => {
+  await open(page, true)
+  await tab(page, 'Upload')
+  const photo = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1600; c.getContext('2d')!.fillRect(0, 0, 900, 1600); return c.toDataURL('image/jpeg').split(',')[1] })
+  await page.locator('#gallery').setInputFiles({ name: 'tall.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') })
+  await expect(page.locator('.drop img')).toBeVisible()
+  const box = (await page.locator('.drop').boundingBox())!, image = (await page.locator('.drop img').boundingBox())!, take = (await button(page, 'Retake photo').boundingBox())!
+  expect(image.y).toBeGreaterThanOrEqual(box.y)
+  expect(image.y + image.height).toBeLessThanOrEqual(box.y + box.height)
+  expect(take.y).toBeGreaterThanOrEqual(box.y + box.height)
+})

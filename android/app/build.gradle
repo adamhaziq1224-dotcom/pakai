@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace = 'com.pakai.app'
+    compileSdk = 37
+    buildToolsVersion = '36.0.0'
+    defaultConfig {
+        applicationId = 'com.pakai.app'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1.0'
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            // For direct installs only. The Play Store needs the owner's own signing key.
+            signingConfig = signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds = false }
+}
+
+/** The interface comes from ../web/build.mjs, so an APK can never be built without it. */
+tasks.register('checkWeb') {
+    def page = file('src/main/assets/www/index.html')
+    doLast { if (!page.exists()) throw new GradleException('Run "node android/web/build.mjs" first.') }
+}
+tasks.named('preBuild') { dependsOn 'checkWeb' }
