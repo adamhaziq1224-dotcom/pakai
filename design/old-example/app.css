@@ -1,0 +1,47 @@
+/* Additions to the approved styles: full-screen layout, accessibility and new states. */
+html,body{height:100%}
+body{overflow-x:hidden}
+#pakai.live{border-radius:0;background:transparent}
+#pakai.live .stage{padding:0;min-height:0;height:100dvh;align-items:stretch}
+#pakai.live .phone{width:min(100%,456px);height:100dvh;border:0;border-radius:0;box-shadow:none}
+#pakai.live header{margin-top:max(8px,env(safe-area-inset-top))}
+#pakai.live nav{margin-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(min-width:661px) and (min-height:700px){
+  #pakai.live .stage{align-items:center}
+  #pakai.live .phone{height:min(100dvh - 32px,920px);border-radius:28px;box-shadow:0 8px 32px #42173012}
+}
+#pakai main{min-width:0;overflow-x:hidden}
+#pakai :focus-visible{outline:3px solid #a14d7c;outline-offset:2px}
+#pakai header :focus-visible{outline-color:#ffb48e}
+#pakai .reading:focus-visible{outline-offset:-3px}
+#pakai h2.h3{font-size:18px;letter-spacing:-.5px;font-weight:600}
+#pakai main .heading h2.h3{font-size:19px;font-weight:bold}
+#pakai .closetBox h2.h3{font-size:18px}
+#pakai h3.field{font-size:inherit;letter-spacing:0;font-weight:700;margin:18px 0 7px}
+#pakai button:disabled{cursor:default;opacity:.65}
+#pakai .portrait{display:block}
+#pakai .blank{display:grid;place-items:center;background:#efe2e8;color:var(--g)}
+#pakai .blank svg{width:42%;height:42%;opacity:.6}
+#pakai .cover .blank svg{width:26%;height:26%}
+#pakai .pinned{display:block;font-size:11px}
+#pakai .actions .outline,#pakai .actions .primary{margin:0}
+#pakai .fixed{display:block;margin:10px auto 0;text-align:center}
+#pakai .planResult>.fixed{margin:0 0 8px;text-align:left}
+#pakai .transfer{text-align:center;margin-top:9px}
+#pakai .source{margin:10px 0 0;font-size:12px}
+#pakai .removed{display:block;font-weight:400}
+#pakai .explain{border-top:1px solid #ede5e8;margin-top:12px;padding-top:12px}
+#pakai .explain p{margin:4px 0 6px}
+#pakai .explain .muted{font-size:12px}
+#pakai .loading{display:grid;justify-items:center;text-align:center;padding:38px 20px}
+#pakai .loading>svg{width:34px;height:34px;color:var(--g);animation:pakai-pulse 1.4s ease-in-out infinite;margin-bottom:10px}
+@keyframes pakai-pulse{50%{opacity:.35;transform:scale(.88)}}
+#pakai .notice{background:#fdeadd;color:#5e2a12;border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:13px}
+#pakai .notice button{font-size:20px;line-height:1;padding:4px 8px}
+#pakai .editPhoto{width:150px;margin:12px auto}
+#pakai main input[type=color]+*{margin:0}
+#pakai .spot{touch-action:pan-y}
+/* Comfortable touch targets for compact text buttons, without moving the layout. */
+#pakai .link,#pakai .dots button,#pakai header button{position:relative}
+#pakai .link::after,#pakai header button::after{content:"";position:absolute;inset:-9px -6px}
+@media(prefers-reduced-motion:reduce){#pakai *{animation:none!important;scroll-behavior:auto!important}}

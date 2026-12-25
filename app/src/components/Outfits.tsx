@@ -1,23 +1,25 @@
 'use client'
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import { CATALOG } from '@/lib/data/catalog'
 import { failureText } from '@/lib/api'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { MODEL_PHOTOS, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
+import { exactPhoto, modelCrop, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
 import type { Outfit, OutfitInput } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
 import { Icon, ModelSwitch, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** One of the two approved models. The photo never claims to show the outfit. */
-export function Inspiration() {
-  const { model, t, tx } = useApp()
-  return (
-    <figure className="inspiration">
-      <img src={MODEL_PHOTOS[model].photo} alt={`${tx(TAGS[model])} · ${t('AI model', 'Model AI')}`} loading="lazy" />
-      <figcaption><b>{t('Styling inspiration', 'Inspirasi gaya')}</b>{t('AI-generated model. The clothes differ from this outfit.', 'Model dijana AI. Pakaian berbeza daripada gaya ini.')}</figcaption>
-    </figure>
-  )
+/** The chosen model full length, in the photo closest to this outfit. */
+function ModelShot({ o, hidden }: { o: Outfit; hidden?: boolean }) {
+  const { model, t, tx } = useApp(), label = `${tx(TAGS[model])} · ${t('AI model, styling inspiration', 'Model AI, inspirasi gaya')}`
+  return <span {...(hidden ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className={'portrait ' + (model === 1 ? 'man' : 'woman')} style={modelCrop(o) as CSSProperties} />
+}
+/** The cover photo. A label says so whenever the model wears something else. */
+export function Scene({ o }: { o: Outfit }) {
+  const { model, t } = useApp(), index = exactPhoto(o, model)
+  if (o.pieces.length < 2) return <FlatLay o={o} />
+  if (index >= 0) return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
+  return <><span className="featureCrop"><ModelShot o={o} hidden /></span><span className="inspo">{t('Styling inspiration', 'Inspirasi gaya')}</span></>
 }
 /** The 0 to 100 match score with each part behind it. */
 export function ScoreCard({ score }: { score: Score }) {
@@ -30,23 +32,24 @@ export function ScoreCard({ score }: { score: Score }) {
     </details>
   )
 }
-/** The virtual model wearing these exact pieces, or a flat lay until such a picture exists. */
+/** The virtual model wearing these exact pieces once such a picture exists, or the closest model photo until then. */
 function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
   const { renders, renderKey, findRender, tryOn, online, model, t, tx } = useApp(), key = renderKey(raw), render = renders[key], url = render?.url, ready = o.pieces.every(p => !p.deleted)
   // Only this device's saved pictures are checked here. A new one needs a tap.
   useEffect(() => { if (ready) void findRender(raw) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <div className={'storyHero' + (url ? '' : ' laidFlat')}>
-        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : <FlatLay o={o} />}
+      <div className="storyHero">
+        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : <ModelShot o={o} />}
         <div className="caption"><span>{tx(o.occasion)}</span><strong>{tx(o.name)}</strong></div>
       </div>
       <ModelSwitch />
+      {!url && <div className="muted">{t('AI model for styling inspiration. The actual pieces are listed below.', 'Model AI sebagai inspirasi gaya. Item sebenar tertera di bawah.')}</div>}
       {url ? <div className="muted">{t('AI-generated picture. Small details can differ from the actual pieces.', 'Gambar dijana AI. Butiran kecil mungkin berbeza daripada item sebenar.')}</div>
         : online && ready && (
           <div className="tryOn">
             <button type="button" className="outline" disabled={render?.status === 'loading'} onClick={() => void tryOn(raw)}><Icon name="sparkle" />{render?.status === 'loading' ? t('Dressing the model…', 'Menggayakan model…') : t('Show on the model', 'Tunjuk pada model')}</button>
-            <div className="muted" role={render?.note ? 'alert' : undefined}>{render?.note ? `${tx(failureText(render.note))} ${t('The flat lay shows the actual pieces.', 'Susunan ini menunjukkan item sebenar.')}` : t('Sends photos of these pieces to Gemini.', 'Menghantar foto item ini kepada Gemini.')}</div>
+            <div className="muted" role={render?.note ? 'alert' : undefined}>{render?.note ? `${tx(failureText(render.note))} ${t('The actual pieces are listed below.', 'Item sebenar tertera di bawah.')}` : t('Sends photos of these pieces to Gemini.', 'Menghantar foto item ini kepada Gemini.')}</div>
           </div>
         )}
     </>
@@ -81,7 +84,7 @@ export function OutfitPreview({ raw }: { raw: OutfitInput }) {
     <>
       <div className="spot outfitCover">
         <button type="button" className="featureLook" onClick={open}>
-          <FlatLay o={o} />
+          <Scene o={o} />
           <span className="label">
             <span><small>{label}</small><strong>{tx(o.name)}</strong><span className="muted">{tx(o.plan ? o.plan.palette : STYLES[o.style])}　·　{o.count}{t(' pieces', ' item')}</span></span>
             <span className="circle"><Icon name="arrow" /></span>
@@ -172,7 +175,6 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
           <div className="row actions feedback">{!missing.length && <button type="button" className="outline" onClick={() => wear(raw)}>{t('Wear today', 'Pakai hari ini')}</button>}<button type="button" className="outline" onClick={() => { dislike(raw); close() }}>{t('Not for me', 'Tidak sesuai')}</button></div>
           {o.library && <button type="button" className="primary" onClick={() => styleLike(raw)}><Icon name="sparkle" />{t('Style this with my clothes', 'Gayakan dengan pakaian saya')}</button>}
           {o.savedId && <button type="button" className="primary" onClick={() => restyle(raw)}><Icon name="sparkle" />{t('Restyle in Pakai AI', 'Gayakan semula')}</button>}
-          <Inspiration />
         </div>
       </div>
     </>

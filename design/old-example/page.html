@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAKAI old design</title><style>
+/*CSS*/
+html,body{height:100%}body{overflow:auto;background:#efe4e4;color:#2c1c28;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+#wrap{min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);padding:10px}
+#side{flex:0 1 270px;min-width:0}
+#side h1{margin:0 0 6px;font-size:22px;line-height:1.2;letter-spacing:-.6px}#side p{margin:0;font-size:14px;color:#6c5a65}
+#side h2{margin:13px 0 6px;font-size:14px;font-weight:700}
+#side button{font:inherit;font-size:13.5px;line-height:1.25;color:inherit;border:0;background:none;cursor:pointer}
+.seg{display:flex;background:#fff;border-radius:19px;padding:5px}.seg button{flex:1 1 auto;padding:10px 6px;border-radius:15px}
+#side .seg button[aria-pressed=true]{background:#582944;color:#fff;font-weight:600}
+#side .again{width:100%;margin-top:14px;padding:11px;border:1px solid #d3bac6;border-radius:15px;background:#fff;color:#582944}
+#side :focus-visible{outline:3px solid #a14d7c;outline-offset:2px}
+#frame{flex:none;box-sizing:content-box;width:var(--w);border:9px solid #151015;border-radius:50px;overflow:hidden;background:#f7f4f1;box-shadow:0 20px 40px #33281730}
+#bar{height:38px;box-sizing:border-box;padding:9px 24px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}#bar svg{height:13px}
+#pakai.live{border-radius:0}#pakai.live .stage{height:var(--ph);min-height:0;padding:0;align-items:stretch}
+#pakai.live .phone{width:100%!important;height:var(--ph)!important;border:0;border-radius:0;box-shadow:none}
+@media(max-width:539px){#wrap{flex-direction:column}#side{flex:none;width:100%;max-width:360px}}
+</style></head><body><div id="wrap"><section id="side" aria-label="Controls"></section><div id="frame"><div id="bar" aria-hidden="true"><span id="clock"></span><svg viewBox="0 0 52 13" fill="currentColor"><rect y="8" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="8" rx="1"/><rect x="10" y="2.500" width="3" height="10.500" rx="1"/><rect x="15" width="3" height="13" rx="1"/><rect x="27" y="1" width="22" height="11" rx="3.500"/><rect x="50" y="4.500" width="2" height="4" rx="1"/></svg></div><div id="app"></div></div></div><script>/*JS*/</script></body></html>

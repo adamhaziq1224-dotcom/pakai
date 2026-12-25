@@ -18,8 +18,10 @@ export interface Settings {
   ownedLibrary: string[]
   /** Outfit Library bookmarks, by catalogue outfit ID. */
   libraryBookmarks: string[]
+  /** The 25 starter clothes are in the wardrobe until the user removes them. */
+  starter: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: null, model: 2, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [] }
+export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: null, model: 2, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], starter: true }
 
 const NAME = 'pakai', VERSION = 2
 type Store = 'garments' | 'looks' | 'settings' | 'analysis' | 'renders'

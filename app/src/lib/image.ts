@@ -39,14 +39,16 @@ export async function cropPhoto(photo: Prepared, [y0, x0, y1, x1]: number[], col
 }
 /** A small picture of one garment for the model view. */
 export async function garmentPicture(g: Garment): Promise<Blob> {
-  const source = await createImageBitmap(await (await fetch(g.photo!)).blob()), { width: w, height: h } = source
+  const more = (g.sample ?? 0) >= 9, n = more ? 4 : 3, k = more ? g.sample! - 9 : g.sample ?? 0
+  const source = await createImageBitmap(await (await fetch(g.sample === undefined ? g.photo! : more ? '/images/colors.jpg' : '/images/garments.jpg')).blob()), cell = g.sample === undefined ? null : { w: source.width / n, h: source.height / n }
+  const [x, y, w, h] = cell ? [k % n * cell.w + 2, Math.floor(k / n) * cell.h + 2, cell.w - 4, cell.h - 4] : [0, 0, source.width, source.height]
   const scale = Math.min(1, 640 / Math.max(w, h)), canvas = document.createElement('canvas')
   canvas.width = Math.round(w * scale)
   canvas.height = Math.round(h * scale)
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
+  ctx.drawImage(source, x, y, w, h, 0, 0, canvas.width, canvas.height)
   source.close()
   return encode(canvas)
 }

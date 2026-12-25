@@ -6,7 +6,7 @@ import type { TrendLook } from '@/lib/data/library'
 import { MODEL_PHOTOS, garmentStyles, ownLooks, prioritize, recipes, scoreLook, shoppingIds } from '@/lib/matching'
 import type { OutfitInput, Text } from '@/lib/types'
 import { useApp } from './AppContext'
-import { BuyCard, FlatLay, LookCard } from './Outfits'
+import { BuyCard, LookCard, Scene } from './Outfits'
 import { ALL_STYLES, BackLink, Chips, Icon, LibraryNote, ModelSwitch, Photo, Rail, Sr, Tiles, resetRail } from './ui'
 
 /** Choices that should survive leaving Home and coming back. */
@@ -32,11 +32,11 @@ function useTrends(): TrendLook[] {
   return useMemo(() => { const byId = new Map(everything.map(g => [g.id, g])); return prioritize(library.trends, ctx, o => o.ids.flatMap(id => byId.get(id) ?? [])) }, [library, everything, ctx])
 }
 
-/** The first slide is the chosen model as inspiration. The others show real outfits as flat lays. */
+/** Featured outfits on the chosen model. Without any outfit, one slide leads to the library. */
 function Carousel({ list }: { list: OutfitInput[] }) {
   const { complete, setViewer, push, model, t, tx } = useApp(), [slide, setSlide] = useState(memory.slide), start = useRef<{ x: number; y: number } | null>(null), swiped = useRef(false)
-  const total = list.length + 1, i = slide % total, o = i ? complete(list[i - 1]) : null, show = (n: number) => { memory.slide = (n + total) % total; setSlide(memory.slide) }
-  const names = [MODEL_PHOTOS[model].name, ...list.map(l => complete(l).name)]
+  const total = Math.max(1, list.length), i = slide % total, o = list.length ? complete(list[i]) : null, show = (n: number) => { memory.slide = (n + total) % total; setSlide(memory.slide) }
+  const names = list.length ? list.map(l => complete(l).name) : [MODEL_PHOTOS[model].name]
   return (
     <section aria-label={t('Featured outfits', 'Gaya pilihan')}>
       <div className="spot" onPointerDown={e => { start.current = { x: e.clientX, y: e.clientY }; swiped.current = false }}
@@ -46,8 +46,8 @@ function Carousel({ list }: { list: OutfitInput[] }) {
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - start.current.y)) { swiped.current = true; show(i + (dx < 0 ? 1 : -1)) }
           start.current = null
         }}>
-        <button type="button" className="featureLook" onClick={() => { if (!swiped.current) { if (i) setViewer(list[i - 1]); else push({ page: 0, kind: 'samples' }) } swiped.current = false }}>
-          {o ? <FlatLay o={o} /> : <img className="modelCover" src={MODEL_PHOTOS[model].photo} alt="" />}
+        <button type="button" className="featureLook" onClick={() => { if (!swiped.current) { if (o) setViewer(list[i]); else push({ page: 0, kind: 'samples' }) } swiped.current = false }}>
+          {o ? <Scene o={o} /> : <img className="modelCover" src={MODEL_PHOTOS[model].photo} alt="" />}
           <span className="label">
             <span><small>{o ? t('Today’s featured outfit', 'Gaya pilihan hari ini') : t('Styling inspiration', 'Inspirasi gaya')}</small><strong>{tx(names[i])}</strong><span className="muted">{o ? <>{tx(STYLES[o.style])}　·　{o.ids.length}{t(' pieces', ' item')}</> : t('AI model　·　See the Outfit Library', 'Model AI　·　Lihat Koleksi Gaya')}</span></span>
             <span className="circle"><Icon name="arrow" /></span>
@@ -142,10 +142,10 @@ export function Browse({ section }: { section: number }) {
 }
 
 export function HomePage({ openCategory }: { openCategory: (k: number) => void }) {
-  const { ctx, inventory, libraryState, readCatalogue, t, tx, push, go, setAiTab } = useApp(), list = recipes(ctx), looks = useLibrary()
+  const { ctx, inventory, settings, libraryState, readCatalogue, t, tx, push, go, setAiTab } = useApp(), list = recipes(ctx), looks = useLibrary()
   return (
     <>
-      <Carousel list={[...list, ...looks].slice(0, 3)} />
+      <Carousel list={[...list, ...looks].slice(0, 4)} />
       <div className="closetBox">
         <div className="row"><h2 className="h3">{t('My Wardrobe', 'Almari Saya')}</h2><button type="button" className="link" onClick={() => push({ page: 0, kind: 'browse', section: 0 })}>{inventory.length}{t(' items ›', ' item ›')}</button></div>
         <div className="row groups">
@@ -154,7 +154,7 @@ export function HomePage({ openCategory }: { openCategory: (k: number) => void }
             return <button key={k} type="button" className="cat" onClick={() => (pool.length ? openCategory(k) : go(3))}>{pool.length ? <Photo g={pool[0]} /> : <span className="circle" aria-hidden="true">+</span>}{tx(c)}<br /><small>{pool.length}</small></button>
           })}
         </div>
-        <p>{inventory.length ? t('Suggestions use only clothes you own.', 'Cadangan hanya daripada pakaian yang anda miliki.') : t('Start with a photo of your clothes, or mark library pieces you already own.', 'Mulakan dengan foto pakaian anda, atau tandakan item koleksi yang anda miliki.')}</p>
+        <p>{inventory.length ? settings.starter ? t('Starter clothes are here so you can try outfits now. Add your own anytime.', 'Pakaian permulaan disediakan supaya anda boleh cuba gaya sekarang. Tambah pakaian sendiri bila-bila masa.') : t('Suggestions use only clothes you own.', 'Cadangan hanya daripada pakaian yang anda miliki.') : t('Start with a photo of your clothes, or mark library pieces you already own.', 'Mulakan dengan foto pakaian anda, atau tandakan item koleksi yang anda miliki.')}</p>
         <button type="button" className="styleNow" onClick={() => setAiTab(0)}><Icon name="sparkle" />{t('Style with Pakai AI', 'Gaya dengan Pakai AI')}</button>
       </div>
       <div className="row heading"><h2>{t('My Possible Outfits', 'Padanan Saya')}</h2><button type="button" className="link" onClick={() => push({ page: 0, kind: 'browse', section: 1 })}>{t('Explore →', 'Teroka →')}</button></div>

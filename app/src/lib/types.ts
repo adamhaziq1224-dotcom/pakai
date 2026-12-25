@@ -14,7 +14,7 @@ export interface Garment {
   type: Category
   color: string
   tag: Tag
-  /** Index in the test sheets. Real garments leave it undefined. */
+  /** Index in the starter clothes sheets. Uploads and library pieces leave it undefined. */
   sample?: number
   /** Object URL of an uploaded photo. */
   photo?: string
@@ -63,6 +63,8 @@ export interface OutfitInput {
   /** Stable catalogue ID of an Outfit Library or trend look. */
   library?: string
   trend?: TrendInfo
+  /** Index of the wide photo that shows this exact outfit. */
+  pic?: number
   plan?: { palette: Text }
   savedId?: string
   /** Occasion and style direction codes the look was made for. */

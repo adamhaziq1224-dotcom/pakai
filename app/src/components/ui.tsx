@@ -25,6 +25,10 @@ export const Sr = ({ children }: { children: ReactNode }) => <span className="sr
 /** Library cut-outs are shown whole and load only when they come near the screen. Uploads fill their frame. */
 export function Photo({ g, label, large }: { g: Garment; label?: string; large?: boolean }) {
   const image = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
+  if (g.sample !== undefined && !g.deleted) {
+    const more = g.sample >= 9, k = more ? g.sample - 9 : g.sample, n = more ? 4 : 3
+    return <span {...image} className={'photo' + (more ? ' more' : '')} style={{ backgroundPosition: `${k % n * 100 / (n - 1)}% ${Math.floor(k / n) * 100 / (n - 1)}%` }} />
+  }
   if (!g.photo || g.deleted) return <span {...image} className="photo blank"><Icon name="hanger" /></span>
   if ('thumb' in g) return <span {...image} className="photo cutout"><img src={large ? g.photo : g.thumb as string} alt="" loading="lazy" decoding="async" /></span>
   return <span {...image} className="photo" style={{ backgroundImage: `url(${g.photo})`, backgroundSize: 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />

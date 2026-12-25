@@ -5,6 +5,7 @@ import { failureCode, fetchStatus, requestClassify, requestShopping, requestStyl
 import type { ApiCode, ShoppingRequest } from '@/lib/contracts'
 import * as db from '@/lib/db'
 import { CATALOG } from '@/lib/data/catalog'
+import { SAMPLE_GARMENTS } from '@/lib/data/garments'
 import { EMPTY_LIBRARY, loadLibrary, type LibraryLook } from '@/lib/data/library'
 import { OCCASIONS, T } from '@/lib/i18n'
 import { FAMILIES } from '@/lib/color'
@@ -83,7 +84,7 @@ function useAppState() {
   const [renders, setRenders] = useState<Record<string, Render>>({})
   const job = useRef<AbortController | null>(null), shopJob = useRef<AbortController | null>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const { lang, mine, pin, model, ownedLibrary, libraryBookmarks } = settings, fashion: Fashion = settings.fashion ?? 'all'
+  const { lang, mine, pin, model, ownedLibrary, libraryBookmarks, starter } = settings, fashion: Fashion = settings.fashion ?? 'all'
   const preference: Tag = fashion === 'male' ? 1 : fashion === 'female' ? 2 : 0
   const t = useCallback((en: string, ms: string) => (lang === 'ms' ? ms : en), [lang])
   const tx = useCallback((text: Text) => text[lang], [lang])
@@ -131,8 +132,8 @@ function useAppState() {
 
   /** Updates the local style profile and saves it. */
   const teach = (change: (p: Profile) => Profile) => setProfile(p => { const next = change(p); if (next !== p) void persist(db.putProfile(next)); return next })
-  const everything: Garment[] = useMemo(() => [...uploads, ...library.garments], [uploads, library])
-  const inventory: Garment[] = useMemo(() => { const own = new Set(ownedLibrary); return [...library.garments.filter(g => own.has(g.id)), ...uploads] }, [uploads, library, ownedLibrary])
+  const everything: Garment[] = useMemo(() => [...SAMPLE_GARMENTS, ...uploads, ...library.garments], [uploads, library])
+  const inventory: Garment[] = useMemo(() => { const own = new Set(ownedLibrary); return [...(starter ? SAMPLE_GARMENTS : []), ...library.garments.filter(g => own.has(g.id)), ...uploads] }, [uploads, library, ownedLibrary, starter])
   const ctx: Ctx = useMemo(() => ({ prefs, inventory, pin: inventory.some(g => g.id === pin) ? pin : null, preference, fashion, profile }), [prefs, inventory, pin, preference, fashion, profile])
   const view = stack[stack.length - 1]
 
@@ -149,6 +150,11 @@ function useAppState() {
   const setPrefs = (change: Partial<Prefs>) => { invalidate(); setPrefsState(p => ({ ...p, ...change })) }
   /** Switches the Wardrobe tab between My wardrobe and the Outfit Library. Styling always uses owned pieces. */
   const setSource = (next: boolean) => { if (next !== mine) patchSettings({ mine: next }) }
+  const setStarter = (next: boolean) => {
+    invalidate()
+    patchSettings({ starter: next, ...(!next && SAMPLE_GARMENTS.some(g => g.id === pin) ? { pin: null } : {}) })
+    toast(next ? T('Starter clothes are back.', 'Pakaian permulaan telah kembali.') : T('Starter clothes removed.', 'Pakaian permulaan telah dibuang.'))
+  }
   const setOwned = (id: string, own: boolean) => {
     invalidate()
     patchSettings({ ownedLibrary: own ? [...ownedLibrary.filter(k => k !== id), id] : ownedLibrary.filter(k => k !== id), ...(!own && pin === id ? { pin: null } : {}) })
@@ -358,7 +364,7 @@ function useAppState() {
 
   return {
     ready, online, lang, mine, preference, pin: ctx.pin, storageError, dismissStorageError: () => setStorageError(false), message, t, tx, toast, patchSettings,
-    settings, fashion, setFashion, model, setModel, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, chooseIdea, pickDetected, analyzePhoto, relabel,
+    settings, fashion, setFashion, model, setModel, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, setStarter, chooseIdea, pickDetected, analyzePhoto, relabel,
     everything, inventory, uploads, looks, ctx, prefs, setPrefs, setSource, setPin,
     view, stack, go, push, back, aiTab, setAiTab, plan, createOutfit, clearPlan, nextIdea, toggleCompare,
     shop, shopLocal, askShopping, clearShop, viewer, setViewer, draft, setDraft, addGarment, updateGarment, removeGarment,

@@ -9,12 +9,20 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 const online = (page: Page) => page.route('**/api/status', r => r.fulfill({ json: { configured: true, model: 'mock' } }))
 /** The tests never depend on a real key. Tests that need Gemini switch it on again. */
 test.beforeEach(({ page }) => page.route('**/api/status', r => r.fulfill({ json: { configured: false } })))
-async function open(page: Page, first = true) {
+/** Most tests begin with an empty wardrobe, so the starter clothes are removed the way a user does it. */
+async function open(page: Page, starter = false) {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await page.goto('/')
-  if (first) await button(page, /^Explore All/).click()
-  await expect(page.locator('.closetBox')).toBeVisible()
+  await button(page, /^Explore All/).click()
+  await expect(page.locator('.closetBox')).toContainText('25 items')
+  if (!starter) {
+    await tab(page, 'Wardrobe')
+    await button(page, 'Remove starter clothes').click()
+    await button(page, 'Remove').last().click()
+    await expect(page.locator('main')).toContainText('Your wardrobe is empty')
+    await tab(page, 'Home')
+  }
   return errors
 }
 async function add(page: Page, name: string, type: string) {
@@ -130,7 +138,7 @@ test('uploads stay isolated, persist, edit and remove', async ({ page }) => {
   await expect(page.locator('article')).toHaveCount(0)
   expect(errors).toEqual([])
 })
-test('a new user starts empty and learns what is missing', async ({ page }) => {
+test('an empty wardrobe explains what is missing', async ({ page }) => {
   await open(page)
   await tab(page, 'Wardrobe')
   await expect(page.locator('main')).toContainText('Your wardrobe is empty')
@@ -158,8 +166,8 @@ test('detail dialog traps focus, closes with Escape and keeps the scroll positio
   await cover.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Match score')
-  await expect(dialog.locator('.flatLay')).toBeVisible()
-  await expect(dialog.locator('.inspiration')).toContainText('The clothes differ from this outfit')
+  await expect(dialog.locator('.storyHero .portrait')).toBeVisible()
+  await expect(dialog).toContainText('AI model for styling inspiration')
   for (let i = 0; i < 25; i++) { await page.keyboard.press('Tab'); expect(await dialog.evaluate(d => d.contains(document.activeElement))).toBe(true) }
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
@@ -186,7 +194,7 @@ test('missing key offers a labeled demo and manual entry', async ({ page }) => {
 test('fashion preference is asked once, reorders suggestions and hides nothing', async ({ page }) => {
   await page.goto('/')
   await button(page, /^Male/).click()
-  await expect(page.locator('.closetBox')).toContainText('0 items')
+  await expect(page.locator('.closetBox')).toContainText('25 items')
   await tab(page, 'Wardrobe')
   await button(page, 'Outfit Library').first().click()
   const all = button(page, /^All \d+$/), count = Number((await all.innerText()).match(/\d+/)![0])
@@ -344,7 +352,7 @@ test.describe('mocked Gemini', () => {
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: 'Show on the model' }).click()
     await expect(dialog.locator('.tryOn')).toContainText('no quota')
-    await expect(dialog.locator('.flatLay')).toBeVisible()
+    await expect(dialog.locator('.storyHero .portrait')).toBeVisible()
   })
   test('a generated model picture is shown and reused after a reload', async ({ page }) => {
     let calls = 0
@@ -422,14 +430,14 @@ test('the logo opens a dashboard with live counts and shortcuts', async ({ page 
   await own(page, { Tops: 1, Bottoms: 1, Shoes: 1 })
   const logo = button(page, 'PAKAI. Open my dashboard'), dialog = page.getByRole('dialog')
   await logo.click()
-  await expect(dialog.getByRole('button', { name: '3 Clothes I own' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: '3 Clothes in my wardrobe' })).toBeVisible()
   await expect(dialog.getByRole('button', { name: /^[1-9]\d* Outfits I can make$/ })).toBeVisible()
   for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); expect(await dialog.evaluate(d => d.contains(document.activeElement))).toBe(true) }
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(logo).toBeFocused()
   await logo.click()
-  await dialog.getByRole('button', { name: '3 Clothes I own' }).click()
+  await dialog.getByRole('button', { name: '3 Clothes in my wardrobe' }).click()
   await expect(page.locator('.tiles button')).toHaveCount(3)
   expect(errors).toEqual([])
 })
@@ -450,15 +458,53 @@ test('changing sex in settings updates suggestions, the model and what Gemini is
   }
   const first = () => page.locator('#pakai .rail').last().locator('xpath=preceding::*[contains(@class,"rail")][1]').locator('strong').first().innerText()
   await choose('Male')
-  await page.locator('.dots button').first().click()
-  await expect(page.locator('.modelCover')).toHaveAttribute('src', '/models/male-hd.webp')
+  await expect(page.locator('.possible .portrait').first()).toHaveClass(/man$/)
+  await expect(page.locator('.possible .woman')).toHaveCount(0)
   const male = await first()
   await choose('Female')
-  await expect(page.locator('.modelCover')).toHaveAttribute('src', '/models/female-hd.webp')
+  await expect(page.locator('.possible .woman').first()).toBeVisible()
   expect(await first()).not.toBe(male)
   await page.reload()
   await tab(page, 'Pakai AI')
   await button(page, 'Create my outfit').click()
   await expect(page.locator('.planResult')).toBeVisible()
   expect(JSON.parse(sent).fashion).toBe('female')
+})
+
+test('a new user has ready outfits on the models and can switch the starter clothes', async ({ page }) => {
+  const errors = await open(page, true)
+  const cards = page.locator('.possible article')
+  await expect(cards).toHaveCount(4)
+  await expect(cards.filter({ hasText: 'Ready in closet · 4/4' })).toHaveCount(4)
+  // Off-Duty Denim is worn exactly by the female model. The male model shows it as inspiration.
+  const denim = cards.filter({ hasText: 'Off-Duty Denim' })
+  await expect(denim.locator('.featuredPhoto')).toBeVisible()
+  await expect(denim.locator('.inspo')).toHaveCount(0)
+  await button(page, 'Male').first().click()
+  await expect(denim.locator('.man')).toBeVisible()
+  await expect(denim.locator('.inspo')).toHaveText('Styling inspiration')
+  await tab(page, 'Pakai AI')
+  await button(page, 'Create my outfit').click()
+  await expect(page.locator('.planResult')).toContainText('Ready in closet')
+  const starter = async (value: string) => {
+    await button(page, 'PAKAI. Open my dashboard').click()
+    await button(page, /^Settings/).click()
+    await page.getByRole('group', { name: 'Starter clothes' }).getByRole('button', { name: value, exact: true }).click()
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
+    await tab(page, 'Home')
+  }
+  await starter('Off')
+  await expect(page.locator('.closetBox')).toContainText('0 items')
+  await page.reload()
+  await expect(page.locator('.closetBox')).toContainText('0 items')
+  await starter('On')
+  await expect(page.locator('.closetBox')).toContainText('25 items')
+  expect(errors).toEqual([])
+})
+test('own clothes lead the suggestions while starter clothes are on', async ({ page }) => {
+  await open(page, true)
+  await add(page, 'Blue shirt', 'Tops')
+  await tab(page, 'Home')
+  await expect(page.locator('.closetBox')).toContainText('26 items')
+  await expect(page.locator('.possible article').first()).toContainText('Blue shirt')
 })

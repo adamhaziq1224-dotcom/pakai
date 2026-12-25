@@ -1,5 +1,6 @@
 import { SCHEMES, distance, hex, mix, rgb } from './color'
 import { CATALOG } from './data/catalog'
+import { STORIES } from './data/stories'
 import { PALETTES } from './data/palettes'
 import { ACCESSORY_MIN } from './data/weights'
 import { DIRECTIONS, DIRECTION_TIPS, OCCASIONS, STYLES, T } from './i18n'
@@ -10,7 +11,7 @@ import type { Fashion, Garment, Outfit, OutfitInput, Prefs, SavedLook, Snapshot,
 
 export interface Ctx {
   prefs: Prefs
-  /** Only garments the user owns: uploads and library pieces marked "I own this". */
+  /** The wardrobe: uploads, library pieces marked "I own this" and the starter clothes. */
   inventory: Garment[]
   pin: string | null
   /** 0 none, 1 male, 2 female */
@@ -233,10 +234,14 @@ export function prioritize<L>(looks: L[], ctx: Ctx, pieces: (look: L) => Garment
   }
   return looks.map((look, i) => ({ look, i, v: value(look) })).sort((a, b) => b.v - a.v || a.i - b.i).map(x => x.look)
 }
-/** The first Home suggestions, made only from owned garments. */
+/** The first Home suggestions. Outfits with the user's own clothes come before the starter outfits. */
 export function recipes(ctx: Ctx): OutfitInput[] {
   const pieces = (o: OutfitInput) => o.ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
-  return ownLooks(ctx).slice(0, 4).map(o => ({ ...o, ...explainLook(pieces(o), scoreLook({ ...o, pieces: pieces(o) }, ctx), o.directionId) }))
+  const explain = (o: OutfitInput) => ({ ...o, ...explainLook(pieces(o), scoreLook({ ...o, pieces: pieces(o) }, ctx), o.directionId) })
+  const starters = prioritize(STORIES.filter(s => pieces(s).length === s.ids.length), ctx, pieces)
+  if (!starters.length) return ownLooks(ctx).slice(0, 4).map(explain)
+  const personal = ctx.inventory.some(g => g.sample === undefined) ? ownLooks(ctx).filter(o => pieces(o).some(g => g.sample === undefined)).slice(0, 4).map(explain) : []
+  return [...personal, ...starters]
 }
 /** Shows one shopping idea with an owned outfit, or with a library look when the wardrobe has none. */
 export function shoppingLook(ctx: Ctx, library: OutfitInput[], all: Garment[], id: number, position: number): OutfitInput {
@@ -321,5 +326,22 @@ export const savedToInput = (look: SavedLook): OutfitInput => ({ ...look, savedI
 /** The two approved AI-generated models. No catalogue outfit matches their clothes, so they are always labeled as styling inspiration. */
 export const MODEL_PHOTOS: Record<1 | 2, { photo: string; name: Text }> = {
   1: { photo: '/models/male-hd.webp', name: T('Soft Knit & Ivory', 'Rajut Lembut & Krim') }, 2: { photo: '/models/female-hd.webp', name: T('Off-Duty Denim', 'Denim Santai') },
+}
+const position = (i: number, count: number, scale: number) => 100 * ((i + .5) * scale / count - .5) / (scale - 1)
+/** Chooses the closest photo in the 4 by 3 sheet of the chosen model, by jacket first and then by top color. */
+export function modelCrop(o: Outfit) {
+  const shots = [0, 3, 11, 12, 9, 10], colors = ['#aec5df', '#e6d4b8', '#98a88b', '#f6db8a', '#b5161e', '#b69dc6'], top = o.pieces.find(g => g.type === 0), layer = o.pieces.find(g => g.type === 3)?.name.en ?? ''
+  let pic = shots.indexOf(top?.sample ?? -1)
+  if (pic < 0) pic = colors.map((c, i) => ({ i, d: distance(top?.color ?? colors[0], c) })).sort((a, b) => a.d - b.d)[0].i
+  if (/denim|jean/i.test(layer)) pic = pic === 4 ? 6 : pic === 2 ? 8 : 7
+  else if (/leather|biker/i.test(layer)) pic = pic === 5 ? 9 : 10
+  else if (/coat|trench|parka/i.test(layer) || o.buy.includes(7)) pic = 11
+  const col = pic % 4, row = Math.floor(pic / 4)
+  return { '--fx': position(col, 4, 4.064) + '%', '--fy': position(row, 3, 3.048) + '%', '--cx': position(col, 4, 4.926) + '%' }
+}
+/** Index of the wide photo when the chosen model wears these exact pieces, or -1. */
+export function exactPhoto(o: Outfit, model: 1 | 2) {
+  const found = o.buy.length ? undefined : STORIES.find(s => lookKey(s.ids) === lookKey(o.ids))?.pic
+  return found !== undefined && [2, 1, 1, 2][found] === model ? found : -1
 }
 export const searchUrl = (query: string) => 'https://www.google.com/search?q=' + encodeURIComponent(query)

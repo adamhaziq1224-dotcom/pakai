@@ -11,7 +11,7 @@ import { BackLink, Chips, Icon, LibraryNote, Photo, SourceSwitch, Tiles } from '
 const ALL = [{ en: 'All', ms: 'Semua' }, ...CATEGORIES]
 
 export function WardrobePage({ filter, setFilter }: { filter: number; setFilter: (k: number) => void }) {
-  const { inventory, library, libraryState, readCatalogue, mine, setSource, ctx, go, push, t } = useApp()
+  const { inventory, library, libraryState, readCatalogue, mine, setSource, settings, setStarter, ctx, go, push, t } = useApp(), [clearing, setClearing] = useState(false)
   const pool: Garment[] = mine ? [...inventory].reverse() : library.garments
   const items = useMemo(() => prioritize(pool, ctx, g => [g]).filter(g => filter < 0 || g.type === filter), [mine, inventory, library, ctx, filter]) // eslint-disable-line react-hooks/exhaustive-deps
   const chips = ALL.map((c, i) => { const n = i ? pool.filter(g => g.type === i - 1).length : pool.length; return { en: `${c.en} ${n}`, ms: `${c.ms} ${n}` } })
@@ -25,6 +25,9 @@ export function WardrobePage({ filter, setFilter }: { filter: number; setFilter:
           {library.looks.length > 0 && <button type="button" className="outline" onClick={() => push({ page: 1, kind: 'samples' })}>{t(`See ${library.looks.length} library outfits →`, `Lihat ${library.looks.length} gaya koleksi →`)}</button>}
         </>
       )}
+      {mine && settings.starter && (clearing
+        ? <div className="lookbox starterNote" role="alert"><p>{t('Remove all 25 starter clothes? You can bring them back in Settings.', 'Buang semua 25 pakaian permulaan? Anda boleh memulihkannya dalam Tetapan.')}</p><div className="row actions"><button type="button" className="outline" autoFocus onClick={() => setClearing(false)}>{t('Keep', 'Simpan')}</button><button type="button" className="primary" onClick={() => { setClearing(false); setStarter(false) }}>{t('Remove', 'Buang')}</button></div></div>
+        : <div className="row starterNote"><span>{t('Includes 25 starter clothes', 'Termasuk 25 pakaian permulaan')}</span><button type="button" className="link" onClick={() => setClearing(true)}>{t('Remove starter clothes', 'Buang pakaian permulaan')}</button></div>)}
       {pool.length > 0 && <Chips options={chips} value={filter + 1} onChange={i => setFilter(i - 1)} />}
       {items.length ? <Tiles items={items} />
         : !mine ? <LibraryNote state={libraryState} retry={readCatalogue} />
@@ -49,13 +52,13 @@ export function GarmentView({ id }: { id: string }) {
     <>
       <BackLink label={label} />
       <div className="lookbox">
-        <Photo g={g} label={tx(g.name)} large /><h2>{tx(g.name)}</h2><i className="dot" style={{ background: g.color }} />{tx(l ? GROUPS[l.group] : CATEGORIES[g.type])}{!upload && ' · ' + t('Outfit Library', 'Koleksi Gaya')}
+        <Photo g={g} label={tx(g.name)} large /><h2>{tx(g.name)}</h2><i className="dot" style={{ background: g.color }} />{tx(l ? GROUPS[l.group] : CATEGORIES[g.type])}{!upload && ' · ' + (g.sample === undefined ? t('Outfit Library', 'Koleksi Gaya') : t('Starter clothes', 'Pakaian permulaan'))}
         {facts.length > 0 && <div className="muted">{facts.join(' · ')}</div>}
         {upload && !l && online && <><button type="button" className="outline" disabled={busy} onClick={analyze}>{busy ? t('Analyzing…', 'Menganalisis…') : t('Add AI labels', 'Tambah label AI')}</button><div className="muted">{t('Sends this photo to Gemini.', 'Menghantar foto ini kepada Gemini.')}</div></>}
         {problem && <p role="alert">{tx(problem)}</p>}
-        {!owned && !asking && <><button type="button" className="primary" onClick={() => setAsking(true)}><Icon name="hanger" />{t('I own this', 'Saya miliki ini')}</button><a className="outline" target="_blank" rel="noopener noreferrer" href={searchUrl(g.name.en)}>{t('Find similar on Google', 'Cari yang serupa di Google')} ↗</a></>}
+        {!owned && g.sample === undefined && !asking && <><button type="button" className="primary" onClick={() => setAsking(true)}><Icon name="hanger" />{t('I own this', 'Saya miliki ini')}</button><a className="outline" target="_blank" rel="noopener noreferrer" href={searchUrl(g.name.en)}>{t('Find similar on Google', 'Cari yang serupa di Google')} ↗</a></>}
         {!owned && asking && <div role="alert"><p>{t('Add this to your wardrobe? Choose this only if you have this piece or one just like it. Pakai AI will use it in your outfits.', 'Tambah ke almari anda? Pilih ini hanya jika anda memiliki item ini atau yang serupa. Pakai AI akan menggunakannya dalam gaya anda.')}</p><div className="row actions"><button type="button" className="outline" autoFocus onClick={() => setAsking(false)}>{t('Cancel', 'Batal')}</button><button type="button" className="primary" onClick={() => { setOwned(g.id, true); setAsking(false) }}>{t('Yes, I own it', 'Ya, saya miliki')}</button></div></div>}
-        {owned && !upload && <div className="row ownedNote"><b>✓ {t('In your wardrobe', 'Dalam almari anda')}</b><button type="button" className="link" onClick={() => setOwned(g.id, false)}>{t('Undo', 'Buat asal')}</button></div>}
+        {owned && !upload && g.sample === undefined && <div className="row ownedNote"><b>✓ {t('In your wardrobe', 'Dalam almari anda')}</b><button type="button" className="link" onClick={() => setOwned(g.id, false)}>{t('Undo', 'Buat asal')}</button></div>}
         {owned && <button type="button" className="primary" onClick={() => stylePiece(g.id)}><Icon name="sparkle" />{t('Style this piece', 'Gayakan item ini')}</button>}
         {owned && <button type="button" className="outline" aria-pressed={pin === g.id} onClick={() => setPin(pin === g.id ? null : g.id)}>{pin === g.id ? t('Unpin from outfits', 'Nyahpin daripada gaya') : t('Pin to outfits', 'Pin pada gaya')}</button>}
         {upload && !asking && <div className="row actions"><button type="button" className="outline" onClick={() => push({ page: view.page, kind: 'edit', id: g.id })}>{t('Edit', 'Ubah')}</button><button type="button" className="outline" onClick={() => setAsking(true)}>{t('Remove', 'Buang')}</button></div>}
