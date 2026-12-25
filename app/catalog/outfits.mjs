@@ -35,8 +35,9 @@ function explain(pieces, extra) {
 export function generateOutfits(garments) {
   const used = new Map(), outfits = new Map(), count = id => used.get(id) ?? 0
   const score = (g, direction, occasion) => (g.directions.includes(direction) ? 1.2 : 0) + (g.occasions.includes(occasion) ? 1 : 0) - count(g.id) * .55 + parseInt(sha(g.id + direction + occasion, 4), 16) / 65535 * .5
-  const best = (type, picked, direction, occasion, filter = () => true) => garments
-    .filter(g => g.type === type && filter(g) && picked.every(p => fits(p, g)))
+  // Pieces made for the occasion are used whenever there are any.
+  const suited = (all, occasion) => { const made = all.filter(g => g.occasions.includes(occasion)); return made.length ? made : all }
+  const best = (type, picked, direction, occasion, filter = () => true) => suited(garments.filter(g => g.type === type && filter(g) && picked.every(p => fits(p, g))), occasion)
     .map(g => ({ g, s: score(g, direction, occasion) + picked.reduce((n, p) => n + harmony(p.color, g.color), 0) / Math.max(1, picked.length) }))
     .sort((a, b) => b.s - a.s || (a.g.id < b.g.id ? -1 : 1))[0]?.g
   for (let round = 0; round < OUTFITS_PER_PAIR; round++) for (let occasion = 0; occasion < 7; occasion++) for (let direction = 0; direction < 6; direction++) {

@@ -38,7 +38,7 @@ export function shoeKind(g: Garment): 'sneakers' | 'dressy' | 'open' | null {
   return SPORTY.test(text) ? 'sneakers' : DRESSY.test(text) ? 'dressy' : OPEN.test(text) ? 'open' : null
 }
 
-/** How well one fashion category fits a preference. Nothing scores zero, so nothing is ever hidden. */
+/** Only used to order pieces that already passed the collection rule in eligible.ts. How well one fashion category fits a preference. Nothing scores zero, so nothing is ever hidden. */
 export function audienceScore(audience: Labels['audience'], fashion?: Fashion) {
   if (!fashion) return 100
   if (audience === null) return 70

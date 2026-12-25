@@ -1,25 +1,22 @@
 'use client'
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { CATALOG } from '@/lib/data/catalog'
 import { failureText } from '@/lib/api'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { exactPhoto, modelCrop, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
+import { modelPhoto, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
-import type { Outfit, OutfitInput } from '@/lib/types'
+import { genderOf } from '@/lib/eligible'
+import type { Garment, Outfit, OutfitInput, Text } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
 import { Icon, ModelSwitch, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** The chosen model full length, in the photo closest to this outfit. */
-function ModelShot({ o, hidden }: { o: Outfit; hidden?: boolean }) {
-  const { model, t, tx } = useApp(), label = `${tx(TAGS[model])} · ${t('AI model, styling inspiration', 'Model AI, inspirasi gaya')}`
-  return <span {...(hidden ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className={'portrait ' + (model === 1 ? 'man' : 'woman')} style={modelCrop(o) as CSSProperties} />
-}
-/** The cover photo. A label says so whenever the model wears something else. */
+/** The cover. A model photo appears only when the model wears these exact pieces. Every other outfit shows its real pieces. */
 export function Scene({ o }: { o: Outfit }) {
-  const { model, t } = useApp(), index = exactPhoto(o, model)
-  if (o.pieces.length < 2) return <FlatLay o={o} />
-  if (index >= 0) return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
-  return <><span className="featureCrop"><ModelShot o={o} hidden /></span><span className="inspo">{t('Styling inspiration', 'Inspirasi gaya')}</span></>
+  const { fashion } = useApp(), exact = modelPhoto(o, fashion)
+  if (!exact) return <FlatLay o={o} />
+  if (exact.file) return <img className="modelCover" src={exact.file} alt="" />
+  const index = exact.crop!
+  return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
 }
 /** The 0 to 100 match score with each part behind it. */
 export function ScoreCard({ score }: { score: Score }) {
@@ -32,21 +29,21 @@ export function ScoreCard({ score }: { score: Score }) {
     </details>
   )
 }
-/** The virtual model wearing these exact pieces once such a picture exists, or the closest model photo until then. */
+/** The virtual model wearing these exact pieces once such a picture exists, or the pieces themselves until then. */
 function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
-  const { renders, renderKey, findRender, tryOn, online, model, t, tx } = useApp(), key = renderKey(raw), render = renders[key], url = render?.url, ready = o.pieces.every(p => !p.deleted)
+  const { renders, renderKey, findRender, tryOn, online, model, fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion), key = renderKey(raw), render = renders[key], url = render?.url, ready = o.pieces.every(p => !p.deleted)
   // Only this device's saved pictures are checked here. A new one needs a tap.
   useEffect(() => { if (ready) void findRender(raw) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <div className="storyHero">
-        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : <ModelShot o={o} />}
+      <div className={'storyHero' + (url ? '' : exact ? ' exactModel' : ' laidFlat')}>
+        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : <Scene o={o} />}
         <div className="caption"><span>{tx(o.occasion)}</span><strong>{tx(o.name)}</strong></div>
       </div>
       <ModelSwitch />
-      {!url && <div className="muted">{t('AI model for styling inspiration. The actual pieces are listed below.', 'Model AI sebagai inspirasi gaya. Item sebenar tertera di bawah.')}</div>}
+      {!url && <div className="muted">{exact ? t('AI model wearing this outfit. Small details can differ from the actual pieces.', 'Model AI memakai gaya ini. Butiran kecil mungkin berbeza daripada item sebenar.') : t('These are the actual pieces in this outfit.', 'Ini item sebenar dalam gaya ini.')}</div>}
       {url ? <div className="muted">{t('AI-generated picture. Small details can differ from the actual pieces.', 'Gambar dijana AI. Butiran kecil mungkin berbeza daripada item sebenar.')}</div>
-        : online && ready && (
+        : online && ready && !exact && (
           <div className="tryOn">
             <button type="button" className="outline" disabled={render?.status === 'loading'} onClick={() => void tryOn(raw)}><Icon name="sparkle" />{render?.status === 'loading' ? t('Dressing the model…', 'Menggayakan model…') : t('Show on the model', 'Tunjuk pada model')}</button>
             <div className="muted" role={render?.note ? 'alert' : undefined}>{render?.note ? `${tx(failureText(render.note))} ${t('The actual pieces are listed below.', 'Item sebenar tertera di bawah.')}` : t('Sends photos of these pieces to Gemini.', 'Menghantar foto item ini kepada Gemini.')}</div>
@@ -55,11 +52,19 @@ function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
     </>
   )
 }
+/** Says whose collection a missing piece belongs to, such as "Men's beige trousers". */
+const pieceName = (g: Garment): Text => {
+  const gender = genderOf(g), low = g.name.en.charAt(0).toLowerCase() + g.name.en.slice(1)
+  return gender === 'male' ? { en: `Men’s ${low}`, ms: `${g.name.ms} lelaki` } : gender === 'female' ? { en: `Women’s ${low}`, ms: `${g.name.ms} wanita` } : g.name
+}
 export function Status({ o }: { o: Outfit }) {
-  const { t } = useApp(), need = o.missing.length + o.buy.length, removed = o.pieces.some(p => p.deleted)
+  const { t, tx, push, view } = useApp(), need = o.missing.length + o.buy.length, removed = o.pieces.some(p => p.deleted)
+  const gaps = [...o.pieces.filter(p => o.missing.includes(p.id)).map(p => ({ name: pieceName(p), open: () => (p.deleted ? window.open(searchUrl(p.name.en), '_blank', 'noopener') : push({ page: view.page, kind: 'garment', id: p.id })) })),
+    ...o.buy.map(i => ({ name: CATALOG[i].name, open: () => push({ page: view.page, kind: 'product', item: catalogShopItem(i) }) }))]
   return (
-    <small>
-      {need ? `${t('To complete', 'Untuk dilengkapkan')} · ${o.ids.length - o.missing.length}/${o.count}` : `${t('Ready in closet', 'Tersedia')} · ${o.count}/${o.count}`}
+    <small className="closetStatus">
+      {`${t('Ready in closet', 'Tersedia')} · ${o.count - need}/${o.count}`}
+      {need > 0 && <span className="missingLine">{t('Missing', 'Belum ada')}: {gaps.slice(0, 2).map(g => tx(g.name)).join(', ')}{need > 2 && ` +${need - 2}`} <button type="button" className="link" aria-label={`${t('Find', 'Cari')} ${tx(gaps[0].name)}`} onClick={gaps[0].open}>{t('Find', 'Cari')}</button></span>}
       {removed && <span className="muted removed">{t('A piece was removed from your wardrobe.', 'Satu item telah dibuang dari almari.')}</span>}
     </small>
   )
@@ -158,7 +163,7 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
               {link.checked && <div className="muted">{link.date ? `${t('Published', 'Diterbitkan')} ${day(link.date, lang)}` : t('No publish date shown', 'Tiada tarikh terbitan')}{` · ${t('Checked', 'Disemak')} ${day(link.checked, lang)}`}</div>}
             </div>
           )}
-          {o.library && !link && !/^sample-/.test(o.library) && <div className="muted">{t('Outfit put together by PAKAI from real garment photos.', 'Gaya disusun oleh PAKAI daripada foto pakaian sebenar.')}</div>}
+          {o.library && !link && !/^sample-/.test(o.library) && <div className="muted">{t('Outfit put together by PAKAI from the pieces shown.', 'Gaya disusun oleh PAKAI daripada item yang ditunjukkan.')}</div>}
           <div className="row band">{t('Palette', 'Palet')}<Strip colors={o.pieces.filter(p => !p.deleted).map(p => p.color)} /></div>
           {owned.length > 0 && <><div className="row heading"><b>{t('Pieces from your wardrobe', 'Item daripada almari')}</b><small>{owned.length}{t(' items', ' item')}</small></div><Tiles items={owned} /></>}
           {missing.length + o.buy.length > 0 && (

@@ -8,9 +8,11 @@ export interface GarmentRecord { id: string; name: Text; type: Category; color: 
 export interface Settings {
   /** True shows My wardrobe on the Wardrobe tab, false the Outfit Library. */
   lang: Lang; mine: boolean; preference: Tag; pin: string | null; bookmarks: number[]
-  /** Whose clothes come first. Starts as male and is changed in Settings. */
+  /** The selected collection for every page. Starts as male and is changed in Settings. */
   fashion: Fashion
-  /** The virtual model: 1 male, 2 female. */
+  /** Full coverage (tutup aurat) for women's outfits. */
+  modest: boolean
+  /** Follows the fashion choice. Kept so older settings still load. */
   model: 1 | 2
   /** True sends new photos to Gemini automatically, false waits for a tap, null has not been asked. */
   autoAnalyze: boolean | null
@@ -21,7 +23,7 @@ export interface Settings {
   /** The 25 starter clothes are in the wardrobe until the user removes them. */
   starter: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: 'male', model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], starter: true }
+export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: 'male', modest: true, model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], starter: true }
 
 const NAME = 'pakai', VERSION = 2
 type Store = 'garments' | 'looks' | 'settings' | 'analysis' | 'renders'
@@ -70,7 +72,7 @@ export async function loadAll() {
   const chosen = settings?.fashion === 'male' || settings?.fashion === 'female', fashion: Fashion = chosen ? settings!.fashion! : settings?.preference === 2 ? 'female' : 'male'
   return {
     garments: garments.sort((a, b) => a.createdAt - b.createdAt), looks: looks.sort((a, b) => b.createdAt - a.createdAt),
-    settings: { ...DEFAULT_SETTINGS, ...settings, fashion, ...(chosen ? {} : { model: fashion === 'female' ? 2 : 1 }) } as Settings,
+    settings: { ...DEFAULT_SETTINGS, ...settings, fashion, model: fashion === 'female' ? 2 : 1 } as Settings,
     profile: { ...EMPTY_PROFILE, ...profile, counts: { ...EMPTY_PROFILE.counts, ...profile?.counts } } as Profile,
   }
 }
@@ -97,6 +99,10 @@ async function keep(store: 'analysis' | 'renders', value: Kept, limit: number) {
 export const getAnalysis = async (key: string) => (await recall<Kept & { reply: ClassifyReply }>('analysis', key))?.reply ?? null
 export const putAnalysis = (key: string, reply: ClassifyReply) => keep('analysis', { key, at: Date.now(), reply } as Kept, 150)
 export const getRender = async (key: string) => (await recall<Kept & { image: Blob }>('renders', key))?.image ?? null
+/** Pictures made before the collection rule could show the wrong clothes, so they are removed. */
+export const dropRenders = async (current: string) => {
+  try { await write('renders', s => { const keys = s.getAllKeys(); keys.onsuccess = () => keys.result.forEach(k => { if (!String(k).split('|')[0].endsWith(current)) s.delete(k) }) }) } catch { /* They are never shown again either way. */ }
+}
 export const putRender = (key: string, image: Blob) => keep('renders', { key, at: Date.now(), image } as Kept, 40)
 
 export const toGarment = (record: GarmentRecord, photo: string): Garment => ({

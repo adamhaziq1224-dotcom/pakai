@@ -20,17 +20,18 @@ function Line({ badge, title, note, onClick }: { badge: ReactNode; title: string
 }
 
 function Settings() {
-  const { fashion, setFashion, settings, setStarter, patchSettings, lang, online, t } = useApp(), i = FASHIONS.indexOf(fashion)
+  const { fashion, setFashion, modest, setModest, settings, setStarter, patchSettings, lang, online, t } = useApp(), i = FASHIONS.indexOf(fashion)
   const notes = [
-    t('Male clothes come first, on the male model.', 'Pakaian lelaki diutamakan, dengan model lelaki.'), t('Female clothes come first, on the female model.', 'Pakaian wanita diutamakan, dengan model wanita.'),
+    t('Outfits use only Male clothes and pieces for both.', 'Gaya hanya menggunakan pakaian Lelaki dan item untuk kedua-duanya.'), t('Outfits use only Female clothes and pieces for both.', 'Gaya hanya menggunakan pakaian Wanita dan item untuk kedua-duanya.'),
   ]
-  const sex = t('Sex', 'Jantina'), language = t('Language', 'Bahasa'), check = t('AI photo check', 'Semakan foto AI'), starter = t('Starter clothes', 'Pakaian permulaan')
+  const sex = t('Sex', 'Jantina'), cover = t('Modest outfits', 'Gaya menutup aurat'), language = t('Language', 'Bahasa'), check = t('AI photo check', 'Semakan foto AI'), starter = t('Starter clothes', 'Pakaian permulaan')
   return (
     <>
       <div className="setting"><h3>{sex}</h3><p>{t('Pakai AI uses this to choose and score your outfits.', 'Pakai AI menggunakan pilihan ini untuk memilih dan memberi skor gaya anda.')}</p>
         <Chips label={sex} options={FASHION_NAMES} value={i} onChange={n => setFashion(FASHIONS[n])} />
-        <p className="settingNote" aria-live="polite">{notes[i]} {t('Nothing is hidden.', 'Tiada pakaian disembunyikan.')}</p>
+        <p className="settingNote" aria-live="polite">{notes[i]} {t('Your other clothes stay in your wardrobe.', 'Pakaian lain kekal dalam almari anda.')}</p>
       </div>
+      {fashion === 'female' && <div className="setting"><h3>{cover}</h3><p>{t('Long sleeves, loose cuts and ankle length, with a hijab when you own one.', 'Lengan panjang, potongan longgar dan labuh hingga buku lali, dengan tudung jika ada.')}</p><Chips kind="switch" label={cover} options={[{ en: 'Off', ms: 'Tutup' }, { en: 'On', ms: 'Buka' }]} value={+modest} onChange={n => setModest(!!n)} /></div>}
       <div className="setting"><h3>{language}</h3><Chips kind="switch" label={language} options={[{ en: 'English', ms: 'English' }, { en: 'Bahasa Melayu', ms: 'Bahasa Melayu' }]} value={lang === 'ms' ? 1 : 0} onChange={n => patchSettings({ lang: n ? 'ms' : 'en' })} /></div>
       <div className="setting"><h3>{starter}</h3><p>{t('25 ready pieces, so you can try outfits before adding your own.', '25 item sedia ada supaya anda boleh cuba gaya sebelum menambah pakaian sendiri.')}</p><Chips kind="switch" label={starter} options={[{ en: 'Off', ms: 'Tutup' }, { en: 'On', ms: 'Buka' }]} value={+settings.starter} onChange={n => setStarter(!!n)} /></div>
       {online && <div className="setting"><h3>{check}</h3><p>{t('When you upload clothes, Gemini can name and label them. This sends the photo to Google.', 'Apabila anda memuat naik pakaian, Gemini boleh menamakan dan melabelnya. Foto dihantar kepada Google.')}</p><Chips kind="switch" label={check} options={[{ en: 'Only when I tap', ms: 'Bila saya tekan' }, { en: 'Automatic', ms: 'Automatik' }]} value={settings.autoAnalyze ? 1 : 0} onChange={n => patchSettings({ autoAnalyze: !!n })} /></div>}
@@ -41,7 +42,7 @@ function Settings() {
 const FOCUSABLE = 'button:not(:disabled), a[href], input, select'
 /** Opened from the PAKAI logo: a summary of the wardrobe, shortcuts and settings. */
 export function Dashboard({ close, openTab }: { close: () => void; openTab: (page: number) => void }) {
-  const { ctx, inventory, savedInputs, bookmarked, profile, fashion, setSource, push, t, tx } = useApp(), [settings, setSettings] = useState(false)
+  const { ctx, closet: inventory, savedInputs, bookmarked, profile, fashion, setSource, push, t, tx } = useApp(), [settings, setSettings] = useState(false)
   const panel = useRef<HTMLDivElement>(null), looks = useMemo(() => ownLooks(ctx).length, [ctx]), name = tx(FASHION_NAMES[FASHIONS.indexOf(fashion)])
   // Each view starts with its own close or back button.
   useEffect(() => { panel.current?.querySelector<HTMLElement>('.dashTop button')?.focus({ preventScroll: true }) }, [settings])

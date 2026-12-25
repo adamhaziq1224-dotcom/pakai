@@ -3,7 +3,7 @@ import { failureText } from '@/lib/api'
 import { PALETTES } from '@/lib/data/palettes'
 import { CATALOG } from '@/lib/data/catalog'
 import { AI_TABS, CATEGORIES, DIRECTIONS, FOOTWEAR, OCCASIONS, RULES, RULE_HELP, TOGGLE, TONES, UPGRADES, WEATHER } from '@/lib/i18n'
-import { buildLook, closetPalette, missingSlots, planOutfit, rankLooks, scoreLook, targets } from '@/lib/matching'
+import { buildLook, closetPalette, missingSlots, planOutfit, pool, rankLooks, scoreLook, targets } from '@/lib/matching'
 import { lookKey } from '@/lib/profile'
 import type { Text } from '@/lib/types'
 import { catalogShopItem, useApp, type Plan } from './AppContext'
@@ -35,7 +35,7 @@ function Planner() {
   )
 }
 function PaletteTab() {
-  const { prefs, setPrefs, ctx, inventory, t, tx } = useApp()
+  const { prefs, setPrefs, ctx, t, tx } = useApp(), inventory = pool(ctx)
   const tone = (i: number, value: string) => setPrefs({ swatches: prefs.swatches.map((c, j) => (i === j ? value : c)), custom: true, ...(i ? { rule: 0 } : {}) })
   return (
     <>
@@ -53,7 +53,7 @@ function PaletteTab() {
   )
 }
 function StylingTab() {
-  const { prefs, setPrefs, ctx, pin, setPin, inventory, everything, push, t, tx } = useApp()
+  const { prefs, setPrefs, ctx, pin, setPin, everything, push, t, tx } = useApp(), inventory = pool(ctx)
   const pinnedExtra = everything.find(g => g.id === pin)?.type === 4
   const note = pinnedExtra ? t('Your fixed accessory takes priority.', 'Aksesori tetap diutamakan.') : !prefs.extras ? t('Accessories are off in Styling.', 'Aksesori dimatikan dalam Tetapan.')
     : !buildLook(ctx).some(id => inventory.find(g => g.id === id)?.type === 4) ? t('No accessory suits this outfit well, so none is added.', 'Tiada aksesori yang cukup sesuai, jadi tiada yang ditambah.') : ''
@@ -85,14 +85,14 @@ function SourceNote({ plan }: { plan: Plan }) {
   )
 }
 function Result({ plan }: { plan: Plan }) {
-  const { ctx, prefs, everything, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, setSource, hasCatalogue, t, tx } = useApp()
+  const { ctx, prefs, everything, inventory, closet, fashion, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, setSource, hasCatalogue, t, tx } = useApp()
   const top = <div className="row editRow"><button type="button" className="link" onClick={clearPlan}>← {t('Edit preferences', 'Ubah pilihan')}</button><button type="button" className="link" onClick={() => setAiTab(2)}>{tx(WEATHER[prefs.weather])} ↗</button></div>
   if (plan.status === 'loading') return (
     <>{top}<div className="lookbox loading" role="status"><Icon name="sparkle" /><b>{t('Styling your outfit…', 'Menggayakan pakaian anda…')}</b><p>{t('Gemini is matching your pieces.', 'Gemini sedang memadankan item anda.')}</p><button type="button" className="outline" onClick={clearPlan}>{t('Cancel', 'Batal')}</button></div></>
   )
   const idea = plan.ideas[plan.index], gaps = missingSlots(idea.ids, everything), pieces = idea.ids.flatMap(id => everything.filter(g => g.id === id))
   if (gaps.length) return (
-    <>{top}<p role="status">{t('Your wardrobe needs pieces for ', 'Almari anda memerlukan item untuk ')}{gaps.map(k => tx(CATEGORIES[k])).join(', ')}.</p><Tiles items={pieces} /><button type="button" className="primary" onClick={() => go(3)}>{t('Upload clothes', 'Muat naik pakaian')}</button>{hasCatalogue && <button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button>}</>
+    <>{top}<p role="status">{t('Your wardrobe needs pieces for ', 'Almari anda memerlukan item untuk ')}{gaps.map(k => tx(CATEGORIES[k])).join(', ')}.{inventory.length > pool(ctx).length && ' ' + (inventory.length > closet.length ? fashion === 'male' ? t('Only Male clothes are used here. Your other clothes stay in your wardrobe.', 'Hanya pakaian Lelaki digunakan di sini. Pakaian lain kekal dalam almari.') : t('Only Female clothes are used here. Your other clothes stay in your wardrobe.', 'Hanya pakaian Wanita digunakan di sini. Pakaian lain kekal dalam almari.') : t('Pieces without full coverage are left out. You can change this in Settings.', 'Item yang tidak menutup aurat tidak digunakan. Anda boleh mengubahnya dalam Tetapan.'))}</p><Tiles items={pieces} /><button type="button" className="primary" onClick={() => go(3)}>{t('Upload clothes', 'Muat naik pakaian')}</button>{hasCatalogue && <button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button>}</>
   )
   const upgrade = plan.upgrade && CATALOG[plan.upgrade.id], reason = plan.upgrade?.reason ?? upgrade?.reason
   const base = planOutfit(ctx, idea.ids, plan.upgrade?.id ?? null)
@@ -132,7 +132,7 @@ function Result({ plan }: { plan: Plan }) {
   )
 }
 export function PakaiPage() {
-  const { aiTab, setAiTab, plan, inventory, setSource, go, createOutfit, t } = useApp()
+  const { aiTab, setAiTab, plan, closet: inventory, setSource, go, createOutfit, t } = useApp()
   return (
     <>
       <div className="row planTitle"><h2>Pakai AI</h2><button type="button" className="link" onClick={() => { setSource(true); go(1) }}>{t('My wardrobe', 'Almari saya')} · {inventory.length} ›</button></div>

@@ -13,9 +13,11 @@ import { FAMILIES } from '@/lib/color'
 import { cropPhoto, fromBase64, garmentPicture, toBase64, type Prepared } from '@/lib/image'
 import { AESTHETICS, catalogLabels, type Labels } from '@/lib/labels'
 import { EMPTY_PROFILE, applyCorrections, chooseOccasion, learn, learnCorrections, lookKey, remember, summary, type Profile, type Signal } from '@/lib/profile'
+import { genderOf, isGenderCompatible, suitsSelection } from '@/lib/eligible'
+import { migrateGarment } from '@/lib/migrate'
 import { toWire } from '@/lib/wire'
 import {
-  DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, sameLook, savedToInput, shoppingIds, targets, upgradeId, upgradePool, type Ctx, type Suggestion,
+  DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, pool, sameLook, savedToInput, shoppingIds, targets, upgradeId, upgradePool, validLooks, type Ctx, type Suggestion,
 } from '@/lib/matching'
 import type { Category, Fashion, Garment, OutfitInput, Prefs, SavedLook, Tag, Text } from '@/lib/types'
 
@@ -58,6 +60,8 @@ interface Shop { status: 'idle' | 'loading' | 'ready' | 'failed'; items: ShopIte
 export interface Render { status: 'loading' | 'ready' | 'failed'; url?: string; note?: ApiCode }
 const NO_SHOP: Shop = { status: 'idle', items: [], note: null }
 
+/** Raise this when generated pictures may no longer match their clothes. */
+const RENDERS = '-3'
 const newId = () => globalThis.crypto?.randomUUID?.() ?? 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
 export const catalogShopItem = (id: number): ShopItem => {
   const c = CATALOG[id]
@@ -85,8 +89,9 @@ function useAppState() {
   const [renders, setRenders] = useState<Record<string, Render>>({})
   const job = useRef<AbortController | null>(null), shopJob = useRef<AbortController | null>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const { lang, mine, pin, model, ownedLibrary, libraryBookmarks, starter } = settings, fashion = settings.fashion
-  const preference: Tag = fashion === 'male' ? 1 : 2
+  const { lang, mine, pin, ownedLibrary, libraryBookmarks, starter, modest } = settings, fashion = settings.fashion
+  /** One choice drives the clothes and the model on every page. */
+  const model: 1 | 2 = fashion === 'male' ? 1 : 2
   const t = useCallback((en: string, ms: string) => (lang === 'ms' ? ms : en), [lang])
   const tx = useCallback((text: Text) => text[lang], [lang])
   const toast = useCallback((text: Text) => {
@@ -109,8 +114,11 @@ function useAppState() {
     let live = true
     db.loadAll().then(data => {
       if (!live) return
-      setRecords(data.garments)
-      setUploads(data.garments.map(r => db.toGarment(r, URL.createObjectURL(r.photo))))
+      const garments = data.garments.map(migrateGarment)
+      garments.forEach((g, i) => { if (g !== data.garments[i]) db.putGarment(g).catch(() => {}) })
+      void db.dropRenders(RENDERS)
+      setRecords(garments)
+      setUploads(garments.map(r => db.toGarment(r, URL.createObjectURL(r.photo))))
       setLooks(data.looks)
       setSettings(data.settings)
       setProfile(data.profile)
@@ -135,7 +143,17 @@ function useAppState() {
   const teach = (change: (p: Profile) => Profile) => setProfile(p => { const next = change(p); if (next !== p) void persist(db.putProfile(next)); return next })
   const everything: Garment[] = useMemo(() => [...SAMPLE_GARMENTS, ...uploads, ...library.garments], [uploads, library])
   const inventory: Garment[] = useMemo(() => { const own = new Set(ownedLibrary); return [...(starter ? SAMPLE_GARMENTS : []), ...library.garments.filter(g => own.has(g.id)), ...uploads] }, [uploads, library, ownedLibrary, starter])
-  const ctx: Ctx = useMemo(() => ({ prefs, inventory, pin: inventory.some(g => g.id === pin) ? pin : null, preference, fashion, profile }), [prefs, inventory, pin, preference, fashion, profile])
+  const ctx: Ctx = useMemo(() => {
+    const next = { prefs, inventory, pin: null, fashion, modest, profile }
+    // A fixed piece from the other collection waits until that collection is chosen again.
+    return { ...next, pin: pool(next).some(g => g.id === pin) ? pin : null }
+  }, [prefs, inventory, pin, fashion, modest, profile])
+  /** Owned clothes for the selected collection. The full inventory stays available on the Wardrobe tab. */
+  const closet = useMemo(() => inventory.filter(g => isGenderCompatible({ gender: genderOf(g) }, fashion)), [inventory, fashion])
+  const catalogue = useMemo(() => {
+    const byId = new Map(everything.map(g => [g.id, g])), find = (ids: string[]) => ids.flatMap(id => byId.get(id) ?? [])
+    return { ...library, looks: validLooks(library.looks, ctx, find), trends: validLooks(library.trends, ctx, find) }
+  }, [library, everything, ctx])
   const view = stack[stack.length - 1]
 
   const clearPlan = () => { job.current?.abort(); job.current = null; setPlan(null) }
@@ -162,8 +180,12 @@ function useAppState() {
     toast(own ? T('Added to your wardrobe.', 'Ditambah ke almari anda.') : T('Removed from your wardrobe.', 'Dibuang daripada almari anda.'))
   }
   const setPin = (id: string | null) => { invalidate(); patchSettings({ pin: id }) }
-  const setFashion = (next: Fashion) => { invalidate(); patchSettings({ fashion: next, model: next === 'male' ? 1 : 2 }) }
-  const setModel = (next: 1 | 2) => patchSettings({ model: next })
+  const setFashion = (next: Fashion) => {
+    invalidate()
+    if (viewer && !suitsSelection(piecesOf(viewer), next)) setViewer(null)
+    patchSettings({ fashion: next, model: next === 'male' ? 1 : 2 })
+  }
+  const setModest = (next: boolean) => { invalidate(); patchSettings({ modest: next }) }
   const piecesOf = (raw: OutfitInput) => raw.ids.flatMap(id => everything.find(g => g.id === id) ?? [])
   const note = (signal: Signal, raw: OutfitInput) => teach(p => learn(p, signal, piecesOf(raw), raw.occasionId))
 
@@ -183,8 +205,8 @@ function useAppState() {
   }
 
   const wire = (): Omit<ShoppingRequest, 'options'> => ({
-    wardrobe: inventory.slice(-300).map(toWire),
-    destination: prefs.destination, direction: prefs.direction, weather: prefs.weather, shoe: prefs.shoe, extras: prefs.extras, preference, fashion, palette: targets(prefs),
+    wardrobe: pool(ctx).slice(-300).map(toWire),
+    destination: prefs.destination, direction: prefs.direction, weather: prefs.weather, shoe: prefs.shoe, extras: prefs.extras, fashion, modest, palette: targets(prefs),
   })
   /** Readable likes and dislikes for the stylist. No photos, history or dates are included. */
   const tasteHints = () => {
@@ -204,8 +226,8 @@ function useAppState() {
     job.current = controller
     setPlan({ ...base, status: 'loading' })
     try {
-      const reply = await requestStyle({ ...wire(), taste: tasteHints(), avoidIds: profile.disliked.slice(-20).map(k => k.split('+')).filter(k => k.length <= 6), pin: ctx.pin, upgrades: prefs.upgrade ? upgradePool(ctx) : [] }, controller.signal)
-      const valid = reply.ideas.filter(idea => isValidOutfit(idea.ids, inventory, { pin: ctx.pin, extras: prefs.extras, shoe: prefs.shoe }))
+      const reply = await requestStyle({ ...wire(), taste: tasteHints(), avoidIds: profile.disliked.slice(-20).map(k => k.split('+')).filter(k => k.length <= 8), pin: ctx.pin, upgrades: prefs.upgrade ? upgradePool(ctx) : [] }, controller.signal)
+      const valid = reply.ideas.filter(idea => isValidOutfit(idea.ids, inventory, { pin: ctx.pin, extras: prefs.extras, shoe: prefs.shoe, gender: fashion, modest }))
       if (controller.signal.aborted) return
       if (!valid.length) return show({ ...base, note: 'invalid_reply' })
       const ideas = mergeIdeas(ctx, valid), upgrade = reply.upgrade && upgradePool(ctx).includes(reply.upgrade.id) ? reply.upgrade : null
@@ -233,16 +255,18 @@ function useAppState() {
   const wear = (raw: OutfitInput) => { note('wear', raw); toast(T('Added to your wear history.', 'Ditambah ke sejarah pemakaian.')) }
 
   /** Generated pictures are cached by model, garments and garment versions. */
-  const renderKey = (raw: OutfitInput) => [model === 1 ? 'male-2' : 'female-2', ...piecesOf(raw).map(g => `${g.id}@${g.version ?? 0}`).sort()].join('|')
+  const renderKey = (raw: OutfitInput) => [`${fashion}${RENDERS}`, ...piecesOf(raw).map(g => `${g.id}@${g.version ?? 0}`).sort()].join('|')
   const showRender = (key: string, image: Blob) => setRenders(all => (all[key]?.url ? all : { ...all, [key]: { status: 'ready', url: URL.createObjectURL(image) } }))
   const findRender = async (raw: OutfitInput) => { const key = renderKey(raw), image = await db.getRender(key); if (image) showRender(key, image) }
   const tryOn = async (raw: OutfitInput) => {
     const key = renderKey(raw), pieces = piecesOf(raw)
     if (renders[key]?.status === 'loading' || renders[key]?.url) return
+    const genders = pieces.map(genderOf)
+    if (!genders.every(gender => isGenderCompatible({ gender }, fashion))) return setRenders(all => ({ ...all, [key]: { status: 'failed', note: 'bad_request' } }))
     setRenders(all => ({ ...all, [key]: { status: 'loading' } }))
     try {
-      const pictures = await Promise.all(pieces.map(async g => ({ name: g.name.en.slice(0, 60), type: g.type, mimeType: 'image/jpeg' as const, data: await toBase64(await garmentPicture(g)) })))
-      const reply = await requestTryOn({ model: model === 1 ? 'male' : 'female', pieces: pictures }, new AbortController().signal), image = fromBase64(reply.data, reply.mimeType)
+      const pictures = await Promise.all(pieces.map(async (g, i) => ({ name: g.name.en.slice(0, 60), type: g.type, gender: genders[i] as Fashion | 'unisex', mimeType: 'image/jpeg' as const, data: await toBase64(await garmentPicture(g)) })))
+      const reply = await requestTryOn({ model: fashion, pieces: pictures }, new AbortController().signal), image = fromBase64(reply.data, reply.mimeType)
       void db.putRender(key, image)
       setRenders(all => ({ ...all, [key]: { status: 'ready', url: URL.createObjectURL(image) } }))
     } catch (error) {
@@ -257,7 +281,7 @@ function useAppState() {
     shopJob.current = controller
     setShop({ status: 'loading', items: [], note: null })
     try {
-      const { items } = await requestShopping({ ...wire(), options: shoppingIds(ctx) }, controller.signal)
+      const items = (await requestShopping({ ...wire(), options: shoppingIds(ctx) }, controller.signal)).items.filter(i => isGenderCompatible(i, fashion))
       if (controller.signal.aborted) return
       setShop(items.length ? { status: 'ready', items: items.map(i => ({ ...i, type: i.type as Category })), note: null } : { status: 'failed', items: [], note: 'invalid_reply' })
     } catch (error) {
@@ -313,7 +337,9 @@ function useAppState() {
     if (!draft.photo || !name) return toast(T('Choose a photo and name your item.', 'Pilih gambar dan namakan item.'))
     const text = draft.bilingual && Object.values(draft.bilingual).includes(name) ? draft.bilingual : { en: name, ms: name }
     const record: db.GarmentRecord = { id: newId(), name: text, type: draft.type, color: draft.color, tag: draft.labels?.audience ?? draft.tag, photo: draft.photo.blob, createdAt: Date.now(), ...(draft.labels ? { labels: draft.labels } : {}) }
-    const garment = db.toGarment(record, draft.photo.url), saved = [...draft.saved, draft.chosen], more = draft.found.length > 1 && saved.length < draft.found.length
+    // Without a chosen collection the name may decide. Otherwise the piece waits for a check.
+    Object.assign(record, migrateGarment(record))
+    const garment = db.toGarment(record, draft.photo.url), unsure = genderOf(garment) === 'unknown', saved = [...draft.saved, draft.chosen], more = draft.found.length > 1 && saved.length < draft.found.length
     invalidate()
     if (draft.labels) teach(p => learnCorrections(p, draft.labels!))
     setRecords(all => [...all, record])
@@ -323,7 +349,7 @@ function useAppState() {
     if (more) setDraft(d => ({ ...d, photo: d.source, saved, chosen: -1, name: '', bilingual: null, labels: null }))
     else { setDraft(EMPTY_DRAFT); go(1) }
     // The piece stays usable for this visit even when the browser cannot store it.
-    if (await persist(db.putGarment(record))) toast(T('Added to your wardrobe.', 'Ditambah ke almari anda.'))
+    if (await persist(db.putGarment(record))) toast(unsure ? T('Added. Choose Male, Female or both before Pakai AI uses it.', 'Ditambah. Pilih Lelaki, Wanita atau kedua-duanya sebelum Pakai AI menggunakannya.') : T('Added to your wardrobe.', 'Ditambah ke almari anda.'))
   }
   const updateGarment = async (id: string, change: Pick<Garment, 'name' | 'type' | 'color' | 'tag'> & { labels?: Labels }) => {
     const old = records.find(r => r.id === id)
@@ -342,7 +368,7 @@ function useAppState() {
     if (!old) return false
     const reply = await requestClassify({ mimeType: 'image/jpeg', data: await toBase64(old.photo) }, signal), item = reply.items[0] && readItem(reply.items[0])
     if (signal.aborted || !item) return false
-    const fresh = applyCorrections(profile, item.labels), kept = Object.fromEntries((old.labels?.edited ?? []).filter(f => f !== 'color').map(f => [f, old.labels![f as keyof Labels]]))
+    const fresh = applyCorrections(profile, item.labels), kept = Object.fromEntries((old.labels?.edited ?? []).filter(f => f !== 'color').flatMap(f => (f === 'modest' ? ['modest', 'sleeve', 'length'] : [f]).map(k => [k, old.labels![k as keyof Labels]])))
     // Name, slot and color stay as the user saved them.
     const labels: Labels = { ...fresh, ...kept, ...(item.type === old.type ? {} : { group: old.type, full: false }), edited: old.labels?.edited ?? [] }
     const record: db.GarmentRecord = { ...old, labels, tag: labels.audience ?? old.tag }
@@ -363,14 +389,17 @@ function useAppState() {
     if (old?.photo) URL.revokeObjectURL(old.photo)
   }
 
+  /** Saved outfits are never deleted. Those from the other collection appear when it is selected. */
+  const saved = looks.map(savedToInput), shown = (l: OutfitInput) => suitsSelection(piecesOf(l), fashion)
+  const marked = libraryBookmarks.flatMap((id): OutfitInput[] => [...library.looks, ...library.trends, ...SAMPLE_LOOKS, ...SAMPLE_TRENDS].filter(l => l.library === id).slice(0, 1))
   return {
-    ready, online, lang, mine, preference, pin: ctx.pin, storageError, dismissStorageError: () => setStorageError(false), message, t, tx, toast, patchSettings,
-    settings, fashion, setFashion, model, setModel, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library, hasCatalogue: library.garments.length > 0, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, setStarter, chooseIdea, pickDetected, analyzePhoto, relabel,
+    ready, online, lang, mine, pin: ctx.pin, storageError, dismissStorageError: () => setStorageError(false), message, t, tx, toast, patchSettings,
+    settings, fashion, setFashion, model, modest, setModest, closet, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library: catalogue, hasCatalogue: library.garments.length > 0, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, setStarter, chooseIdea, pickDetected, analyzePhoto, relabel,
     everything, inventory, uploads, looks, ctx, prefs, setPrefs, setSource, setPin,
     view, stack, go, push, back, aiTab, setAiTab, plan, createOutfit, clearPlan, nextIdea, toggleCompare,
     shop, shopLocal, askShopping, clearShop, viewer, setViewer, draft, setDraft, addGarment, updateGarment, removeGarment,
-    complete, isSaved, toggleSaved, stylePiece, styleLike, restyle, savedInputs: looks.map(savedToInput),
-    bookmarked: libraryBookmarks.flatMap((id): OutfitInput[] => [...library.looks, ...library.trends, ...SAMPLE_LOOKS, ...SAMPLE_TRENDS].filter(l => l.library === id).slice(0, 1)),
+    complete, isSaved, toggleSaved, stylePiece, styleLike, restyle,
+    savedInputs: saved.filter(shown), bookmarked: marked.filter(shown), hiddenSaved: [...saved, ...marked].filter(l => !shown(l)).length,
   }
 }
 export type App = ReturnType<typeof useAppState>

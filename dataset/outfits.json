@@ -1,0 +1,832 @@
+[
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Black gold trim kurung",
+    "ids": [
+      "WO001",
+      "WA001",
+      "WA008",
+      "WS010",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Red floral kurung",
+    "ids": [
+      "WO002",
+      "WA002",
+      "WA007",
+      "WS008",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Sage linen kurung",
+    "ids": [
+      "WO003",
+      "WA006",
+      "WA007",
+      "WS012",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Sky blue embroidered kurung",
+    "ids": [
+      "WO004",
+      "WA005",
+      "WA007",
+      "WS009",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Ivory lace lined kurung",
+    "ids": [
+      "WO005",
+      "WA003",
+      "WA007",
+      "WS014",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Chocolate satin kurung",
+    "ids": [
+      "WO006",
+      "WA003",
+      "WA008",
+      "WS011",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Navy polka dot kurung",
+    "ids": [
+      "WO007",
+      "WA005",
+      "WA008",
+      "WS007",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Coral floral kurung",
+    "ids": [
+      "WO008",
+      "WA004",
+      "WA007",
+      "WS008",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Lavender songket kurung",
+    "ids": [
+      "WO009",
+      "WA002",
+      "WA007",
+      "WS009",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Rumah terbuka",
+    "name": "Emerald gold kurung",
+    "ids": [
+      "WO010",
+      "WA001",
+      "WA008",
+      "WS022",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Denim blue kurung",
+    "ids": [
+      "WO011",
+      "WA002",
+      "WA007",
+      "WS012",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Cream textured kurung",
+    "ids": [
+      "WO012",
+      "WA003",
+      "WA007",
+      "WS008",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Yellow floral kurung",
+    "ids": [
+      "WO013",
+      "WA002",
+      "WA007",
+      "WS014",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Teal batik kurung",
+    "ids": [
+      "WO014",
+      "WA005",
+      "WA008",
+      "WS011",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Monochrome floral kurung",
+    "ids": [
+      "WO015",
+      "WA001",
+      "WA008",
+      "WS007",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Midnight embroidered kurung",
+    "ids": [
+      "WO016",
+      "WA005",
+      "WA008",
+      "WS010",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Rose pleated kurung",
+    "ids": [
+      "WO017",
+      "WA004",
+      "WA007",
+      "WS008",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Olive printed kurung",
+    "ids": [
+      "WO018",
+      "WA003",
+      "WA007",
+      "WS013",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Sand songket kurung",
+    "ids": [
+      "WO019",
+      "WA002",
+      "WA007",
+      "WS014",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Kenduri",
+    "name": "Burgundy brocade kurung",
+    "ids": [
+      "WO020",
+      "WA001",
+      "WA008",
+      "WS015",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Blue striped loose tunic",
+    "ids": [
+      "WT004",
+      "WP001",
+      "WA005",
+      "WA007",
+      "WS001",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "White oversized cotton tunic",
+    "ids": [
+      "WT001",
+      "WP005",
+      "WA006",
+      "WA007",
+      "WS002",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Lavender long pocket shirt",
+    "ids": [
+      "WT005",
+      "WP002",
+      "WA002",
+      "WA007",
+      "WS020",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Green raglan long tunic",
+    "ids": [
+      "WT019",
+      "WP007",
+      "WA006",
+      "WA007",
+      "WS002",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Red gingham long top",
+    "ids": [
+      "WT028",
+      "WP001",
+      "WA002",
+      "WA007",
+      "WS005",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Blue denim long shirt",
+    "ids": [
+      "WT033",
+      "WP004",
+      "WA003",
+      "WA007",
+      "WS004",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Dusty pink modest sports tunic",
+    "ids": [
+      "WT017",
+      "WP016",
+      "WA001",
+      "WA008",
+      "WS003"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Cobalt active tunic",
+    "ids": [
+      "WT016",
+      "WP011",
+      "WA001",
+      "WA008",
+      "WS025"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Pink floral tunic",
+    "ids": [
+      "WT032",
+      "WP007",
+      "WA004",
+      "WA007",
+      "WS012",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Campus",
+    "name": "Pistachio linen tunic",
+    "ids": [
+      "WT003",
+      "WP008",
+      "WA003",
+      "WA007",
+      "WS004",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Rose bow blouse",
+    "ids": [
+      "WT023",
+      "WP012",
+      "WA003",
+      "WA007",
+      "WS008",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Navy long blouse",
+    "ids": [
+      "WT014",
+      "WP007",
+      "WA005",
+      "WA007",
+      "WS011",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Emerald long shirt",
+    "ids": [
+      "WT031",
+      "WP011",
+      "WA001",
+      "WA008",
+      "WS022",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Burgundy batik blouse",
+    "ids": [
+      "WT036",
+      "WP024",
+      "WA001",
+      "WA008",
+      "WS015",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Powder blue striped long Oxford",
+    "ids": [
+      "WT022",
+      "WP013",
+      "WA005",
+      "WA007",
+      "WS001",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Ivory embroidered tunic",
+    "ids": [
+      "WT026",
+      "WP009",
+      "WA003",
+      "WA007",
+      "WS013",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Black pleated long blouse",
+    "ids": [
+      "WT024",
+      "WP012",
+      "WA001",
+      "WA008",
+      "WS010",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Teal long closed kebaya top",
+    "ids": [
+      "WT038",
+      "WP007",
+      "WA002",
+      "WA007",
+      "WS008",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Sand tunic shirt",
+    "ids": [
+      "WT034",
+      "WP011",
+      "WA003",
+      "WA008",
+      "WS022",
+      "WA010"
+    ]
+  },
+  {
+    "collection": "Women",
+    "occasion": "Office",
+    "name": "Navy polka dot long blouse",
+    "ids": [
+      "WT029",
+      "WP004",
+      "WA005",
+      "WA007",
+      "WS007",
+      "WA009"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Teal Baju Melayu top",
+    "ids": [
+      "MT061",
+      "MP011",
+      "MS016",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Maroon Baju Melayu top",
+    "ids": [
+      "MT062",
+      "MP011",
+      "MS013",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Pearl grey Baju Melayu top",
+    "ids": [
+      "MT063",
+      "MP012",
+      "MS016",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Midnight blue Baju Melayu top",
+    "ids": [
+      "MT064",
+      "MP007",
+      "MS013",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Moss green Baju Melayu top",
+    "ids": [
+      "MT065",
+      "MP011",
+      "MS015",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Rust batik long sleeve shirt",
+    "ids": [
+      "MT068",
+      "MP011",
+      "MS016",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Navy songket trim shirt",
+    "ids": [
+      "MT069",
+      "MP007",
+      "MS013",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Cocoa batik shirt",
+    "ids": [
+      "MT033",
+      "MP006",
+      "MS018",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Midnight batik shirt",
+    "ids": [
+      "MT036",
+      "MP011",
+      "MS015",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Batik & festivities",
+    "name": "Ivory collarless linen tunic",
+    "ids": [
+      "MT066",
+      "MP010",
+      "MS017",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "White poplin dress shirt",
+    "ids": [
+      "MT012",
+      "MP011",
+      "MO006",
+      "MS013",
+      "MA005"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Sky blue Oxford shirt",
+    "ids": [
+      "MT011",
+      "MP012",
+      "MS014",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Blue striped button-down",
+    "ids": [
+      "MT016",
+      "MP007",
+      "MS015",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Sage linen shirt",
+    "ids": [
+      "MT013",
+      "MP006",
+      "MS018",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Ivory knit polo",
+    "ids": [
+      "MT021",
+      "MP014",
+      "MS014",
+      "MA006"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Forest green polo",
+    "ids": [
+      "MT022",
+      "MP010",
+      "MS018",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Dusty pink dress shirt",
+    "ids": [
+      "MT019",
+      "MP012",
+      "MS016",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "White poplin dress shirt",
+    "ids": [
+      "MT012",
+      "MP015",
+      "MS013",
+      "MA010"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Navy gingham shirt",
+    "ids": [
+      "MT014",
+      "MP006",
+      "MS017",
+      "MA003"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Office",
+    "name": "Black open collar polo",
+    "ids": [
+      "MT026",
+      "MP013",
+      "MS016",
+      "MA008"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "White crew neck tee",
+    "ids": [
+      "MT001",
+      "MP002",
+      "MO003",
+      "MS001",
+      "MA001"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Navy and cream Breton stripe tee",
+    "ids": [
+      "MT004",
+      "MP006",
+      "MS006",
+      "MA002"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Sage pocket tee",
+    "ids": [
+      "MT003",
+      "MP004",
+      "MS005",
+      "MA009"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Heather grey Henley",
+    "ids": [
+      "MT006",
+      "MP001",
+      "MS002",
+      "MA007"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Burgundy plaid flannel",
+    "ids": [
+      "MT017",
+      "MP003",
+      "MS010",
+      "MA007"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Sage linen camp shirt",
+    "ids": [
+      "MT031",
+      "MP010",
+      "MS021",
+      "MA002"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Cream embroidered resort shirt",
+    "ids": [
+      "MT035",
+      "MP022",
+      "MS017",
+      "MA009"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Butter yellow boxy tee",
+    "ids": [
+      "MT008",
+      "MP005",
+      "MS001",
+      "MA004"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Olive utility pocket shirt",
+    "ids": [
+      "MT039",
+      "MP004",
+      "MS004",
+      "MA002"
+    ]
+  },
+  {
+    "collection": "Men",
+    "occasion": "Weekend",
+    "name": "Blue colour block training jersey",
+    "ids": [
+      "MT077",
+      "MP017",
+      "MS003",
+      "MA007"
+    ]
+  }
+]

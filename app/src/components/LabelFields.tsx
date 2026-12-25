@@ -35,7 +35,7 @@ export function GarmentFields({ value, onChange }: { value: Fields; onChange: (c
       <label htmlFor="kind">{t('Category', 'Kategori')}{mark('group')}</label><select id="kind" value={l.group} onChange={e => setGroup(Number(e.target.value) as Group)}>{GROUPS.map((c, i) => <option key={i} value={i}>{tx(c)}</option>)}</select>
       {l.group === 6 && <><label htmlFor="worn">{t('Worn as', 'Dipakai sebagai')}</label><select id="worn" value={l.full ? 5 : value.type} onChange={e => { const n = Number(e.target.value); set('group', { full: n === 5 }, { type: (n === 5 ? 0 : n) as Category }) }}>{WORN.map((c, i) => <option key={i} value={i}>{tx(c)}</option>)}</select></>}
       <label htmlFor="audience">{t('Fashion category', 'Kategori fesyen')}{mark('audience')}</label>
-      <select id="audience" value={value.labels ? l.audience ?? '' : value.tag} onChange={e => { const audience = e.target.value === '' ? null : (Number(e.target.value) as Tag); set('audience', { audience }, { tag: audience ?? 0 }) }}>
+      <select id="audience" value={value.labels ? l.audience ?? '' : value.tag || ''} onChange={e => { const audience = e.target.value === '' ? null : (Number(e.target.value) as Tag); set('audience', { audience }, { tag: audience ?? 0 }) }}>
         {[1, 2, 0].map(i => <option key={i} value={i}>{tx(TAGS[i])}</option>)}<option value="">{t('Not sure', 'Tidak pasti')}</option>
       </select>
       {l.reason && <p className="muted reason">{tx(l.reason)}</p>}
@@ -50,6 +50,11 @@ export function GarmentFields({ value, onChange }: { value: Fields; onChange: (c
           {clothing && select('fit', 'fit', t('Fit', 'Potongan'), FIT_KEYS, FITS, l.fit, v => set('fit', { fit: v as Fit | null }))}
           <div><label htmlFor="formality">{t('Formality', 'Tahap formal')}{mark('formality')}</label><select id="formality" value={l.formality ?? ''} onChange={e => set('formality', { formality: Number(e.target.value) || null })}><option value="">{t('Unknown', 'Tidak pasti')}</option>{Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}/10</option>)}</select></div>
         </div>
+        {value.type !== 2 && value.type !== 4 && <div className="pair">
+          {value.type !== 1 && select('sleeve', 'modest', t('Sleeves', 'Lengan'), ['long', 'short', 'none'], [T('Long', 'Panjang'), T('Short', 'Pendek'), T('Sleeveless', 'Tanpa lengan')], l.sleeve ?? null, sleeve => set('modest', { sleeve }))}
+          {select('length', 'modest', t('Length', 'Kelabuhan'), ['full', 'midi', 'short'], [T('Full length', 'Labuh penuh'), T('Midi', 'Midi'), T('Short', 'Pendek')], l.length ?? null, length => set('modest', { length }))}
+          {select('modest', 'modest', t('Full coverage', 'Menutup aurat'), ['yes', 'no'], [T('Yes', 'Ya'), T('No', 'Tidak')], l.modest == null ? null : l.modest ? 'yes' : 'no', v => set('modest', { modest: v === null ? null : v === 'yes' }))}
+        </div>}
         <h3 className="field">{t('Fashion style', 'Gaya fesyen')}{mark('aesthetics')}</h3><Picks label={t('Fashion style', 'Gaya fesyen')} options={AESTHETICS} value={l.aesthetics} onChange={aesthetics => set('aesthetics', { aesthetics })} />
         <h3 className="field">{t('Occasions', 'Acara')}{mark('occasions')}</h3><Picks label={t('Occasions', 'Acara')} options={OCCASIONS} value={l.occasions} onChange={occasions => set('occasions', { occasions })} />
         <h3 className="field">{t('Weather', 'Cuaca')}{mark('weather')}</h3><Picks label={t('Weather', 'Cuaca')} options={WEATHER} value={l.weather} onChange={weather => set('weather', { weather })} />

@@ -1,10 +1,11 @@
 /** Turns a structured Gemini result into stored labels. Shared by the server, the browser and the catalogue script. */
 import { analysisItem, type AnalysisItem } from './contracts'
+import { checkAudience } from './eligible'
 import { AESTHETIC_KEYS, AUDIENCE_KEYS, GROUP_KEYS, OCCASION_KEYS, UNKNOWN, WEATHER_KEYS, WORN_AS, slotOf, type Fit, type Group, type Labels, type Material, type Pattern } from './labels'
 import type { Category, Tag, Text } from './types'
 
 /** Raise this when the prompt or the fields change, so cached results are requested again. */
-export const ANALYSIS_VERSION = 1
+export const ANALYSIS_VERSION = 2
 /** The fashion category needs more certainty than other fields before it is stated. */
 const AUDIENCE_UNKNOWN = .6
 
@@ -24,14 +25,16 @@ export function readItem(item: AnalysisItem): Detected {
   const full = (group === 5 || group === 6) && (item.wornAs === 'full_body' || (group === 5 && item.wornAs !== 'top'))
   const type = slotOf(group, worn === 5 ? 0 : (worn as Category)), clothing = type !== 2 && type !== 4
   const known = <V extends string>(value: V | 'Unknown', sure: number) => (value === 'Unknown' || sure < UNKNOWN ? null : (value as Exclude<V, 'Unknown'>))
-  const audience = item.genderCategory === 'Uncertain' || c.genderCategory < AUDIENCE_UNKNOWN ? null : (AUDIENCE_KEYS.indexOf(item.genderCategory) as Tag)
+  const audience = checkAudience(item.genderCategory === 'Uncertain' || c.genderCategory < AUDIENCE_UNKNOWN ? null : (AUDIENCE_KEYS.indexOf(item.genderCategory) as Tag), `${item.name.en} ${item.subcategory.en}`)
+  const sleeve = ({ Long: 'long', Short: 'short', Sleeveless: 'none' } as const)[item.sleeveLength as 'Long'] ?? null, length = ({ 'Full length': 'full', Midi: 'midi', Short: 'short' } as const)[item.garmentLength as 'Midi'] ?? null
   const labels: Labels = {
     group, full, audience, subtype: tidy(item.subcategory, 40), colorName: tidy(item.primaryColor, 30),
     secondary: item.secondaryColors.flatMap(s => { const name = tidy(s.name, 30); return name ? [{ hex: s.hex.toLowerCase(), name }] : [] }).slice(0, 3),
     material: known(item.material, c.material) as Material | null, pattern: known(item.pattern, c.pattern) as Pattern | null, fit: clothing ? (known(item.fit, c.fit) as Fit | null) : null,
     aesthetics: c.aesthetics < UNKNOWN ? [] : codes(item.aesthetics, AESTHETIC_KEYS).slice(0, 3), occasions: c.occasions < UNKNOWN ? [] : codes(item.occasions, OCCASION_KEYS), weather: c.weather < UNKNOWN ? [] : codes(item.weather, WEATHER_KEYS),
+    sleeve, length, modest: c.modest < UNKNOWN ? null : item.modestCompatible,
     formality: c.formality < UNKNOWN ? null : item.formality, goodColors: [...new Set(item.matchingColors.map(h => h.toLowerCase()))].slice(0, 4), pairs: codes(item.worksWith, GROUP_KEYS) as Group[],
-    confidence: { audience: c.genderCategory, group: c.category, color: c.color, material: c.material, pattern: c.pattern, ...(clothing ? { fit: c.fit } : {}), aesthetics: c.aesthetics, occasions: c.occasions, weather: c.weather, formality: c.formality },
+    confidence: { audience: c.genderCategory, group: c.category, color: c.color, material: c.material, pattern: c.pattern, ...(clothing ? { fit: c.fit } : {}), aesthetics: c.aesthetics, occasions: c.occasions, weather: c.weather, formality: c.formality, modest: c.modest },
     reason: tidy(item.reasoning, 240), by: 'gemini', edited: [],
   }
   const values = Object.values(labels.confidence)

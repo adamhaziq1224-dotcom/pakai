@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { EMPTY_LIBRARY, loadLibrary, looksFor, readLibrary } from '@/lib/data/library'
+import { EMPTY_LIBRARY, loadLibrary, readLibrary } from '@/lib/data/library'
 
 const at = (path: string) => new URL('../../public' + path, import.meta.url)
 const file = JSON.parse(readFileSync(at('/catalog/catalog.json'), 'utf8'))
@@ -17,11 +17,7 @@ describe('published catalogue in the app', () => {
   })
   it('points to photos that exist', () => { for (const g of library.garments) expect(existsSync(at(g.photo!)) && existsSync(at(g.thumb)), g.id).toBe(true) })
   it('never marks a catalogue garment as a sample or an upload', () => expect(library.garments.every(g => g.sample === undefined && !g.deleted)).toBe(true))
-  it('credits a licensed source, with the changes made, for every garment', () => {
-    expect(library.sources.every(s => s.attribution && s.changes)).toBe(true)
-    const sources = new Set(library.sources.map(s => s.id))
-    expect(library.garments.every(g => sources.has(g.sourceId))).toBe(true)
-  })
+  it('names the dataset behind every garment', () => expect(library.garments.every(g => g.sourceId === 'studio320')).toBe(true))
 })
 describe('unexpected catalogue data', () => {
   it('returns an empty library for a broken file', () => { for (const bad of [null, [], 'x', {}]) expect(readLibrary(bad)).toEqual(EMPTY_LIBRARY) })
@@ -42,10 +38,6 @@ describe('unexpected catalogue data', () => {
     const trend = (id: string, url: string) => ({ id, name: { en: id, ms: id }, style: 2, platforms: ['TikTok'], source: { title: 'T', publisher: 'P', url, checked: '2026-12-26' }, looks: [{ id: id + '-1', ids: ['a', 'b', 'c'], tag: 0 }] })
     const { trends } = readLibrary({ garments: base, trends: [trend('good', 'https://example.test'), trend('bad', 'javascript:alert(1)')] })
     expect(trends.map(t => [t.trendId, t.trend.link.checked, t.style, t.trend.platform, t.name.en])).toEqual([['good', '2026-12-26', 2, 'TikTok', 'good']])
-  })
-  it('shows looks for the chosen model plus unisex looks', () => {
-    const { looks } = readLibrary({ garments: base, outfits: [0, 1, 2].map(tag => look('t' + tag, ['a', 'b', 'c'], { tag })) })
-    expect(([0, 1, 2] as const).map(p => looksFor(looks, p).length)).toEqual([3, 2, 2])
   })
 })
 describe('loading', () => {

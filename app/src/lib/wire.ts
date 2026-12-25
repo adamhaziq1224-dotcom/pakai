@@ -7,7 +7,7 @@ export function toWire(g: Garment): WireGarment {
   const l = traits(g)
   return {
     id: g.id, name: g.name.en.slice(0, 60), type: g.type, color: g.color, tag: g.tag,
-    labels: { full: l.full, audience: l.audience, subtype: l.subtype?.en.slice(0, 60) ?? null, material: l.material, pattern: l.pattern, fit: l.fit, aesthetics: l.aesthetics, occasions: l.occasions, weather: l.weather, formality: l.formality },
+    labels: { full: l.full, audience: l.audience, subtype: l.subtype?.en.slice(0, 60) ?? null, material: l.material, pattern: l.pattern, fit: l.fit, aesthetics: l.aesthetics, occasions: l.occasions, weather: l.weather, formality: l.formality, sleeve: l.sleeve ?? null, length: l.length ?? null, modest: l.modest ?? null },
   }
 }
 export function fromWire(g: WireGarment): Garment {

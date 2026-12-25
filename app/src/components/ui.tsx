@@ -68,9 +68,9 @@ export function SourceSwitch() {
   return <Chips kind="switch" label={t('Wardrobe source', 'Sumber almari')} options={SOURCES} value={mine ? 0 : 1} onChange={i => setSource(!i)} />
 }
 export function ModelSwitch() {
-  const { model, setModel, t } = useApp()
+  const { model, setFashion, t } = useApp()
   const label = t('Outfit model', 'Model pakaian')
-  return <div className="row models"><b>{label}</b><Chips kind="switch" label={label} options={TAGS.slice(1)} value={model - 1} onChange={i => setModel(i ? 2 : 1)} /></div>
+  return <div className="row models"><b>{label}</b><Chips kind="switch" label={label} options={TAGS.slice(1)} value={model - 1} onChange={i => setFashion(i ? 'female' : 'male')} /></div>
 }
 export function BackLink({ label }: { label: string }) {
   const { back } = useApp()
@@ -86,8 +86,13 @@ export function LibraryNote({ state, retry }: { state: 'loading' | 'ready' | 'fa
 export const ALL_STYLES = [{ en: 'All', ms: 'Semua' }, ...STYLES]
 
 const railPositions = new Map<string, number>()
-/** Horizontal list that keeps its place and maps a mouse wheel to sideways scrolling. */
-export function Rail({ id, className = '', children }: { id: string; className?: string; children: ReactNode }) {
+/** Horizontal list that keeps its place. It starts again at the first card after a switch between Male and Female. */
+export function Rail(props: { id: string; className?: string; children: ReactNode }) {
+  const { fashion } = useApp()
+  return <RailList key={fashion} {...props} id={`${fashion} ${props.id}`} />
+}
+/** Maps a mouse wheel to sideways scrolling. */
+function RailList({ id, className = '', children }: { id: string; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { if (ref.current) ref.current.scrollLeft = railPositions.get(id) ?? 0 }, [id])
   useEffect(() => {
@@ -101,4 +106,4 @@ export function Rail({ id, className = '', children }: { id: string; className?:
   }, [])
   return <div ref={ref} className={'rail ' + className} onScroll={e => railPositions.set(id, e.currentTarget.scrollLeft)}>{children}</div>
 }
-export const resetRail = (id: string) => railPositions.delete(id)
+export const resetRail = (id: string) => { for (const fashion of ['male', 'female']) railPositions.delete(`${fashion} ${id}`) }

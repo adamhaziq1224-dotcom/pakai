@@ -4,8 +4,9 @@ Your closet, your style. A mobile-first wardrobe and outfit app in English and B
 
 | Folder | What is inside |
 |---|---|
-| `app/` | The Next.js app, clothing importer and tests |
-| `app/public/catalog/` | Imported clothing photos and `catalog.json` |
+| `app/` | The Next.js app, dataset importer and tests |
+| `dataset/` | PAKAI Studio 320: men's and women's clothes with their ready outfits |
+| `app/public/catalog/` | The Outfit Library built from the dataset |
 | `design/` | Design examples |
 | `models/` | HD photos of the two PAKAI models (AI-generated) |
 | `reference/` | Files of the approved prototype |
@@ -36,18 +37,20 @@ Copy `app/.env.example` to `app/.env.local` and fill in the key. The key stays o
 
 Without a key the app matches outfits on the device and accepts manual entry.
 
-## Clothing catalog
+## Outfit Library
 
-| Command (inside `app`) | What it does |
-|---|---|
-| `npm run catalog:import` | First import. Run it again to resume after a stop |
-| `npm run catalog:import -- --small` | Three items per group, for a quick check |
-| `npm run catalog:sync` | Checks both sources and imports only when one changed |
-| `npm run catalog:rollback` | Restores the previous catalog |
+`npm run dataset:import` (inside `app`) rebuilds the library from `dataset/`. It works offline, and the published library is replaced only when every step succeeds. Build the app again afterwards.
 
-A failed run never touches the published catalog. The log is `app/.catalog-cache/import.log`. Build the app again after a catalog change. Labels for already known photos are stored in `app/catalog/labels.json`, so only new photos need Gemini.
+## Male and Female
 
-A monthly refresh is configured in `.github/workflows/catalog-refresh.yml` and is **off**. To turn it on, add the secret `GEMINI_API_KEY` and the variable `CATALOG_REFRESH` = `on` in the GitHub repository. It opens a pull request with new garments.
+One choice (Settings, or the Male/Female switch on any page) applies everywhere. The rule lives in `app/src/lib/eligible.ts` and runs before color, style, weather or AI.
+
+- Male outfits use only male pieces and pieces for both. Female outfits use only female pieces and pieces for both.
+- A piece whose collection is unclear is never recommended until you choose it. The Wardrobe tab lists these pieces.
+- Nothing is deleted. **All clothes** on the Wardrobe tab shows everything you own.
+- Female outfits give full coverage by default. **Modest outfits** in Settings turns this off.
+- A model photo appears only with the exact outfit the model wears. Every other outfit shows its real pieces.
+- "Ready in closet" counts a piece only when you own it, or own one of the same collection, kind, cut, pattern and nearly the same color.
 
 ## Checks (inside `app`)
 

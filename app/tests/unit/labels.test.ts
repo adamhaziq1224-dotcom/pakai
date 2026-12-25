@@ -20,6 +20,10 @@ describe('reading a Gemini result', () => {
     expect(labels).toMatchObject({ audience: 0, material: 'Cotton', pattern: 'Striped', fit: 'Oversized', aesthetics: [1, 3], occasions: [1, 2, 3], weather: [0, 1], formality: 6, by: 'gemini' })
     expect(toCheck(labels)).toEqual(['material'])
   })
+  it('keeps coverage and rejects a collection that contradicts the item', () => {
+    expect(readItem(analysis({ sleeveLength: 'Sleeveless', garmentLength: 'Midi', modestCompatible: false })).labels).toMatchObject({ sleeve: 'none', length: 'midi', modest: false })
+    expect(readItem(analysis({ name: { en: 'Navy skirt', ms: 'Skirt' }, genderCategory: 'Male' }))).toMatchObject({ tag: 0, labels: { audience: null } })
+  })
   it('turns guesses into unknown', () => {
     const { labels, tag } = readItem(analysis({ genderCategory: 'Male', material: 'Silk', confidence: { ...sure, genderCategory: .55, material: .3, fit: .2 } }))
     expect(labels).toMatchObject({ audience: null, material: null, fit: null })
@@ -81,13 +85,13 @@ describe('outfit score', () => {
     expect(scoreOutfit(set('s0', 's1', 's2', 's7', 's8', 's23', 's24')).parts.accessory).toBeLessThan(scoreOutfit(set('s0', 's1', 's2', 's7')).parts.accessory)
   })
   it('does not count a hijab or socks as extra accessories', () => {
-    const extra = (id: string, name: string): Garment => ({ id, name: { en: name, ms: name }, type: 4, color: '#222222', tag: 2 })
+    const extra = (id: string, name: string): Garment => ({ id, name: { en: name, ms: name }, type: 4, color: '#222222', tag: 2, labels: inferLabels({ name: { en: name, ms: name }, type: 4, tag: 2 }) })
     const essentials = [extra('h', 'Black hijab'), extra('k', 'Long socks'), extra('b', 'Black handbag')], crowd = [extra('n', 'Necklace'), extra('w', 'Watch'), extra('b', 'Black handbag')]
     const said = (more: Garment[]) => scoreOutfit([...set('s11', 's16', 's17'), ...more]).warnings.map(w => w.en)
     expect(said(essentials)).not.toContain('Too many accessories.')
     expect(said(crowd)).toContain('Too many accessories.')
-    expect(isValidOutfit(['s11', 's16', 's17', 'h', 'k', 'b'], [...set('s11', 's16', 's17'), ...essentials], { pin: null, extras: 1, shoe: 0 })).toBe(true)
-    expect(isValidOutfit(['s11', 's16', 's17', 'n', 'b'], [...set('s11', 's16', 's17'), ...crowd], { pin: null, extras: 1, shoe: 0 })).toBe(false)
+    expect(isValidOutfit(['s11', 's16', 's17', 'h', 'k', 'b'], [...set('s11', 's16', 's17'), ...essentials], { pin: null, extras: 1, shoe: 0, gender: 'female', modest: false })).toBe(true)
+    expect(isValidOutfit(['s11', 's16', 's17', 'n', 'b'], [...set('s11', 's16', 's17'), ...crowd], { pin: null, extras: 1, shoe: 0, gender: 'female', modest: false })).toBe(false)
   })
   it('uses the fashion preference as a priority and never scores a piece zero', () => {
     const skirt = set('s11', 's16', 's5'), pants = set('s11', 's4', 's5')

@@ -26,7 +26,7 @@ function useLibrary(): OutfitInput[] {
   const { library, everything, ctx } = useApp()
   return useMemo(() => { const byId = new Map(everything.map(g => [g.id, g])); return library.looks.map(o => ({ o, s: scoreLook({ ...o, pieces: o.ids.flatMap(id => byId.get(id) ?? []) }, ctx).total })).sort((a, b) => b.s - a.s).map(x => x.o) }, [library, everything, ctx])
 }
-/** Trend looks that suit the fashion preference first. */
+/** Trend looks for the selected collection, by taste. */
 function useTrends(): TrendLook[] {
   const { library, everything, ctx } = useApp()
   return useMemo(() => { const byId = new Map(everything.map(g => [g.id, g])); return prioritize(library.trends, ctx, o => o.ids.flatMap(id => byId.get(id) ?? [])) }, [library, everything, ctx])
@@ -34,9 +34,9 @@ function useTrends(): TrendLook[] {
 
 /** Featured outfits on the chosen model. Without any outfit, one slide leads to the library. */
 function Carousel({ list }: { list: OutfitInput[] }) {
-  const { complete, setViewer, push, model, t, tx } = useApp(), [slide, setSlide] = useState(memory.slide), start = useRef<{ x: number; y: number } | null>(null), swiped = useRef(false)
+  const { complete, setViewer, push, fashion, t, tx } = useApp(), [slide, setSlide] = useState(memory.slide), start = useRef<{ x: number; y: number } | null>(null), swiped = useRef(false)
   const total = Math.max(1, list.length), i = slide % total, o = list.length ? complete(list[i]) : null, show = (n: number) => { memory.slide = (n + total) % total; setSlide(memory.slide) }
-  const names = list.length ? list.map(l => complete(l).name) : [MODEL_PHOTOS[model].name]
+  const names = list.length ? list.map(l => complete(l).name) : [MODEL_PHOTOS[fashion].name]
   return (
     <section aria-label={t('Featured outfits', 'Gaya pilihan')}>
       <div className="spot" onPointerDown={e => { start.current = { x: e.clientX, y: e.clientY }; swiped.current = false }}
@@ -47,7 +47,7 @@ function Carousel({ list }: { list: OutfitInput[] }) {
           start.current = null
         }}>
         <button type="button" className="featureLook" onClick={() => { if (!swiped.current) { if (o) setViewer(list[i]); else push({ page: 0, kind: 'samples' }) } swiped.current = false }}>
-          {o ? <Scene o={o} /> : <img className="modelCover" src={MODEL_PHOTOS[model].photo} alt="" />}
+          {o ? <Scene o={o} /> : <img className="modelCover" src={MODEL_PHOTOS[fashion].photo} alt="" />}
           <span className="label">
             <span><small>{o ? t('Today’s featured outfit', 'Gaya pilihan hari ini') : t('Styling inspiration', 'Inspirasi gaya')}</small><strong>{tx(names[i])}</strong><span className="muted">{o ? <>{tx(STYLES[o.style])}　·　{o.ids.length}{t(' pieces', ' item')}</> : t('AI model　·　See the Outfit Library', 'Model AI　·　Lihat Koleksi Gaya')}</span></span>
             <span className="circle"><Icon name="arrow" /></span>
@@ -112,7 +112,7 @@ export function SamplesGrid() {
 }
 
 export function Browse({ section }: { section: number }) {
-  const { ctx, inventory, complete, back, t, tx, lang } = useApp(), trends = useTrends()
+  const { ctx, closet: inventory, complete, back, t, tx, lang } = useApp(), trends = useTrends()
   const [facet, setFacet] = useState(-1), [sort, setSort] = useState(0), [open, setOpen] = useState(false)
   type Row = { key: string; name: string; styles: number[]; look?: OutfitInput; id?: string; buy?: number }
   const all: Row[] = section === 0 ? prioritize(inventory, ctx, g => [g]).map(g => ({ key: g.id, id: g.id, name: tx(g.name), styles: garmentStyles(g) }))
@@ -142,7 +142,7 @@ export function Browse({ section }: { section: number }) {
 }
 
 export function HomePage({ openCategory }: { openCategory: (k: number) => void }) {
-  const { ctx, inventory, settings, libraryState, readCatalogue, t, tx, push, go, setAiTab } = useApp(), list = recipes(ctx), looks = useLibrary()
+  const { ctx, closet: inventory, settings, libraryState, readCatalogue, t, tx, push, go, setAiTab } = useApp(), list = recipes(ctx), looks = useLibrary()
   return (
     <>
       <Carousel list={[...list, ...looks].slice(0, 4)} />

@@ -10,6 +10,7 @@ const codes = (max: number) => z.array(z.number().int().min(0).max(max)).max(max
 export const wireLabels = z.object({
   full: z.boolean(), audience: tag.nullable(), subtype: z.string().max(60).nullable(), material: z.enum(MATERIAL_KEYS).nullable(), pattern: z.enum(PATTERN_KEYS).nullable(), fit: z.enum(FIT_KEYS).nullable(),
   aesthetics: codes(14), occasions: codes(6), weather: codes(3), formality: z.number().int().min(1).max(10).nullable(),
+  sleeve: z.enum(['long', 'short', 'none']).nullish(), length: z.enum(['full', 'midi', 'short']).nullish(), modest: z.boolean().nullish(),
 })
 export const wireGarment = z.object({ id, name: z.string().trim().min(1).max(60), type: z.number().int().min(0).max(4), color, tag, labels: wireLabels.optional() })
 export type WireGarment = z.infer<typeof wireGarment>
@@ -21,13 +22,14 @@ const context = {
   weather: z.number().int().min(0).max(3),
   shoe: z.number().int().min(0).max(2),
   extras: z.union([z.literal(0), z.literal(1)]),
-  preference: tag,
-  fashion: z.enum(['male', 'female']).optional(),
+  /** The selected collection. The server applies it again before and after asking Gemini. */
+  fashion: z.enum(['male', 'female']),
+  modest: z.boolean().default(true),
   palette: z.array(color).length(4),
 }
 /** Short, readable hints from the local style profile. */
 const taste = z.object({ likes: z.array(z.string().max(40)).max(12), avoids: z.array(z.string().max(40)).max(12) }).default({ likes: [], avoids: [] })
-export const styleRequest = z.object({ ...context, taste, avoidIds: z.array(z.array(id).max(6)).max(20).default([]), pin: id.nullable(), upgrades: z.array(z.number().int().min(0).max(8)).max(9) })
+export const styleRequest = z.object({ ...context, taste, avoidIds: z.array(z.array(id).max(8)).max(20).default([]), pin: id.nullable(), upgrades: z.array(z.number().int().min(0).max(8)).max(9) })
 export const shoppingRequest = z.object({ ...context, options: z.array(z.number().int().min(0).max(8)).max(9) })
 export type StyleRequest = z.input<typeof styleRequest>
 export type ShoppingRequest = z.input<typeof shoppingRequest>
@@ -54,13 +56,17 @@ export const analysisItem = z.object({
   material: z.enum(MATERIAL_KEYS),
   pattern: z.enum(PATTERN_KEYS),
   fit: z.enum(FIT_KEYS),
+  sleeveLength: z.enum(['Long', 'Short', 'Sleeveless', 'Not applicable', 'Unknown']),
+  garmentLength: z.enum(['Full length', 'Midi', 'Short', 'Not applicable', 'Unknown']),
+  /** Loose, opaque and long enough for tutup aurat styling. */
+  modestCompatible: z.boolean(),
   aesthetics: z.array(z.enum(AESTHETIC_KEYS)).max(6),
   occasions: z.array(z.enum(OCCASION_KEYS)).max(7),
   weather: z.array(z.enum(WEATHER_KEYS)).max(4),
   formality: z.number().int().min(1).max(10).nullable(),
   matchingColors: z.array(color).max(5),
   worksWith: z.array(z.enum(GROUP_KEYS)).max(7),
-  confidence: z.object({ genderCategory: sure, category: sure, color: sure, material: sure, pattern: sure, fit: sure, aesthetics: sure, occasions: sure, weather: sure, formality: sure }),
+  confidence: z.object({ genderCategory: sure, category: sure, color: sure, material: sure, pattern: sure, fit: sure, aesthetics: sure, occasions: sure, weather: sure, formality: sure, modest: sure }),
   reasoning: text,
   /** ymin, xmin, ymax, xmax from 0 to 1000. */
   box: z.array(z.number().min(0).max(1000)).length(4),
@@ -71,12 +77,12 @@ export const classifyReply = z.object({ items: z.array(analysisItem).max(8), pho
 export type ClassifyReply = z.infer<typeof classifyReply>
 
 const picture = { mimeType: z.enum(IMAGE_TYPES), data: z.string().min(16).max(1_400_000) }
-export const tryOnRequest = z.object({ model: z.enum(['male', 'female']), pieces: z.array(z.object({ name: z.string().trim().min(1).max(60), type: z.number().int().min(0).max(4), ...picture })).min(2).max(6) })
+export const tryOnRequest = z.object({ model: z.enum(['male', 'female']), pieces: z.array(z.object({ name: z.string().trim().min(1).max(60), type: z.number().int().min(0).max(4), gender: z.enum(['male', 'female', 'unisex']), ...picture })).min(2).max(8) })
 export type TryOnRequest = z.infer<typeof tryOnRequest>
 export const tryOnReply = z.object({ mimeType: z.enum(IMAGE_TYPES), data: z.string().min(16) })
 
 export const styleReply = z.object({
-  ideas: z.array(z.object({ ids: z.array(id).max(5), name: text.optional(), why: text, tip: text })).min(1).max(3),
+  ideas: z.array(z.object({ ids: z.array(id).max(8), name: text.optional(), why: text, tip: text })).min(1).max(3),
   upgrade: z.object({ id: z.number().int().min(0).max(8), reason: text }).nullable(),
 })
 export type StyleReply = z.infer<typeof styleReply>
@@ -84,7 +90,7 @@ export const shoppingReply = z.object({
   items: z.array(z.object({
     /** A catalog ID with a sample photo, or null for a new idea. */
     catalog: z.number().int().min(0).max(8).nullable(),
-    name: text, type: z.number().int().min(0).max(4), search: z.string().min(1), store: z.string(), reason: text,
+    name: text, gender: z.enum(['male', 'female', 'unisex']), type: z.number().int().min(0).max(4), search: z.string().min(1), store: z.string(), reason: text,
   })).max(6),
 })
 export type ShoppingReply = z.infer<typeof shoppingReply>

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG } from '@/lib/data/catalog'
 import { SAMPLE_GARMENTS } from '@/lib/data/garments'
-import { DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, ownLooks, rankLooks, recipes, shoppingIds, shoppingLook, upgradeId, type Ctx } from '@/lib/matching'
-import { EMPTY_LABELS } from '@/lib/labels'
+import { DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, ownLooks, pool, rankLooks, recipes, shoppingIds, shoppingLook, upgradeId, type Ctx } from '@/lib/matching'
+import { EMPTY_LABELS, inferLabels } from '@/lib/labels'
 import type { Category, Garment, Tag } from '@/lib/types'
 
-const own = (id: string, name: string, type: Category, color = '#777777', tag: Tag = 0): Garment => ({ id, name: { en: name, ms: name }, type, color, tag })
+const own = (id: string, name: string, type: Category, color = '#777777', tag: Tag = 0): Garment => ({ id, name: { en: name, ms: name }, type, color, tag, labels: { ...inferLabels({ name: { en: name, ms: name }, type, tag }), audience: tag } })
 const uploads = [own('u1', 'Blue shirt', 0), own('u2', 'Black trousers', 1), own('u3', 'White sneakers', 2), own('u4', 'Gold watch', 4), own('u5', 'Grey hoodie', 0)]
-const ctx = (change: Partial<Ctx> = {}, prefs: Partial<Ctx['prefs']> = {}): Ctx => ({ inventory: SAMPLE_GARMENTS, pin: null, preference: 0, ...change, prefs: { ...DEFAULT_PREFS, ...prefs } })
+const ctx = (change: Partial<Ctx> = {}, prefs: Partial<Ctx['prefs']> = {}): Ctx => ({ inventory: SAMPLE_GARMENTS, pin: null, fashion: 'male', ...change, prefs: { ...DEFAULT_PREFS, ...prefs } })
 const typeOf = (id: string) => [...SAMPLE_GARMENTS, ...uploads].find(g => g.id === id)!.type
 
 describe('preferences', () => {
@@ -22,7 +22,7 @@ describe('preferences', () => {
       let checked = 0
       for (let destination = 0; destination < 7; destination++) for (let direction = 0; direction < 6; direction++) for (const upgrade of [0, 1] as const) {
         const c = ctx({ inventory }, { destination, direction, upgrade }), ids = buildLook(c), extra = upgradeId(c)
-        expect(isValidOutfit(ids, inventory, { pin: null, extras: 1, shoe: 0 })).toBe(true)
+        expect(isValidOutfit(ids, inventory, { pin: null, extras: 1, shoe: 0, gender: 'male', modest: true })).toBe(true)
         if (upgrade) expect(inventory.some(g => CATALOG[extra!].owned.test(g.name.en))).toBe(false)
         else expect(extra).toBeNull()
         checked++
@@ -45,15 +45,16 @@ describe('wardrobe isolation', () => {
 })
 describe('styling rules', () => {
   it('puts the pinned item ahead of every filter', () => {
-    for (const g of SAMPLE_GARMENTS) for (const weather of [0, 1, 2, 3])
-      expect(buildLook(ctx({ pin: g.id, preference: 1 }, { weather, extras: 0, shoe: 1 }))).toContain(g.id)
+    for (const fashion of ['male', 'female'] as const) {
+      const c = ctx({ fashion })
+      for (const g of pool(c)) for (const weather of [0, 1, 2, 3]) expect(buildLook(ctx({ pin: g.id, fashion }, { weather, extras: 0, shoe: 1 }))).toContain(g.id)
+    }
   })
-  it('honors accessories off, footwear and preference tags', () => {
+  it('honors accessories off, footwear and the selected collection', () => {
     expect(buildLook(ctx({}, { extras: 0 })).map(typeOf)).toEqual([0, 1, 2])
     expect(['s2', 's18', 's19']).toContain(buildLook(ctx({}, { shoe: 1 }))[2])
-    expect(['s5', 's17', 's20']).toContain(buildLook(ctx({}, { shoe: 2 }))[2])
-    expect(buildLook(ctx({ preference: 2 }))).not.toContain('s8')
-    expect(buildLook(ctx({ preference: 1 }))).toContain('s8')
+    expect(['s5', 's17', 's20']).toContain(buildLook(ctx({ fashion: 'female' }, { shoe: 2 }))[2])
+    expect(buildLook(ctx())).toContain('s8')
   })
   it('adds outerwear for cool and rainy weather', () => { for (const weather of [2, 3]) expect(buildLook(ctx({}, { weather })).map(typeOf)).toContain(3) })
   it('changes the outfit on Try another combination', () => {
@@ -68,7 +69,7 @@ describe('styling rules', () => {
   })
 })
 describe('Gemini reply validation', () => {
-  const rules = { pin: null, extras: 1 as const, shoe: 0 }, all = uploads
+  const rules = { pin: null, extras: 1 as const, shoe: 0, gender: 'male' as const, modest: true }, all = uploads
   it.each([
     ['an invented piece', ['u1', 'u2', 'x9'], rules], ['two tops', ['u1', 'u5', 'u2', 'u3'], rules], ['a repeated id', ['u1', 'u1', 'u2', 'u3'], rules],
     ['missing shoes', ['u1', 'u2'], rules], ['an ignored pin', ['u1', 'u2', 'u3'], { ...rules, pin: 'u5' }], ['an accessory when off', ['u1', 'u2', 'u3', 'u4'], { ...rules, extras: 0 as const }],
@@ -77,23 +78,14 @@ describe('Gemini reply validation', () => {
   it('accepts a valid outfit', () => expect(isValidOutfit(['u1', 'u2', 'u3', 'u4'], all, rules)).toBe(true))
 })
 describe('dresses and full sets', () => {
-  const dress: Garment = { ...own('d1', 'Batik dress', 0), labels: { ...EMPTY_LABELS, group: 5, full: true, formality: 7, occasions: [0, 5], aesthetics: [14, 1] } }
+  const dress: Garment = { ...own('d1', 'Batik dress', 0), labels: { ...EMPTY_LABELS, group: 5, audience: 0, full: true, formality: 7, occasions: [0, 5], aesthetics: [14, 1] } }
   it('replaces the bottoms and needs only shoes', () => {
     const c = ctx({ inventory: [dress, uploads[2]] })
     expect(buildLook(c)).toEqual(['d1', 'u3'])
     expect(missingSlots(['d1', 'u3'], c.inventory)).toEqual([])
-    expect(isValidOutfit(['d1', 'u3'], c.inventory, { pin: null, extras: 1, shoe: 0 })).toBe(true)
+    expect(isValidOutfit(['d1', 'u3'], c.inventory, { pin: null, extras: 1, shoe: 0, gender: 'male', modest: true })).toBe(true)
   })
-  it('is never combined with bottoms', () => expect(isValidOutfit(['d1', 'u2', 'u3'], [dress, ...uploads], { pin: null, extras: 1, shoe: 0 })).toBe(false))
-})
-describe('a preference that differs from the wardrobe', () => {
-  const female = [own('f1', 'Yellow blouse', 0, '#f9f1b5', 2), own('f2', 'Navy skirt', 1, '#2c3440', 2), own('f3', 'Red flats', 2, '#a42426', 2), own('f4', 'Pink bag', 4, '#e2b2b3', 2)]
-  it('still accepts and builds outfits from the clothes the user owns', () => {
-    const c = ctx({ inventory: female, preference: 1, fashion: 'male' })
-    expect(buildLook(c).slice(0, 3)).toEqual(['f1', 'f2', 'f3'])
-    expect(rankLooks(c)[0].score.total).toBeGreaterThan(50)
-    expect(isValidOutfit(['f1', 'f2', 'f3', 'f4'], female, { pin: null, extras: 1, shoe: 0 })).toBe(true)
-  })
+  it('is never combined with bottoms', () => expect(isValidOutfit(['d1', 'u2', 'u3'], [dress, ...uploads], { pin: null, extras: 1, shoe: 0, gender: 'male', modest: true })).toBe(false))
 })
 describe('combining Gemini with local rules', () => {
   it('puts a clearly stronger local outfit ahead of a weak idea', () => {

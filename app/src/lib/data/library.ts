@@ -76,6 +76,3 @@ export async function loadLibrary(signal?: AbortSignal): Promise<Library> {
   if (!response.ok) throw new Error('Catalogue not available: ' + response.status)
   return readLibrary(await response.json())
 }
-
-/** Looks for the chosen model. Looks with tag 0 suit both. */
-export const looksFor = <L extends LibraryLook>(looks: L[], preference: Tag) => looks.filter(l => !preference || !l.tag || l.tag === preference)

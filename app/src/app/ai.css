@@ -51,3 +51,12 @@
 /* The wide carousel shows the pieces in one row above its title panel. */
 #pakai .spot:not(.outfitCover) .flatLay{position:absolute;inset:0;aspect-ratio:auto;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:12px 12px 88px}
 #pakai .spot:not(.outfitCover) .flatLay>span,#pakai .spot:not(.outfitCover) .flatLay>span:nth-child(n){grid-column:auto}
+/* Outfit images: the model photo for exact outfits, the real pieces for every other outfit. */
+#pakai .storyHero.exactModel{display:block}
+#pakai .storyHero.exactModel .modelCover{position:static;display:block;height:auto;max-height:72dvh;object-fit:cover;object-position:50% 0}
+#pakai .storyHero.exactModel .featuredPhoto{position:relative;aspect-ratio:1.5}
+#pakai .closetStatus .missingLine{display:block;margin-top:2px;line-height:1.45}
+#pakai .closetStatus .missingLine .link{display:inline;padding:0 2px;font-size:inherit;min-height:0}
+/* Library photos have an ivory background, which blends into the card. */
+#pakai .flatLay .cutout{background:transparent}
+#pakai .flatLay .cutout img{mix-blend-mode:multiply}

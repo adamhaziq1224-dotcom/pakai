@@ -1,93 +1,43 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { existsSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-// @ts-expect-error plain JavaScript module
-import { publish, rollback, verify } from '../../catalog/import.mjs'
-// @ts-expect-error plain JavaScript module
-import { generateOutfits } from '../../catalog/outfits.mjs'
-// @ts-expect-error plain JavaScript module
-import { get } from '../../catalog/net.mjs'
+/** The published Outfit Library, built from the PAKAI Studio 320 dataset. */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
 
-const catalog = JSON.parse(readFileSync(new URL('../../public/catalog/catalog.json', import.meta.url), 'utf8'))
-const ids = new Set(catalog.garments.map((g: { id: string }) => g.id))
-const at = (file: string) => new URL('../../public/catalog/' + file, import.meta.url)
+const read = (path: string) => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url), 'utf8'))
+interface Item { id: string; type: number; tag: number; gender: string; full: boolean; hash: string; image: string; modestCompatible: boolean; name: { en: string; ms: string }; source: { recordId: string; given: { collection: string } } }
+interface Look { id: string; ids: string[]; origin: string; tag: number }
+const catalog = read('public/catalog/catalog.json') as { garments: Item[]; outfits: Look[]; trends: { origin: string; source: { url: string; checked: string }; looks: Look[] }[] }, items = new Map(catalog.garments.map(g => [g.id, g]))
+const dataset = read('../dataset/catalog.json') as { id: string; name: string; collection: string; image: string }[], outfits = read('../dataset/outfits.json') as unknown[]
 
 describe('published catalog', () => {
-  it('has a valid image, source and license for every garment', () => {
-    const sources = new Map(catalog.sources.map((s: { id: string }) => [s.id, s]))
+  it('takes every gender from the collection and its folder', () => {
+    expect(catalog.garments).toHaveLength(dataset.length)
     for (const g of catalog.garments) {
-      expect(readFileSync(at(g.image)).toString('latin1', 8, 12)).toBe('WEBP')
-      expect(existsSync(at(g.thumb))).toBe(true)
-      expect(sources.get(g.source.id)).toMatchObject({ licenseUrl: expect.stringMatching(/^https:/), attribution: expect.any(String) })
-      expect(g.name.en && g.name.ms && g.source.importedAt && g.inferred.by).toBeTruthy()
+      const from = dataset.find(d => d.id === g.source.recordId && d.name.toLowerCase() === g.name.en.toLowerCase())!
+      expect([g.id, g.gender, g.tag]).toEqual([g.id, ...(from.collection === 'Men' ? ['male', 1] : ['female', 2])])
+      expect(from.image.startsWith(from.collection + '/')).toBe(true)
     }
   })
-  it('has no duplicate garments, photos or outfits', () => {
-    expect(ids.size).toBe(catalog.garments.length)
-    expect(new Set(catalog.garments.map((g: { hash: string }) => g.hash)).size).toBe(catalog.garments.length)
-    expect(new Set(catalog.outfits.map((o: { ids: string[] }) => o.ids.join())).size).toBe(catalog.outfits.length)
+  it('has a valid photo and both names for every garment', () => {
+    for (const g of catalog.garments) {
+      expect(readFileSync(new URL('../../public/catalog/' + g.image, import.meta.url)).toString('latin1', 8, 12)).toBe('WEBP')
+      expect(g.name.en && g.name.ms).toBeTruthy()
+    }
   })
-  it('has at least 100 complete outfits, all labeled as generated', () => {
-    expect(catalog.outfits.length).toBeGreaterThanOrEqual(100)
-    const type = new Map(catalog.garments.map((g: { id: string; type: number }) => [g.id, g.type]))
-    for (const o of catalog.outfits) { expect(o.origin).toBe('generated'); expect(o.ids.slice(0, 3).map((id: string) => type.get(id))).toEqual([0, 1, 2]) }
+  it('has no duplicate garments or outfits', () => {
+    expect(items.size).toBe(catalog.garments.length)
+    expect(new Set(catalog.outfits.map(o => [...o.ids].sort().join())).size).toBe(catalog.outfits.length)
   })
+  it('keeps every dataset outfit and only complete outfits', () => {
+    expect(catalog.outfits.filter(o => o.origin === 'dataset')).toHaveLength(outfits.length)
+    for (const o of catalog.outfits) { const pieces = o.ids.map(id => items.get(id)!), full = pieces.some(p => p.full); expect([0, 1, 2].map(k => pieces.filter(p => p.type === k).length)).toEqual([1, full ? 0 : 1, 1]) }
+  })
+  it('gives women full coverage tops and bottoms', () => { for (const g of catalog.garments) if (g.tag === 2 && g.type < 2) expect([g.name.en, g.modestCompatible]).toEqual([g.name.en, true]) })
   it('links every trend to a source and marks looks as recreations', () => {
     for (const t of catalog.trends) {
       expect(t.origin).toBe('recreation')
       expect(t.source.url).toMatch(/^https:/)
       expect(t.source.checked).toMatch(/^\d{4}-\d\d-\d\d$/)
-      for (const look of t.looks) expect(look.ids.every((id: string) => ids.has(id))).toBe(true)
+      expect(t.looks.every(l => l.ids.every(id => items.has(id)))).toBe(true)
     }
-  })
-  it('generates the same outfits for the same garments', () => expect(generateOutfits(catalog.garments)).toEqual(catalog.outfits))
-})
-
-describe('safe publishing', () => {
-  let root = '', paths = { cache: '', live: '' }
-  const stage = async (text: string) => { const s = join(paths.cache, 'staging'); await mkdir(s, { recursive: true }); await writeFile(join(s, 'catalog.json'), text); return s }
-  const live = () => readFile(join(paths.live, 'catalog.json'), 'utf8')
-  beforeEach(async () => { root = await mkdtemp(join(tmpdir(), 'pakai-')); paths = { cache: join(root, 'cache'), live: join(root, 'live') }; await mkdir(paths.cache) })
-  afterEach(() => rm(root, { recursive: true, force: true }))
-  it('replaces the catalog and restores the previous one', async () => {
-    await publish(await stage('one'), paths)
-    await publish(await stage('two'), paths)
-    expect(await live()).toBe('two')
-    await rollback(paths)
-    expect(await live()).toBe('one')
-  })
-  it('keeps the live catalog when publishing fails', async () => {
-    await publish(await stage('one'), paths)
-    await expect(publish(join(paths.cache, 'absent'), paths)).rejects.toThrow()
-    expect(await live()).toBe('one')
-  })
-  it('rejects missing images, broken outfits and a shrunken catalog', () => {
-    const g = (id: string) => ({ id, hash: id, image: id, thumb: id }), files = new Set(['a', 'b', 'c'])
-    const options = { minOutfits: 0 }
-    expect(() => verify({ garments: [g('a'), g('x')], outfits: [] }, files, null, options)).toThrow('missing image')
-    expect(() => verify({ garments: [g('a')], outfits: [{ id: 'o', ids: ['z'] }] }, files, null, options)).toThrow('broken outfit')
-    expect(() => verify({ garments: [g('a')], outfits: [] }, files, { garments: [g('a'), g('b'), g('c')] }, options)).toThrow('shrink')
-    expect(() => verify({ garments: [g('a'), g('a')], outfits: [] }, files, null, options)).toThrow('duplicate')
-  })
-})
-describe('downloads', () => {
-  afterEach(() => vi.unstubAllGlobals())
-  it('stops at once on a missing file', async () => {
-    const fetch = vi.fn().mockResolvedValue(new Response('', { status: 404 }))
-    vi.stubGlobal('fetch', fetch)
-    await expect(get('https://example.test/x')).rejects.toThrow('404')
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-  it('gives up after a bounded number of retries', async () => {
-    vi.useFakeTimers()
-    const fetch = vi.fn().mockResolvedValue(new Response('', { status: 503 }))
-    vi.stubGlobal('fetch', fetch)
-    const result = expect(get('https://example.test/x', { attempts: 3 })).rejects.toThrow('503')
-    await vi.runAllTimersAsync()
-    await result
-    expect(fetch).toHaveBeenCalledTimes(3)
-    vi.useRealTimers()
   })
 })

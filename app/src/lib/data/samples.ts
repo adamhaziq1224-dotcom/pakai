@@ -38,6 +38,9 @@ const trendRows: [string, string, number, number[], number][] = [
   ['Tailored contrast', 'Kontras formal', 1, [11, 4, 19, 23], 1],
   ['Red accent', 'Aksen merah', 3, [10, 1, 17, 6, 7], 0],
   ['Sporty pleats', 'Lipatan sporty', 2, [9, 15, 2, 8], 1],
+  ['Tailoring & trainers', 'Seluar formal & sneakers', 1, [11, 4, 18, 8], 1],
+  ['Leather layers', 'Lapisan kulit', 3, [11, 1, 5, 6, 8], 2],
+  ['Suit trousers, running shoes', 'Seluar formal & kasut lari', 1, [0, 4, 19, 8], 1],
 ]
 /** Curated looks inspired by published trend articles, made from the starter clothes. They carry no live popularity data. */
 export const SAMPLE_TRENDS: TrendLook[] = trendRows.map(([en, ms, style, pieces, source], i) => {

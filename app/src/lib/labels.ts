@@ -26,7 +26,7 @@ export const FIT_KEYS = ['Slim', 'Regular', 'Tailored', 'Relaxed', 'Oversized', 
 export type Fit = Exclude<(typeof FIT_KEYS)[number], 'Unknown'>
 export const FITS = list(FIT_KEYS.slice(0, -1) as string[], ['Ketat', 'Biasa', 'Berpotongan kemas', 'Longgar', 'Besar', 'Lebar atau kembang'])
 
-export const FIELDS = ['audience', 'group', 'color', 'material', 'pattern', 'fit', 'aesthetics', 'occasions', 'weather', 'formality'] as const
+export const FIELDS = ['audience', 'group', 'color', 'material', 'pattern', 'fit', 'aesthetics', 'occasions', 'weather', 'formality', 'modest'] as const
 export type Field = (typeof FIELDS)[number]
 
 export interface NamedColor { hex: string; name: Text }
@@ -45,6 +45,10 @@ export interface Labels {
   aesthetics: number[]
   occasions: number[]
   weather: number[]
+  /** Coverage. Null or missing means nobody has said yet. */
+  sleeve?: 'long' | 'short' | 'none' | null
+  length?: 'full' | 'midi' | 'short' | null
+  modest?: boolean | null
   /** 1 very casual to 10 black tie. */
   formality: number | null
   goodColors: string[]
@@ -66,10 +70,10 @@ export const EMPTY_LABELS: Labels = {
 /** Below UNKNOWN a value is dropped. Between UNKNOWN and SURE it is kept and flagged for a check. */
 export const UNKNOWN = .5
 export const SURE = .75
-const empty = (l: Labels, f: Field) => (f === 'color' || f === 'group' ? false : Array.isArray(l[f]) ? !(l[f] as number[]).length : l[f] === null)
+const empty = (l: Labels, f: Field) => (f === 'color' || f === 'group' || f === 'modest' ? false : Array.isArray(l[f]) ? !(l[f] as number[]).length : l[f] === null)
 /** Fields the user should look at before saving. */
 export function toCheck(l: Labels): Field[] {
-  if (l.by !== 'gemini' && l.by !== 'catalog') return []
+  if (l.by !== 'gemini' && l.by !== 'catalog') return l.audience === null ? ['audience'] : []
   // Fit describes clothing only.
   return FIELDS.filter(f => !(f === 'fit' && (l.group === 2 || l.group === 4)) && !l.edited.includes(f) && (empty(l, f) || (l.confidence[f] ?? 1) < SURE))
 }

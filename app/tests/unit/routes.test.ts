@@ -18,8 +18,9 @@ import { analysis } from './fixtures'
 
 const text = (en: string) => ({ en, ms: en })
 const failure = (code: number, message = '') => new (ApiError as unknown as new (s: number, m: string) => Error)(code, message)
-const wardrobe = [['a', 'White shirt', 0], ['b', 'Jeans', 1], ['c', 'Sneakers', 2], ['d', 'Watch', 4], ['e', 'Brown belt', 4]].map(([id, name, type]) => ({ id, name, type, color: '#112233', tag: 0 }))
-const context = { wardrobe, destination: 2, direction: 1, weather: 0, shoe: 0, extras: 1, preference: 0, palette: ['#111111', '#222222', '#333333', '#444444'] }
+const plain = { full: false, audience: 0, subtype: null, material: null, pattern: null, fit: null, aesthetics: [], occasions: [], weather: [], formality: null }
+const wardrobe = [['a', 'White shirt', 0], ['b', 'Jeans', 1], ['c', 'Sneakers', 2], ['d', 'Watch', 4], ['e', 'Brown belt', 4]].map(([id, name, type]) => ({ id, name, type, color: '#112233', tag: 0, labels: plain }))
+const context = { wardrobe, destination: 2, direction: 1, weather: 0, shoe: 0, extras: 1, fashion: 'male', palette: ['#111111', '#222222', '#333333', '#444444'] }
 const styleBody = { ...context, pin: null, upgrades: [3, 6] }
 const post = (body: unknown, headers: Record<string, string> = {}) => new Request('http://localhost/api', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const reply = (value: unknown) => generate.mockResolvedValue({ text: typeof value === 'string' ? value : JSON.stringify(value) })
@@ -29,7 +30,7 @@ const jpegHead = Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(20).fill(0)]).toS
 beforeEach(() => { vi.stubEnv('GEMINI_API_KEY', 'test-value'); vi.stubEnv('GEMINI_MODEL', ''); generate.mockReset(); resetRateLimit(); vi.spyOn(console, 'error').mockImplementation(() => {}) })
 
 describe('model view', () => {
-  const pieces = [{ name: 'Shoes', type: 2 }, { name: 'Shirt', type: 0 }].map(p => ({ ...p, mimeType: 'image/jpeg', data: jpegHead }))
+  const pieces = [{ name: 'Shoes', type: 2 }, { name: 'Shirt', type: 0 }].map(p => ({ ...p, gender: 'unisex', mimeType: 'image/jpeg', data: jpegHead }))
   it('sends the fixed model first, then each garment', async () => {
     generate.mockResolvedValue({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'a'.repeat(20) } }] } }] })
     expect(await (await tryon(post({ model: 'female', pieces }))).json()).toEqual({ mimeType: 'image/png', data: 'a'.repeat(20) })
@@ -89,6 +90,27 @@ describe('styling', () => {
     expect((await (await style(post(styleBody))).json()).upgrade).toBeNull()
   })
 })
+describe('the collection rule on the server', () => {
+  const women = { ...wardrobe[0], id: 'w', name: 'Butter blouse', tag: 2, labels: { ...plain, audience: 2 } }, unknown = { ...wardrobe[0], id: 'x', name: 'Mystery shirt', labels: { ...plain, audience: null } }
+  it('hides other and unknown pieces from Gemini and rejects them in its answer', async () => {
+    reply({ ideas: [idea('w', 'b', 'c'), idea('x', 'b', 'c'), idea('a', 'b', 'c')], upgrade: null })
+    const { ideas } = await (await style(post({ ...styleBody, wardrobe: [...wardrobe, women, unknown] }))).json()
+    expect(ideas.map((i: { ids: string[] }) => i.ids)).toEqual([['a', 'b', 'c']])
+    expect(generate.mock.calls[0][0].contents[0].parts[0].text).not.toMatch(/Butter blouse|Mystery/)
+  })
+  it('needs a chosen collection', async () => expect((await style(post({ ...styleBody, fashion: undefined }))).status).toBe(400))
+  it('drops shopping ideas from the other collection, even when Gemini labels them wrongly', async () => {
+    const item = (name: string, gender: string, type = 4) => ({ catalog: null, name: text(name), gender, type, search: name, store: '', reason: text('Good') })
+    const names = async (fashion: string, items: object[]) => { reply({ items }); return (await (await shopping(post({ ...context, fashion, options: [5] }))).json()).items.map((i: { name: { en: string } }) => i.name.en) }
+    expect(await names('male', [item('Chiffon hijab', 'unisex'), item('Pearl set', 'female'), item('Leather sling bag', 'male')])).toEqual(['Leather sling bag'])
+    expect(await names('female', [item('Songkok', 'unisex'), item('Mini skirt', 'female', 1), item('Bawal hijab', 'female')])).toEqual(['Bawal hijab'])
+  })
+  it('refuses to dress a model in the other collection', async () => {
+    const pieces = ['male', 'female'].map((gender, type) => ({ name: 'Piece', type, gender, mimeType: 'image/jpeg', data: jpegHead }))
+    expect((await tryon(post({ model: 'male', pieces }))).status).toBe(400)
+    expect(generate).not.toHaveBeenCalled()
+  })
+})
 describe('what the stylist receives', () => {
   it('includes labels and preference but no photo', async () => {
     reply({ ideas: [idea('a', 'b', 'c')], upgrade: null })
@@ -102,10 +124,10 @@ describe('what the stylist receives', () => {
 })
 describe('shopping', () => {
   it('drops owned and unknown items and strips links', async () => {
-    const item = (name: string, catalog: number | null = null) => ({ catalog, name: text(name), type: 4, search: name, store: 'Shop https://bad.example/x', reason: text('Good') })
-    reply({ items: [item('Watch'), item('Leather belt'), item('Anything', 8), item('Blazer', 3), item('Pearl brooch')] })
+    const item = (name: string, catalog: number | null = null) => ({ catalog, name: text(name), gender: 'unisex', type: 4, search: name, store: 'Shop https://bad.example/x', reason: text('Good') })
+    reply({ items: [item('Watch'), item('Leather belt'), item('Anything', 8), item('Blazer', 3), item('Pearl brooch'), item('Canvas backpack')] })
     const { items } = await (await shopping(post({ ...context, options: [3] }))).json()
-    expect(items.map((i: { name: { en: string } }) => i.name.en)).toEqual(['Charcoal blazer', 'Pearl brooch'])
+    expect(items.map((i: { name: { en: string } }) => i.name.en)).toEqual(['Charcoal blazer', 'Canvas backpack'])
     expect(items[1].store).toBe('Shop')
   })
 })

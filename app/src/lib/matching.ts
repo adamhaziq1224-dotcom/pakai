@@ -4,6 +4,7 @@ import { STORIES } from './data/stories'
 import { PALETTES } from './data/palettes'
 import { ACCESSORY_MIN } from './data/weights'
 import { DIRECTIONS, DIRECTION_TIPS, OCCASIONS, STYLES, T } from './i18n'
+import { isEligible, isGenderCompatible, missingPieces, validateOutfit, type Selection } from './eligible'
 import { isEssential, isFull, traits } from './labels'
 import { lookKey, tasteScore, type Profile } from './profile'
 import { accessoryScore, audienceScore, scoreOutfit, shoeKind, weatherScore, type Score, type ScoreContext } from './scoring'
@@ -14,10 +15,10 @@ export interface Ctx {
   /** The wardrobe: uploads, library pieces marked "I own this" and the starter clothes. */
   inventory: Garment[]
   pin: string | null
-  /** 0 none, 1 male, 2 female */
-  preference: Tag
-  /** The full fashion preference. It changes priority only. */
-  fashion?: Fashion
+  /** The selected collection. It is a strict rule: other clothes are never recommended. */
+  fashion: Fashion
+  /** Full coverage for women's outfits. On unless the user turns it off. */
+  modest?: boolean
   /** What the app has learned on this device. */
   profile?: Profile
 }
@@ -29,7 +30,18 @@ export const DEFAULT_PREFS: Prefs = {
 
 /** Maps an occasion to one of the four broad styles used for filtering. */
 export const broadStyle = (destination: number) => [3, 0, 1, 0, 3, 3, 0][destination]
-export const allowed = (g: Garment, preference: Tag) => !preference || !g.tag || g.tag === preference
+export const selection = (ctx: Ctx): Selection => ({ gender: ctx.fashion, modest: ctx.modest !== false })
+const pools = new WeakMap<Ctx, Garment[]>()
+/** The filtered wardrobe. Every recommendation below starts from this list and never from the full inventory. */
+export function pool(ctx: Ctx): Garment[] {
+  const old = pools.get(ctx)
+  if (old) return old
+  const rule = selection(ctx), all = ctx.inventory.filter(g => isEligible(g, rule))
+  pools.set(ctx, all)
+  return all
+}
+/** Keeps only outfits that pass the final check. Outfits with a removed or unknown piece are left out as well. */
+export const validLooks = <L extends { ids: string[] }>(looks: L[], ctx: Ctx, find: (ids: string[]) => Garment[]): L[] => looks.filter(l => !validateOutfit(l.ids, find(l.ids), selection(ctx)).length)
 const keyOf = (ids: string[]) => ids.join(',')
 
 export function targets(prefs: Prefs): string[] {
@@ -42,15 +54,13 @@ export const paletteName = (prefs: Prefs): Text => (prefs.custom ? T('Custom', '
 
 export function closetPalette(ctx: Ctx): string[] {
   return targets(ctx.prefs).flatMap((goal, k) => {
-    const pool = ctx.inventory.filter(g => g.type === [0, 1, 2, 4][k] && (k !== 3 || allowed(g, ctx.preference)))
-    pool.sort((a, b) => distance(a.color, goal) - distance(b.color, goal))
-    return pool.length ? [pool[0].color] : []
+    const near = pool(ctx).filter(g => g.type === [0, 1, 2, 4][k]).sort((a, b) => distance(a.color, goal) - distance(b.color, goal))
+    return near.length ? [near[0].color] : []
   })
 }
 
-const fashionOf = (ctx: Ctx): Fashion | undefined => ctx.fashion ?? ([undefined, 'male', 'female'] as const)[ctx.preference]
 export const scoreContext = (ctx: Ctx, prefs: Prefs | null = ctx.prefs): ScoreContext => ({
-  fashion: fashionOf(ctx), profile: ctx.profile, ...(prefs ? { occasion: prefs.destination, direction: prefs.direction, weather: prefs.weather, palette: targets(prefs) } : {}),
+  fashion: ctx.fashion, profile: ctx.profile, ...(prefs ? { occasion: prefs.destination, direction: prefs.direction, weather: prefs.weather, palette: targets(prefs) } : {}),
 })
 /** The occasion that best represents each of the four broad styles. */
 const STYLE_OCCASION = [3, 2, 3, 0], STYLE_DIRECTION = [undefined, undefined, 2, undefined]
@@ -74,11 +84,11 @@ export function rankLooks(ctx: Ctx, limit = 15, prefs: Prefs = ctx.prefs, usePal
   cache.set(ctx, memo)
   const ready = memo.get(memoKey)
   if (ready) return ready
-  const c = { ...scoreContext(ctx, prefs), ...(usePalette ? {} : { palette: undefined }) }, goals = targets(prefs), size = usePalette ? POOL : SMALL_POOL, pinned = ctx.inventory.find(g => g.id === ctx.pin)
-  const pool = (k: number, filter: (g: Garment) => boolean = () => true) => {
+  const c = { ...scoreContext(ctx, prefs), ...(usePalette ? {} : { palette: undefined }) }, goals = targets(prefs), size = usePalette ? POOL : SMALL_POOL, wardrobe = pool(ctx), pinned = wardrobe.find(g => g.id === ctx.pin)
+  const slot = (k: number, filter: (g: Garment) => boolean = () => true) => {
     if (pinned && pinned.type === k) return [pinned]
-    let all = ctx.inventory.filter(g => g.type === k && filter(g))
-    // Unsuitable pieces stay available when the wardrobe has nothing better.
+    let all = wardrobe.filter(g => g.type === k && filter(g))
+    // Clothes for other weather stay available when nothing better exists. The collection rule has no such exception.
     const suitable = all.filter(g => weatherScore(g, prefs.weather) >= 30)
     if (suitable.length) all = suitable
     if (all.length <= size) return all
@@ -88,10 +98,11 @@ export function rankLooks(ctx: Ctx, limit = 15, prefs: Prefs = ctx.prefs, usePal
     }
     return all.map(g => ({ g, s: alone(g) })).sort((a, b) => b.s - a.s).slice(0, size).map(x => x.g)
   }
-  const tops = pool(0), bottoms = pool(1), shoes = pool(2, g => shoeMatches(g, prefs.shoe))
-  const layered = prefs.weather > 1 || (!prefs.weather && prefs.direction === 2) || pinned?.type === 3, layers = layered ? pool(3) : []
-  const owned = ctx.inventory.filter(g => g.type === 4), suited = owned.filter(g => allowed(g, ctx.preference))
-  const extras = pinned?.type === 4 ? [pinned] : prefs.extras ? (suited.length ? suited : owned) : []
+  const tops = slot(0), bottoms = slot(1), shoes = slot(2, g => shoeMatches(g, prefs.shoe))
+  const layered = prefs.weather > 1 || (!prefs.weather && prefs.direction === 2) || pinned?.type === 3, layers = layered ? slot(3) : []
+  const extras = pinned?.type === 4 && !isEssential(pinned) ? [pinned] : prefs.extras ? wardrobe.filter(g => g.type === 4 && !isEssential(g)) : []
+  // A women's outfit is finished with an owned hijab and long socks when modest styling is on.
+  const covers = ctx.fashion === 'female' && ctx.modest !== false ? [/hijab|tudung/i, /sock|stokin/i].map(test => wardrobe.filter(g => isEssential(g) && test.test(`${g.name.en} ${g.name.ms}`))) : []
 
   // A missing slot is left out, so the page can explain what to add.
   const orNone = (all: Garment[]): (Garment | null)[] => (all.length ? all : [null])
@@ -110,6 +121,12 @@ export function rankLooks(ctx: Ctx, limit = 15, prefs: Prefs = ctx.prefs, usePal
     if (layers.length) best = layers.map(g => [...pieces, g]).map(p => ({ p, s: scoreOutfit(p, c).total })).sort((a, b) => b.s - a.s)[0].p
     const extra = extras.map(g => ({ g, s: accessoryScore(g, best, c) })).sort((a, b) => b.s - a.s)[0]
     if (extra && (extra.g === pinned || extra.s >= ACCESSORY_MIN)) best = [...best, extra.g]
+    for (const [i, choices] of covers.entries()) {
+      // Boots already cover the ankles.
+      if (i === 1 && best.some(g => g.type === 2 && /boots?\b|\bbut\b/i.test(g.name.en))) continue
+      const cover = pinned && choices.includes(pinned) ? pinned : [...choices].sort((a, b) => accessoryScore(b, best, c) - accessoryScore(a, best, c))[0]
+      if (cover) best = [...best, cover]
+    }
     return { ids: best.map(g => g.id), score: scoreOutfit(best, c) }
   })
   // Each next pick loses points for repeating pieces, so alternatives really differ.
@@ -140,21 +157,17 @@ export function missingSlots(ids: string[], inventory: Garment[]) {
   return [0, 1, 2].filter(k => !pieces.some(g => g.type === k || (k === 1 && isFull(g))))
 }
 
-/** Fashion preference is not a rule here. It changes the score and never rules a piece out. */
-export interface OutfitRules { pin: string | null; extras: 0 | 1; shoe: number }
+export interface OutfitRules extends Selection { pin: string | null; extras: 0 | 1; shoe: number }
 /** Checks a proposed outfit against the wardrobe. Used for every Gemini reply on both server and client. */
 export function isValidOutfit(ids: string[], wardrobe: Garment[], rules: OutfitRules) {
   if (new Set(ids).size !== ids.length) return false
   const pieces = ids.flatMap(id => wardrobe.find(g => g.id === id) ?? [])
-  if (pieces.length !== ids.length) return false
-  const count = (k: number) => pieces.filter(p => p.type === k).length, full = pieces.some(isFull)
-  // A dress or a full set takes the place of the bottoms.
-  if (count(0) !== 1 || count(1) !== (full ? 0 : 1) || count(2) !== 1 || count(3) > 1 || pieces.filter(p => p.type === 4 && !isEssential(p)).length > 1) return false
+  if (validateOutfit(ids, pieces, rules).length || pieces.filter(p => p.type === 4 && !isEssential(p)).length > 1) return false
   const pinned = rules.pin && wardrobe.some(g => g.id === rules.pin) ? rules.pin : null
   if (pinned && !ids.includes(pinned)) return false
   return pieces.every(p => {
     if (p.id === pinned) return true
-    if (p.type === 4) return !!rules.extras
+    if (p.type === 4) return isEssential(p) || !!rules.extras
     return p.type !== 2 || shoeMatches(p, rules.shoe)
   })
 }
@@ -176,11 +189,9 @@ export const alreadyOwns = (inventory: Garment[], id: number) => inventory.some(
 export function shoppingIds(ctx: Ctx): number[] {
   const { weather, extras, destination } = ctx.prefs
   const climate = weather === 1 ? [2, 4] : weather === 2 ? [7] : weather === 3 ? [3] : []
-  const fashion = fashionOf(ctx), personal = fashion === 'male' ? [1, 8] : fashion === 'female' ? [5, 4] : []
+  const personal = ctx.fashion === 'male' ? [1, 8] : [5, 4]
   const order = [...personal, ...climate, ...[[0, 1, 2], [3, 1, 6], [8, 0, 4], [5, 6, 1]][broadStyle(destination)], 0, 1, 2, 3, 4, 5, 6, 7, 8]
-  // Ideas outside the preference move to the end. They are never removed.
-  const late = (i: number) => +(fashion === 'male' ? [4, 5, 6].includes(i) : false)
-  return [...new Set(order)].sort((a, b) => late(a) - late(b)).filter(i => !alreadyOwns(ctx.inventory, i) &&
+  return [...new Set(order)].filter(i => isGenderCompatible(CATALOG[i], ctx.fashion) && !(i === 0 && ctx.fashion === 'female' && ctx.modest !== false) && !alreadyOwns(pool(ctx), i) &&
     (extras || [0, 2, 3, 7].includes(i)) && !(weather === 1 && i === 7) && !(weather === 3 && i === 2))
 }
 export function upgradePool(ctx: Ctx) {
@@ -223,10 +234,9 @@ export function ownLooks(ctx: Ctx): OutfitInput[] {
   suggestions.set(ctx, rows)
   return rows
 }
-/** Puts looks that suit the fashion preference first and keeps the rest. */
+/** Orders looks by personal taste. Looks from the other collection are removed first, in validLooks. */
 export function prioritize<L>(looks: L[], ctx: Ctx, pieces: (look: L) => Garment[]): L[] {
-  const fashion = fashionOf(ctx)
-  if (!fashion && !ctx.profile) return looks
+  const fashion = ctx.fashion
   const value = (look: L) => {
     const all = pieces(look), fit = all.map(g => audienceScore(traits(g).audience, fashion))
     // One clearly mismatched piece matters more than the average.
@@ -238,15 +248,18 @@ export function prioritize<L>(looks: L[], ctx: Ctx, pieces: (look: L) => Garment
 export function recipes(ctx: Ctx): OutfitInput[] {
   const pieces = (o: OutfitInput) => o.ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
   const explain = (o: OutfitInput) => ({ ...o, ...explainLook(pieces(o), scoreLook({ ...o, pieces: pieces(o) }, ctx), o.directionId) })
-  const starters = prioritize(STORIES.filter(s => pieces(s).length === s.ids.length), ctx, pieces)
+  const find = (ids: string[]) => ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
+  // Outfits with a matching model photo come first.
+  const starters = validLooks(STORIES, ctx, find).sort((a, b) => Number(hasPhoto(b.ids, ctx.fashion)) - Number(hasPhoto(a.ids, ctx.fashion)))
   if (!starters.length) return ownLooks(ctx).slice(0, 4).map(explain)
-  const personal = ctx.inventory.some(g => g.sample === undefined) ? ownLooks(ctx).filter(o => pieces(o).some(g => g.sample === undefined)).slice(0, 4).map(explain) : []
-  return [...personal, ...starters]
+  const personal = pool(ctx).some(g => g.sample === undefined) ? ownLooks(ctx).filter(o => pieces(o).some(g => g.sample === undefined)).slice(0, 4).map(explain) : []
+  const first = [...personal, ...starters], used = new Set(first.map(o => lookKey(o.ids)))
+  return first.length >= 4 ? first : [...first, ...ownLooks(ctx).filter(o => !used.has(lookKey(o.ids))).slice(0, 4 - first.length).map(explain)]
 }
 /** Shows one shopping idea with an owned outfit, or with a library look when the wardrobe has none. */
 export function shoppingLook(ctx: Ctx, library: OutfitInput[], all: Garment[], id: number, position: number): OutfitInput {
-  const item = CATALOG[id], own = recipes(ctx), options = own.length ? own : library, base = options[position % Math.max(1, options.length)] ?? { ids: [], style: item.styles[0] }
-  const pieces = base.ids.flatMap(key => all.find(g => g.id === key) ?? []).filter(g => g.type !== item.type), ids = pieces.map(g => g.id)
+  const item = CATALOG[id], own = recipes(ctx), find = (ids: string[]) => ids.flatMap(id => all.find(g => g.id === id) ?? []), options = (own.length ? own : validLooks(library, ctx, find)).filter(o => item.type > 1 || !find(o.ids).some(isFull)), base = options[position % Math.max(1, options.length)] ?? { ids: [], style: item.styles[0] }
+  const pieces = base.ids.flatMap(key => all.find(g => g.id === key) ?? []).filter(g => g.type !== item.type || isEssential(g)), ids = pieces.map(g => g.id)
   if (pieces.length < 2) return { ids: [], style: base.style, buy: [id], name: item.name, why: item.reason, tip: item.reason, occasion: T('Shop the Look', 'Beli gaya ini') }
   const [a, b] = pieces.map(g => g.name)
   return {
@@ -288,7 +301,6 @@ export function planOutfit(ctx: Ctx, ids: string[], buy: number | null): OutfitI
   }
 }
 
-const matches = (a: Garment, b: Garment) => a.id === b.id || (a.type === b.type && a.name.en.trim().toLowerCase() === b.name.en.trim().toLowerCase())
 /** Fills in copy, resolves garments and works out what the active wardrobe lacks. */
 export function completeOutfit(raw: OutfitInput, all: Garment[], inventory: Garment[]): Outfit {
   const pieces = raw.ids.map((id): Garment => all.find(g => g.id === id) ?? ghost(id, raw.snapshot))
@@ -305,12 +317,12 @@ export function completeOutfit(raw: OutfitInput, all: Garment[], inventory: Garm
   ][raw.style], `Padankan ${top.ms} dengan ${bottom.ms} untuk gaya ${style.ms.toLowerCase()}. Lengkapkan dengan ${shoe.ms}.`)
   const tip = layer ? T(`Wear the ${layer.en} open to show the layers underneath.`, `Pakai ${layer.ms} terbuka untuk menyerlahkan lapisan dalam.`)
     : extra ? T(`Let the ${extra.en} stand out by keeping the other accessories simple.`, `Jadikan ${extra.ms} tumpuan dengan aksesori lain yang ringkas.`)
-      : T('Try a small front tuck to define the waist.', 'Selitkan sedikit bahagian depan baju.')
+      : full ? T('Keep the accessories simple so the full set stands out.', 'Pilih aksesori ringkas supaya set penuh menyerlah.') : T('Try a small front tuck to define the waist.', 'Selitkan sedikit bahagian depan baju.')
   const platform = raw.trend ? ' · ' + raw.trend.platform : '', buy = raw.buy ?? []
   return {
     ...raw, buy, pieces, name: raw.name ?? style, occasion: raw.occasion ?? T(style.en + platform, style.ms + platform),
     why: raw.why ?? why, tip: raw.tip ?? tip,
-    missing: pieces.filter(p => p.deleted || !inventory.some(g => matches(g, p))).map(p => p.id),
+    missing: missingPieces(pieces, inventory),
     count: pieces.length + buy.length,
   }
 }
@@ -323,25 +335,21 @@ export const sameLook = (a: { ids: string[]; style: number; buy?: number[] }, b:
   a.style === b.style && keyOf(a.ids) === keyOf(b.ids) && (a.buy ?? []).join() === (b.buy ?? []).join()
 export const savedToInput = (look: SavedLook): OutfitInput => ({ ...look, savedId: look.id })
 
-/** The two approved AI-generated models. No catalogue outfit matches their clothes, so they are always labeled as styling inspiration. */
-export const MODEL_PHOTOS: Record<1 | 2, { photo: string; name: Text }> = {
-  1: { photo: '/models/male-hd.webp', name: T('Soft Knit & Ivory', 'Rajut Lembut & Krim') }, 2: { photo: '/models/female-hd.webp', name: T('Off-Duty Denim', 'Denim Santai') },
+/** The two approved AI-generated models. */
+export const MODEL_PHOTOS: Record<Fashion, { photo: string; name: Text }> = {
+  male: { photo: '/models/male-hd.webp', name: T('Soft Knit & Sand', 'Rajutan Krim') }, female: { photo: '/models/female-hd.webp', name: T('Off-Duty Denim', 'Denim Santai') },
 }
-const position = (i: number, count: number, scale: number) => 100 * ((i + .5) * scale / count - .5) / (scale - 1)
-/** Chooses the closest photo in the 4 by 3 sheet of the chosen model, by jacket first and then by top color. */
-export function modelCrop(o: Outfit) {
-  const shots = [0, 3, 11, 12, 9, 10], colors = ['#aec5df', '#e6d4b8', '#98a88b', '#f6db8a', '#b5161e', '#b69dc6'], top = o.pieces.find(g => g.type === 0), layer = o.pieces.find(g => g.type === 3)?.name.en ?? ''
-  let pic = shots.indexOf(top?.sample ?? -1)
-  if (pic < 0) pic = colors.map((c, i) => ({ i, d: distance(top?.color ?? colors[0], c) })).sort((a, b) => a.d - b.d)[0].i
-  if (/denim|jean/i.test(layer)) pic = pic === 4 ? 6 : pic === 2 ? 8 : 7
-  else if (/leather|biker/i.test(layer)) pic = pic === 5 ? 9 : 10
-  else if (/coat|trench|parka/i.test(layer) || o.buy.includes(7)) pic = 11
-  const col = pic % 4, row = Math.floor(pic / 4)
-  return { '--fx': position(col, 4, 4.064) + '%', '--fy': position(row, 3, 3.048) + '%', '--cx': position(col, 4, 4.926) + '%' }
-}
-/** Index of the wide photo when the chosen model wears these exact pieces, or -1. */
-export function exactPhoto(o: Outfit, model: 1 | 2) {
-  const found = o.buy.length ? undefined : STORIES.find(s => lookKey(s.ids) === lookKey(o.ids))?.pic
-  return found !== undefined && [2, 1, 1, 2][found] === model ? found : -1
-}
+/** A photo of a model wearing one exact outfit. `crop` is the place in the original wide sheet, for outfits without their own file. */
+export interface ModelPhoto { model: Fashion; ids: string[]; file?: string; crop?: number }
+const PHOTOS: ModelPhoto[] = [
+  { model: 'male', ids: STORIES[1].ids, file: MODEL_PHOTOS.male.photo }, { model: 'female', ids: STORIES[0].ids, file: MODEL_PHOTOS.female.photo },
+  // Golden Hour has none: its photo shows a long shirt, not the puff-sleeve blouse in that outfit.
+  { model: 'male', ids: STORIES[2].ids, crop: 2 },
+]
+/**
+ * The model photo for an outfit, found by its exact garment IDs and never by color. Without one, the app shows the real pieces.
+ * An outfit with an extra purchase idea has no photo either, because the model does not wear that piece.
+ */
+export const modelPhoto = (o: { ids: string[]; buy?: number[] }, model: Fashion): ModelPhoto | null => (o.buy?.length ? null : PHOTOS.find(p => p.model === model && lookKey(p.ids) === lookKey(o.ids)) ?? null)
+const hasPhoto = (ids: string[], model: Fashion) => !!modelPhoto({ ids }, model)
 export const searchUrl = (query: string) => 'https://www.google.com/search?q=' + encodeURIComponent(query)
