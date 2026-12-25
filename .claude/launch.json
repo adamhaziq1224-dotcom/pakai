@@ -1,0 +1,9 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "pakai", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "app", "run", "start"], "port": 3000 },
+    { "name": "pakai-dev", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "app", "run", "dev"], "port": 3000 },
+    { "name": "pakai-design", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "app", "exec", "--", "next", "dev", "app", "-H", "127.0.0.1", "-p", "3200"], "port": 3200 },
+    { "name": "pakai-ai", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "app", "exec", "--", "next", "dev", "app", "-H", "127.0.0.1", "-p", "3300"], "port": 3300 }
+  ]
+}

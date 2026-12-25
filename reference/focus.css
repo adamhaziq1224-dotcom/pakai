@@ -1,0 +1,22 @@
+#pakai{background:transparent}
+#pakai .stage{padding:0}
+#pakai .phone{width:min(100%,456px)!important;height:auto!important;border:none;border-radius:22px;box-shadow:none}
+#pakai main{padding:12px 18px 14px;flex:auto;max-height:810px}
+#pakai .planTitle{margin:0 1px 14px}
+#pakai .planTitle h2{font-size:25px}
+#pakai .planTitle .link{font-size:14px}
+#pakai main>.switch{padding:6px;border-radius:24px}
+#pakai main>.switch button{font-size:15px;padding:14px 4px;border-radius:19px}
+#pakai .planForm{margin:14px 0 0;padding:20px 17px 15px;border-radius:24px}
+#pakai .planGroup{margin-bottom:22px}
+#pakai .planGroup legend{font-size:15px;padding-bottom:11px}
+#pakai .planGroup>div{gap:10px}
+#pakai .planGroup button{font-size:15px;padding:10px 15px;border-radius:15px;min-height:45px}
+#pakai .planGroup.direction>div{gap:10px}
+#pakai .planGroup.upgrade{margin-bottom:8px}
+#pakai .upgrade>div{gap:2px;padding:6px}
+#pakai .upgrade button{padding:10px 1px;min-height:49px}
+#pakai .planNote{font-size:14px}
+#pakai .planForm .primary{margin-top:16px;font-size:16px;min-height:55px;border-radius:19px}
+#pakai .recipeSheet{max-height:90vh}
+@container(max-width:410px){#pakai main{padding:12px}#pakai .planGroup button{font-size:13px;padding:8px 10px}#pakai .planGroup.upgrade button{padding:6px 1px}#pakai .planTitle .link{font-size:12px}#pakai .planForm{padding:16px 12px}}

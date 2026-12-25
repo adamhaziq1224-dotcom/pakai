@@ -1,0 +1,4773 @@
+{
+ "cd-d073241f-b863-4f87-9aeb-c4c99317fc70": {
+  "hash": "0f054ae7c9b1a1179d327a054e618761c340837c30510b4bd2b0304518efa033",
+  "version": 1,
+  "ms": 2584,
+  "items": [
+   {
+    "name": {
+     "en": "Grey Camouflage T-Shirt",
+     "ms": "Baju T Camouflage Kelabu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "T-shirt",
+     "ms": "Baju T"
+    },
+    "designEvidence": "The garment is a straight-cut short-sleeve t-shirt with a ribbed crew neckline and regular fit.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Grey",
+     "ms": "Kelabu"
+    },
+    "hexColor": "#7c828d",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Dark Grey",
+       "ms": "Kelabu Gelap"
+      },
+      "hex": "#404652"
+     },
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#d5d7de"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Camouflage",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Streetwear"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a standard straight-cut t-shirt with a crew neck and camouflage print, making it unisex and casual.",
+     "ms": "Item ini adalah baju t potong lurus standard dengan kolar bulat dan corak celoreng, menjadikannya uniseks dan kasual."
+    },
+    "box": [
+     0,
+     3,
+     997,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-69b8ce1a-99eb-4e45-83bd-d95b2e04f2e5": {
+  "hash": "e2c94240577c16c51a18bd04a5ab147d0e33f0686b005e479acc67ef97e8ac58",
+  "version": 1,
+  "ms": 7073,
+  "items": [
+   {
+    "name": {
+     "en": "White Blazer",
+     "ms": "Blazer Putih"
+    },
+    "category": "Outerwear",
+    "wornAs": "outerwear",
+    "subcategory": {
+     "en": "Blazer",
+     "ms": "Blazer"
+    },
+    "designEvidence": "Structured blazer with notched lapels, front button closure, and flap pockets, featuring tailored proportions suitable for women's wear.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "White",
+     "ms": "Putih"
+    },
+    "hexColor": "#F5F5F5",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Smart Casual",
+     "Classic Tailored",
+     "Old Money"
+    ],
+    "occasions": [
+     "Office",
+     "Dinner"
+    ],
+    "weather": [
+     "Cool",
+     "Mild"
+    ],
+    "formality": 7,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.85,
+     "category": 0.99,
+     "color": 0.95,
+     "material": 0.5,
+     "pattern": 0.99,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The garment is a tailored blazer with notched lapels and flap pockets, classified as female due to the distinct tailoring and button side.",
+     "ms": "Pakaian ini adalah blazer terkeluar dengan lapel bertakik dan poket kepak, dikelaskan sebagai wanita kerana potongan jahitan dan sisi butang yang tersendiri."
+    },
+    "box": [
+     2,
+     2,
+     998,
+     998
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-d03aa977-8e85-4699-b050-c83390e8bd27": {
+  "hash": "c017536a19697f28629b23b94d8216421b6b526315b40ac4c01913e38c027c37",
+  "version": 1,
+  "ms": 4798,
+  "items": [
+   {
+    "name": {
+     "en": "Grey Sweat Shorts",
+     "ms": "Seluar Pendek Kain Sut Kelabu"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Sweatshorts",
+     "ms": "Seluar pendek sukan"
+    },
+    "designEvidence": "The garment is a pair of relaxed-fit pull-on shorts featuring an elasticated drawstring waistband and soft knit construction.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Grey",
+     "ms": "Kelabu"
+    },
+    "hexColor": "#bcadaa",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Plain",
+    "fit": "Relaxed",
+    "aesthetics": [
+     "Casual",
+     "Sporty",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.8,
+     "pattern": 1,
+     "fit": 0.9,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 1
+    },
+    "reasoning": {
+     "en": "These are casual unisex sweat shorts with an elastic drawstring waist and knit fabric, suited for lounging or activewear.",
+     "ms": "Ini adalah seluar pendek sukan unisex kasual dengan pinggang bertali anjal dan fabrik kain kapas, sesuai untuk bersantai atau pakaian aktif."
+    },
+    "box": [
+     2,
+     0,
+     994,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-adc1a4dc-883b-4b00-92e9-5538026cb00d": {
+  "hash": "361568816df3053022108c4c18ae6be79611bb267d36ac2f10c4942d3ea7905a",
+  "version": 1,
+  "ms": 3893,
+  "items": [
+   {
+    "name": {
+     "en": "Pink Chino Shorts",
+     "ms": "Seluar Pendek Chino Merah Jambud"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Chino shorts",
+     "ms": "Seluar pendek chino"
+    },
+    "designEvidence": "The shorts feature a standard waistband with belt loops, a front button and zipper fly, slanted side pockets, and a regular above-the-knee cut characteristic of casual men's chino shorts.",
+    "genderCategory": "Male",
+    "primaryColor": {
+     "en": "Pink",
+     "ms": "Merah jambu"
+    },
+    "hexColor": "#9d5c69",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Blue",
+       "ms": "Biru"
+      },
+      "hex": "#5e7d9b"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The garment is categorized as men's chino shorts based on the standard cut, waistband, and pocket styling.",
+     "ms": "Pakaian ini dikategorikan sebagai seluar pendek chino lelaki berdasarkan potongan standard, jalur pinggang, dan gaya poket."
+    },
+    "box": [
+     238,
+     0,
+     997,
+     997
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-bb437c07-06e4-4b16-b3aa-8382dd35de0a": {
+  "hash": "a2f7fe9b926a9c8638689a473d1e0778a1d194e6cd6d56b5f2e68d63c031fd54",
+  "version": 1,
+  "ms": 4346,
+  "items": [
+   {
+    "name": {
+     "en": "Black Faux Leather Skirt",
+     "ms": "Skir Kulit Tiruan Hitam"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Skirt",
+     "ms": "Skir"
+    },
+    "designEvidence": "The garment is a short, A-line skirt with a front-zipper closure, fitted waistband, and two patch pockets on the front.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1a1a1a",
+    "secondaryColors": [],
+    "material": "Leather",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Streetwear",
+     "Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Date Night"
+    ],
+    "weather": [
+     "Cool",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 0.99,
+     "color": 0.99,
+     "material": 0.7,
+     "pattern": 0.99,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.7,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The short A-line silhouette and front-zip style indicate a women's fashion leather skirt.",
+     "ms": "Siluet A-line pendek dan gaya zip hadapan menunjukkan skir kulit fesyen wanita."
+    },
+    "box": [
+     3,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B079149QX6": {
+  "hash": "3d28317819761436a32d0c37afce564f6dde6974f74309d0d576d22d8f4f051f",
+  "version": 1,
+  "ms": 7790,
+  "items": [
+   {
+    "name": {
+     "en": "Black and white sneakers",
+     "ms": "Kasut sukan hitam dan putih"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Sneakers",
+     "ms": "Kasut sukan"
+    },
+    "designEvidence": "A low-top athletic shoe with a knitted upper, laces, and flexible rubber sole, designed for general active wear.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1c1c1c",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#ffffff"
+     }
+    ],
+    "material": "Knit",
+    "pattern": "Textured",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Sporty",
+     "Casual"
+    ],
+    "occasions": [
+     "Active",
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Tops"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.8,
+     "pattern": 0.9,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "These athletic sneakers feature a standard unisex low-top design with a knitted texture for general active use.",
+     "ms": "Kasut sukan ini menampilkan reka bentuk potongan rendah unisex standard dengan tekstur tenunan untuk kegunaan aktif am."
+    },
+    "box": [
+     3,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8": {
+  "hash": "1e378d90ef1796e05399d29e9d9be51f20313a7e7bb42e2449dcb7ca23ea62e7",
+  "version": 1,
+  "ms": 3927,
+  "items": [
+   {
+    "name": {
+     "en": "Blue Striped T-Shirt",
+     "ms": "Baju T Jalur Biru"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "T-shirt",
+     "ms": "Baju T"
+    },
+    "designEvidence": "The garment is a straight-cut striped t-shirt with short sleeves and a ribbed crew neckline.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#3B4268",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#EAEAEA"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Striped",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "A standard striped t-shirt with a classic crew neck and short sleeves, suitable for unisex casual wear.",
+     "ms": "Baju T berjalur standard dengan kolar bulat klasik dan lengan pendek, sesuai untuk pakaian kasual unisex."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-4bf0c9ac-a79b-45ad-96ba-bb354b85274a": {
+  "hash": "13dc2f54f38fbb66565af99e5cc5c8d8dd4fe0bbfb5dc935a7348a33f084b428",
+  "version": 1,
+  "ms": 2767,
+  "items": [
+   {
+    "name": {
+     "en": "Blue Chevron Top",
+     "ms": "Baju Corak Chevron Biru"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Long-sleeve top",
+     "ms": "Baju lengan panjang"
+    },
+    "designEvidence": "The garment has a rounded neckline, long raglan sleeves, and a straight hem with side slits, featuring a continuous chevron pattern.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#0b5368",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Black",
+       "ms": "Hitam"
+      },
+      "hex": "#111827"
+     }
+    ],
+    "material": "Knit",
+    "pattern": "Other print",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Hot"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 0.9,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a casual long-sleeve raglan top with a simple chevron print, suitable as a unisex basic.",
+     "ms": "Ini adalah baju lengan panjang raglan kasual dengan corak chevron ringkas, sesuai sebagai pakaian asas uniseks."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-1dcf0cd4-ca7e-46ac-90c7-ce465153a7f0": {
+  "hash": "cfb674f8f5d11c7909aa0464325e206f0d09e3507a1e15ed3c30bf5d96339aa1",
+  "version": 1,
+  "ms": 3135,
+  "items": [
+   {
+    "name": {
+     "en": "Blue fleece vest",
+     "ms": "Vest bulu biru"
+    },
+    "category": "Outerwear",
+    "wornAs": "outerwear",
+    "subcategory": {
+     "en": "Vest",
+     "ms": "Vest"
+    },
+    "designEvidence": "The garment is a sleeveless zip-up vest with a high collar and straight, relaxed proportions.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#3b5876",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Black",
+       "ms": "Hitam"
+      },
+      "hex": "#222222"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Sporty",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 0.9,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "This is a unisex fleece vest featuring a sleeveless cut, high collar, and front zipper closure.",
+     "ms": "Ini adalah vest bulu unisex yang menampilkan potongan tanpa lengan, kolar tinggi, and penutupan zip hadapan."
+    },
+    "box": [
+     2,
+     3,
+     914,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-b8f3af98-e650-4f59-a3f3-513a1c5ec418": {
+  "hash": "fdfe2c858fe2ea24cae0432282d67d9a8619e0b66250ebfc655552b95a1c7405",
+  "version": 1,
+  "ms": 2561,
+  "items": [
+   {
+    "name": {
+     "en": "Black leather biker jacket",
+     "ms": "Jaket penunggang motosikal kulit hitam"
+    },
+    "category": "Outerwear",
+    "wornAs": "outerwear",
+    "subcategory": {
+     "en": "Biker jacket",
+     "ms": "Jaket biker"
+    },
+    "designEvidence": "The cropped asymmetrical zip front, structured shoulders, and tailored fit indicate a women's fashion design.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1c1c1c",
+    "secondaryColors": [],
+    "material": "Leather",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Streetwear",
+     "Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Date Night"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.95,
+     "material": 0.85,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The jacket has an asymmetrical zip and cropped waist typical of a women's leather biker jacket.",
+     "ms": "Jaket ini mempunyai zip tidak simetri and pinggang singkat yang tipikal untuk jaket biker kulit wanita."
+    },
+    "box": [
+     2,
+     0,
+     1000,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-4e6276b7-564c-4a32-9218-13cfc9148263": {
+  "hash": "ccb8b628f06adbb972f4d92b58b9b0855ff87a31e7480eabc1da517ce80d5804",
+  "version": 1,
+  "ms": 3415,
+  "items": [
+   {
+    "name": {
+     "en": "Dark blue denim jeans",
+     "ms": "Seluar jeans denim biru gelap"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Jeans",
+     "ms": "Seluar jeans"
+    },
+    "designEvidence": "The jeans feature a fitted silhouette, narrow legs, standard waistband with belt loops, and classic five-pocket styling.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Dark blue",
+     "ms": "Biru gelap"
+    },
+    "hexColor": "#1c2838",
+    "secondaryColors": [],
+    "material": "Denim",
+    "pattern": "Plain",
+    "fit": "Slim",
+    "aesthetics": [
+     "Casual",
+     "Streetwear"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 1,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a pair of slim-fit denim jeans suitable for casual wear.",
+     "ms": "Item ini adalah seluar jeans potongan langsing yang sesuai untuk pakaian kasual."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-2adfd297-5e23-449b-bb28-b35a361b4645": {
+  "hash": "510a00cc7278fd3428f849a96515d4b7432c3dfe3a3d8a8d005c88dd3ba9cfc9",
+  "version": 1,
+  "ms": 2652,
+  "items": [
+   {
+    "name": {
+     "en": "Dark blue denim jeans",
+     "ms": "Seluar jeans denim biru gelap"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Jeans",
+     "ms": "Seluar jeans"
+    },
+    "designEvidence": "The trousers feature a straight-leg silhouette, standard waistband with belt loops, front pockets, and a button fly, crafted from sturdy dark denim.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#223249",
+    "secondaryColors": [],
+    "material": "Denim",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Streetwear"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 1,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "Standard straight-cut denim jeans suitable for versatile casual wear.",
+     "ms": "Seluar jeans potongan lurus standard yang sesuai untuk pakaian kasual serbaguna."
+    },
+    "box": [
+     0,
+     4,
+     994,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-6aa97899-d731-4d8b-9a96-0db401c28500": {
+  "hash": "5f8dc3c537bf73af362b5b854128256070f50fb7319a3500a43cce18454ca875",
+  "version": 1,
+  "ms": 2570,
+  "items": [
+   {
+    "name": {
+     "en": "Blue Velvet Shorts",
+     "ms": "Seluar Pendek Baldu Biru"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Shorts",
+     "ms": "Seluar pendek"
+    },
+    "designEvidence": "Elastic waistband with a drawstring, plush velvet texture, relaxed straight cut, mid-thigh length shorts.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#4b79c2",
+    "secondaryColors": [],
+    "material": "Velvet",
+    "pattern": "Plain",
+    "fit": "Relaxed",
+    "aesthetics": [
+     "Casual",
+     "Sporty",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.99,
+     "color": 0.9,
+     "material": 0.85,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a pair of relaxed-fit shorts with an elastic drawstring waist and plush texture, classified as unisex casual wear.",
+     "ms": "Barang ini adalah sepasang seluar pendek selesa bergetah di pinggang dengan tekstur baldu lembut, dikelaskan sebagai pakaian santai unisex."
+    },
+    "box": [
+     1,
+     0,
+     1000,
+     998
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-0a69bc16-6adc-4563-8aa1-958c32f66524": {
+  "hash": "f3d0ca0127ac9de38b9af28edf05a7c992ef5d5cfc7137bd2582ce69ee68313b",
+  "version": 1,
+  "ms": 3033,
+  "items": [
+   {
+    "name": {
+     "en": "Light Green Chino Shorts",
+     "ms": "Seluar Pendek Chino Hijau Muda"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Chino shorts",
+     "ms": "Seluar pendek chino"
+    },
+    "designEvidence": "The shorts feature a straight leg silhouette, waistband with belt loops, front zip fly, and side pockets typical of men's or unisex casual shorts.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Light green",
+     "ms": "Hijau muda"
+    },
+    "hexColor": "#c5d1c4",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Footwear",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a pair of casual chino shorts with a standard straight cut and belt loops.",
+     "ms": "Item ini adalah sepasang seluar pendek chino kasual dengan potongan lurus standard dan gelung tali pinggang."
+    },
+    "box": [
+     5,
+     2,
+     995,
+     995
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-3878a7f2-61f1-4594-91f1-7e05e6227272": {
+  "hash": "ca7333f60cafff7b27ecf34cfa4dc7ad002754f611ace70069ef6d92fb7d7871",
+  "version": 1,
+  "ms": 4287,
+  "items": [
+   {
+    "name": {
+     "en": "Black flared mini skirt",
+     "ms": "Skirts mini kembang hitam"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Skirt",
+     "ms": "Skirts"
+    },
+    "designEvidence": "The garment features an elastic waistband and a short, flared silhouette with wide pleats or gathers, characteristic of a skater or mini skirt designed for women.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#19221b",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Wide or flared",
+    "aesthetics": [
+     "Casual",
+     "Korean Style",
+     "Y2K"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Footwear",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The short length and flared skater silhouette with an elastic waist clearly indicate a women's skirt.",
+     "ms": "Panjang yang pendek dan siluet kembang dengan pinggang getah jelas menunjukkan skirts wanita."
+    },
+    "box": [
+     2,
+     2,
+     994,
+     996
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-6da4653c-905d-4257-aa82-824afda0c0a5": {
+  "hash": "402a8099d62142bd93bf49caed772db1daa743199eb2465a075a35c8d3fd5c73",
+  "version": 1,
+  "ms": 2981,
+  "items": [
+   {
+    "name": {
+     "en": "Black mini skirt",
+     "ms": "Skirts mini hitam"
+    },
+    "category": "Bottoms",
+    "wornAs": "bottom",
+    "subcategory": {
+     "en": "Mini skirt",
+     "ms": "Skirts mini"
+    },
+    "designEvidence": "The short length and fitted silhouette with waistline belt loops indicate a women's mini skirt.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1c1e24",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual",
+     "Korean Style"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus",
+     "Date Night"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear",
+     "Footwear",
+     "Accessories"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.6,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The short length and tailored waist loops clearly define a women's mini skirt.",
+     "ms": "Labuh yang pendek dan gelung pinggang bertukang jelas mentakrifkan skirt mini wanita."
+    },
+    "box": [
+     2,
+     2,
+     996,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07YFGDYZD": {
+  "hash": "29c0714d05763a47bf4da001fa2ad5313010fb9ecfb747971a0adc33cad73fee",
+  "version": 1,
+  "ms": 3277,
+  "items": [
+   {
+    "name": {
+     "en": "White low-top sneakers",
+     "ms": "Kasut sukan rendah putih"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Sneakers",
+     "ms": "Kasut sukan"
+    },
+    "designEvidence": "The footwear features a flat rubber sole, lace-up closure, and a low-top silhouette typical of basic casual sneakers.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "White",
+     "ms": "Putih"
+    },
+    "hexColor": "#FFFFFF",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 1,
+     "material": 0.7,
+     "pattern": 0.9,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "These are classic low-top sneakers with a simple, unisex silhouette and flat rubber sole.",
+     "ms": "Ini adalah kasut sukan rendah klasik dengan siluet unisex yang ringkas dan tapak getah rata."
+    },
+    "box": [
+     21,
+     0,
+     975,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07BDZC3L8": {
+  "hash": "00c8d2fc678fea7758fcbec574a8185796bd2948687a1e75f88274265ea6a84b",
+  "version": 1,
+  "ms": 3408,
+  "items": [
+   {
+    "name": {
+     "en": "Black and Red Sneakers",
+     "ms": "Kasut Sukan Hitam dan Merah"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Sneakers",
+     "ms": "Kasut Sukan"
+    },
+    "designEvidence": "Low-top athletic sneaker with a mesh upper, flat rubber sole, and decorative laces.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#222222",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Red",
+       "ms": "Merah"
+      },
+      "hex": "#cc2222"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Textured",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Sporty",
+     "Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.7,
+     "pattern": 0.9,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a unisex athletic sneaker suitable for casual and active wear.",
+     "ms": "Ini adalah kasut sukan unisex yang sesuai untuk pakaian kasual dan aktif."
+    },
+    "box": [
+     18,
+     1,
+     982,
+     997
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B083547PFY": {
+  "hash": "7e1f76a6848e693d9958020bdab79ab7e1d7ac4edcd35b2a30bcf68aafb61b91",
+  "version": 1,
+  "ms": 3762,
+  "items": [
+   {
+    "name": {
+     "en": "Brown Shoulder Bag",
+     "ms": "Beg Bahu Coklat"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Shoulder bag",
+     "ms": "Beg bahu"
+    },
+    "designEvidence": "A structured hobo-style shoulder bag with dual straps, a small decorative side bow, and a metallic brand plaque on the front.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#9c4a2a",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Office",
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Cool",
+     "Rain"
+    ],
+    "formality": 5,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Dresses",
+     "Traditional wear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The handbag features a decorative bow and structured silhouette typically categorized under women's accessories.",
+     "ms": "Beg tangan ini mempunyai reka bentuk bow hiasan dan siluet berstruktur yang lazimnya dikategorikan di bawah aksesori wanita."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07WNNY3VZ": {
+  "hash": "ff480cd3989168d1d8dfca8c3730f0b7133ee324c90d9aa2f5bb37ced16d6a0d",
+  "version": 1,
+  "ms": 3020,
+  "items": [
+   {
+    "name": {
+     "en": "Pink Tote Bag",
+     "ms": "Beg Tote Merah Jambud"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Tote bag",
+     "ms": "Beg tote"
+    },
+    "designEvidence": "A structured faux-leather tote bag with dual shoulder straps and a decorative plush pom-pom charm.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Pink",
+     "ms": "Merah jambu"
+    },
+    "hexColor": "#d49d9b",
+    "secondaryColors": [],
+    "material": "Leather",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Office",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Hot",
+     "Cool",
+     "Rain"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Dresses",
+     "Traditional wear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 0.95,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The handbag features a structured feminine design with a decorative furry charm.",
+     "ms": "Beg tangan ini mempunyai reka bentuk feminin berstruktur dengan hiasan berbulu."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07WR365FQ": {
+  "hash": "eb7bbc0c2e6087b2b1d1c7b44105536d9fb82332291c5cae10454eb4706ec148",
+  "version": 1,
+  "ms": 2613,
+  "items": [
+   {
+    "name": {
+     "en": "Blue tote bag",
+     "ms": "Beg jinjing biru"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Tote bag",
+     "ms": "Beg jinjing"
+    },
+    "designEvidence": "Structured tote bag with dual shoulder straps and a textured finish indicating synthetic leather.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#193554",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Textured",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Office",
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Rain"
+    ],
+    "formality": 7,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Dresses",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 0.8,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The item is a structured structured tote bag typically designed for women's everyday use.",
+     "ms": "Barang ini adalah beg jinjing berstruktur yang biasanya direka untuk kegunaan harian wanita."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B08187DL7D": {
+  "hash": "7b44369a504eae86ae4d1b3c962dff4a8e1acb2925edfdc1f4d8f91e695b183d",
+  "version": 1,
+  "ms": 3395,
+  "items": [
+   {
+    "name": {
+     "en": "Brown leather boots",
+     "ms": "But kulit coklat"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Boots",
+     "ms": "But"
+    },
+    "designEvidence": "The boot features a sturdy leather upper with a cap toe, lace-up closure with metal eyelets and speed hooks, a padded ankle collar, and a low heel with a lugged sole.",
+    "genderCategory": "Male",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#8B5A2B",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Dark Brown",
+       "ms": "Coklat Gelap"
+      },
+      "hex": "#3D2314"
+     }
+    ],
+    "material": "Leather",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Vintage",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Date Night"
+    ],
+    "weather": [
+     "Cool",
+     "Mild",
+     "Rain"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear",
+     "Tops"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The boot's robust silhouette, cap toe, and lugged sole point to a men's casual boot design.",
+     "ms": "Siluet but yang kukuh, hujung penutup, dan tapak bergerigi menunjukkan reka bentuk but kasual lelaki."
+    },
+    "box": [
+     8,
+     2,
+     992,
+     998
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B074KPDRGV": {
+  "hash": "cb0758abeadcacf49ccf679cb5596b1cd747fe18662c4e72feea35e47a98d83a",
+  "version": 1,
+  "ms": 3695,
+  "items": [
+   {
+    "name": {
+     "en": "Brown Suede Winter Boots",
+     "ms": "But Musim Sejuk Suede Coklat"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Ankle boots",
+     "ms": "But buku lali"
+    },
+    "designEvidence": "The boots feature a high ankle silhouette, suede upper, lace-up front with metal D-rings, shearling lining, and a chunky lug sole.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#8B5A2B",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Cream",
+       "ms": "Krim"
+      },
+      "hex": "#F5F5DC"
+     }
+    ],
+    "material": "Suede",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.8,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "These winter boots are categorized as female due to the shearling cuff style and styling conventions common in footwear.",
+     "ms": "But musim sejuk ini dikategorikan sebagai wanita kerana gaya manset bulu dan konvensyen penggayaan yang biasa pada kasut."
+    },
+    "box": [
+     3,
+     1,
+     994,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B077BH4BVR": {
+  "hash": "c8215416ad56609fe8b95d7d878670e83d6ba365f21dbf3fe943c77916ab8a7e",
+  "version": 1,
+  "ms": 3091,
+  "items": [
+   {
+    "name": {
+     "en": "Brown suede chukka boot",
+     "ms": "Kasut boot chukka suede coklat"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Boots",
+     "ms": "Kasut Boot"
+    },
+    "designEvidence": "The shoe features an ankle-high silhouette, rounded toe, open-lacing system with thin laces, low block heel, and textured suede material.",
+    "genderCategory": "Male",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#8b7765",
+    "secondaryColors": [],
+    "material": "Suede",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Smart Casual",
+     "Classic Tailored"
+    ],
+    "occasions": [
+     "Office",
+     "Casual Day",
+     "Date Night"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 5,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Tops",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "Designed as men's footwear based on the classic chukka boot silhouette and traditional men's dress shoe proportions.",
+     "ms": "Direka sebagai kasut lelaki berdasarkan siluet kasut chukka klasik dan proporasi kasut rasmi lelaki tradisional."
+    },
+    "box": [
+     20,
+     0,
+     995,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07RVG236B": {
+  "hash": "97575706b24a4443cf16492852240b86a4f8a7d61fcc56c4f77b40484eefe74d",
+  "version": 1,
+  "ms": 3184,
+  "items": [
+   {
+    "name": {
+     "en": "Silver Dog Pendant Necklace",
+     "ms": "Rantai Leher Loket Anjing Perak"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Necklace",
+     "ms": "Rantai leher"
+    },
+    "designEvidence": "A delicate metallic chain holding a detailed dog-shaped pendant embellished with small stones.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Silver",
+     "ms": "Perak"
+    },
+    "hexColor": "#C0C0C0",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Brown",
+       "ms": "Coklat"
+      },
+      "hex": "#8B4513"
+     },
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#FFFFFF"
+     },
+     {
+      "name": {
+       "en": "Red",
+       "ms": "Merah"
+      },
+      "hex": "#FF0000"
+     }
+    ],
+    "material": "Metal",
+    "pattern": "Other print",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Dresses"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.8,
+     "pattern": 0.7,
+     "fit": 1,
+     "aesthetics": 0.7,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "This is a simple metallic necklace with a decorative pendant suitable for anyone as an accessory.",
+     "ms": "Ini adalah rantai leher logam ringkas dengan loket hiasan yang sesuai untuk sesiapa sahaja sebagai aksesori."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07ZH1ZCC3": {
+  "hash": "f57a15e9962b0e4de07ba87816ecea696b5f37c10ffaf2798721d26f8f27da67",
+  "version": 1,
+  "ms": 4630,
+  "items": [
+   {
+    "name": {
+     "en": "Gold diamond stud earrings",
+     "ms": "Anting-anting stud berlian emas"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Earrings",
+     "ms": "Anting-anting"
+    },
+    "designEvidence": "Small round faceted crystal set in a metallic prong setting with a post back, characteristic of stud earrings.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Gold",
+     "ms": "Emas"
+    },
+    "hexColor": "#d4af37",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Clear",
+       "ms": "Jernih"
+      },
+      "hex": "#ffffff"
+     }
+    ],
+    "material": "Metal",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Luxury",
+     "Minimalist",
+     "Classic Tailored"
+    ],
+    "occasions": [
+     "Dinner",
+     "Office",
+     "Date Night"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Cool"
+    ],
+    "formality": 9,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Dresses",
+     "Traditional wear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 1,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "These earrings are classified as female due to typical piercing jewelry standards, featuring a classic round faceted stone in a prong setting.",
+     "ms": "Anting-anting ini dikelaskan sebagai wanita kerana standard perhiasan tindik biasa, menampilkan batu faset bulat klasik dalam tetapan prong."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B00K0DOUJE": {
+  "hash": "cec3530c59be6bcb091ebb9b42541b3c83faf19c7a7663a23e286346126fed5b",
+  "version": 1,
+  "ms": 3392,
+  "items": [
+   {
+    "name": {
+     "en": "Silver Paw Pendant Necklace",
+     "ms": "Rantai Leher Tangkai Kaki Perak"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Necklace",
+     "ms": "Rantai Leher"
+    },
+    "designEvidence": "A fine box chain holding a metal pendant shaped like a paw print with a dark blue stone.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Silver",
+     "ms": "Perak"
+    },
+    "hexColor": "#C0C0C0",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Blue",
+       "ms": "Biru"
+      },
+      "hex": "#00008B"
+     }
+    ],
+    "material": "Metal",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Dresses"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "This is a delicate silver chain necklace with a paw pendant, suitable as a universal accessory.",
+     "ms": "Ini adalah rantai leher perak halus dengan tangkai bentuk tapak kaki, sesuai sebagai aksesori universal."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07QDS9KTF": {
+  "hash": "7a71c8e1b6558f4961c7209b875cb934fca96bae31aada12a464a21954bb57d1",
+  "version": 1,
+  "ms": 3265,
+  "items": [
+   {
+    "name": {
+     "en": "White Cotton Headband",
+     "ms": "Ikat Kepala Kapas Putih"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Headband",
+     "ms": "Ikat kepala"
+    },
+    "designEvidence": "A soft knit fabric band with a knotted or twisted loop design, typical of unisex sports or casual hair accessories.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "White",
+     "ms": "Putih"
+    },
+    "hexColor": "#ffffff",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Sporty",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 0.95,
+     "color": 0.99,
+     "material": 0.7,
+     "pattern": 0.95,
+     "fit": 0.5,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a simple knit headband designed as a unisex casual or sporty accessory.",
+     "ms": "Ini adalah jalur ikat kepala fabrik kapas ringkas yang direka sebagai aksesori kasual atau sukan unisex."
+    },
+    "box": [
+     13,
+     1,
+     913,
+     981
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B0774WP9CK": {
+  "hash": "2cb8663b09e7ab37eb846a8070348589095190e0d39b05b3676de70cf757aa9f",
+  "version": 1,
+  "ms": 3264,
+  "items": [
+   {
+    "name": {
+     "en": "Pink Velvet Sandals",
+     "ms": "Selipar Baldu Merah Jambu"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Sandals",
+     "ms": "Selipar"
+    },
+    "designEvidence": "The sandal features a flat sole and a wide, plush, knotted velvet strap across the top.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Pink",
+     "ms": "Merah Jambu"
+    },
+    "hexColor": "#9b1134",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Black",
+       "ms": "Hitam"
+      },
+      "hex": "#111111"
+     }
+    ],
+    "material": "Velvet",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Dresses"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The plush velvet knotted upper and vibrant pink color lean toward women's casual footwear.",
+     "ms": "Bahagian atas berbaldu lembut yang diikat dan warna merah jambu terang menjurus kepada kasut kasual wanita."
+    },
+    "box": [
+     0,
+     0,
+     966,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B076ZVQ3R3": {
+  "hash": "7d9a976d651f04e632c6a31dfc88560cb36999a4b9c8668c528948c38a882a72",
+  "version": 1,
+  "ms": 3417,
+  "items": [
+   {
+    "name": {
+     "en": "Beige Ruffle Heel Sandals",
+     "ms": "Kasut Tumit Tinggi Ropol Beige"
+    },
+    "category": "Footwear",
+    "wornAs": "footwear",
+    "subcategory": {
+     "en": "Heels",
+     "ms": "Kasut tumit tinggi"
+    },
+    "designEvidence": "The shoe features a chunky block heel, ankle strap with a buckle, and decorative ruffles over the toe strap, clearly indicating female footwear.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Beige",
+     "ms": "Beige"
+    },
+    "hexColor": "#d5b596",
+    "secondaryColors": [],
+    "material": "Suede",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Date Night",
+     "Dinner",
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 5,
+    "matchingColors": [],
+    "worksWith": [
+     "Dresses",
+     "Bottoms",
+     "Tops"
+    ],
+    "confidence": {
+     "genderCategory": 0.95,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.8,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The shoe is categorized as Female due to the heeled design and delicate ankle strap.",
+     "ms": "Kasut ini dikategorikan sebagai Wanita kerana reka bentuk bertumit dan tali pergelangan kaki yang halus."
+    },
+    "box": [
+     0,
+     2,
+     996,
+     998
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B079JFRWQM": {
+  "hash": "b1cea6eab3a28bb0321889189ddf13180b7b7bfe784dab1678be4458576c0313",
+  "version": 1,
+  "ms": 3935,
+  "items": [
+   {
+    "name": {
+     "en": "Black Snapback Cap",
+     "ms": "Topi Snapback Hitam"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Cap",
+     "ms": "Topi"
+    },
+    "designEvidence": "The cap features a structured crown with a flat brim and an embroidered logo on the front panels.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1a1a1a",
+    "secondaryColors": [],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Streetwear",
+     "Casual",
+     "Sporty"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.6,
+     "pattern": 0.95,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a standard flat-brim baseball cap, which is universally worn and styled as streetwear.",
+     "ms": "Barang ini adalah topi besbol berbingkai rata standard, yang dipakai secara universal dan digayakan sebagai pakaian jalanan."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B013R3PREU": {
+  "hash": "8af3efb6c65508e05390821f2c05aa006449afa03fb3b2510aae291b0d5d6c76",
+  "version": 1,
+  "ms": 8169,
+  "items": [
+   {
+    "name": {
+     "en": "Black and Blue Beanie",
+     "ms": "Kopiah Hitam dan Biru"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Beanie",
+     "ms": "Kopiah"
+    },
+    "designEvidence": "The item is a ribbed knit cap designed with a rolled brim and standard unisex proportions.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#111111",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Navy Blue",
+       "ms": "Biru Navy"
+      },
+      "hex": "#1b263b"
+     }
+    ],
+    "material": "Knit",
+    "pattern": "Textured",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Streetwear"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 0.9,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a standard ribbed knit beanie suitable for anyone as casual cold weather streetwear.",
+     "ms": "Barang ini adalah topi fabrik kochi berusuk standard yang sesuai untuk sesiapa sahaja sebagai pakaian jalanan cuaca sejuk kasual."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07D2MB3Q4": {
+  "hash": "6c05ce1a598ac4b410e312ad168ce0adeb2f83d42491caa604af50672452d464",
+  "version": 1,
+  "ms": 3044,
+  "items": [
+   {
+    "name": {
+     "en": "Green knit beanie",
+     "ms": "Topi beanie fabrik kait hijau"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Beanie",
+     "ms": "Topi Beanie"
+    },
+    "designEvidence": "The item is a classic cuffed ribbed knit beanie with a thick texture and rounded crown.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Green",
+     "ms": "Hijau"
+    },
+    "hexColor": "#536452",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Textured",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Streetwear",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Outerwear",
+     "Tops"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 0.9,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a standard unisex knit beanie designed for cold or cool weather.",
+     "ms": "Ini adalah topi beanie fabrik kait uniseks standard yang direka untuk cuaca sejuk atau dingin."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07FZF4GX1": {
+  "hash": "df05aaab5f0d0f47da4c4841be7310f3862424fc086899f58977194d58c4f1e0",
+  "version": 1,
+  "ms": 4916,
+  "items": [
+   {
+    "name": {
+     "en": "Brown Leather Belt",
+     "ms": "Tali Pinggang Kulit Coklat"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Belt",
+     "ms": "Tali pinggang"
+    },
+    "designEvidence": "The item is a classic leather belt featuring a smooth finish, stitched edges, a leather keeper loop, and a rectangular metal pin buckle.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#5c3a2e",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Silver",
+       "ms": "Perak"
+      },
+      "hex": "#c0c0c0"
+     }
+    ],
+    "material": "Leather",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Classic Tailored",
+     "Minimalist",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Office",
+     "Casual Day",
+     "Dinner"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Cool"
+    ],
+    "formality": 7,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Tops"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.9,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a classic leather belt suitable for both men and women's formal or smart casual wear.",
+     "ms": "Ini adalah tali pinggang kulit klasik yang sesuai untuk pakaian rasmi atau kasual pintar lelaki dan wanita."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     989
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07PDLZVHY": {
+  "hash": "599b992505e885febba087dab54967851c88b463cf314559906a5ea3e0f29e49",
+  "version": 1,
+  "ms": 2908,
+  "items": [
+   {
+    "name": {
+     "en": "Black and white checkered tie",
+     "ms": "Talio berkotak hitam dan putih"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Tie",
+     "ms": "Talio"
+    },
+    "designEvidence": "The item is a traditional necktie with a pointed tip and structured shape, typical of men's formal accessories.",
+    "genderCategory": "Male",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#2b2b2b",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#ffffff"
+     },
+     {
+      "name": {
+       "en": "Grey",
+       "ms": "Kelabu"
+      },
+      "hex": "#888888"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Checked",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Formal",
+     "Classic Tailored"
+    ],
+    "occasions": [
+     "Office",
+     "Dinner",
+     "Date Night"
+    ],
+    "weather": [
+     "Mild",
+     "Hot",
+     "Cool"
+    ],
+    "formality": 9,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a classic men's necktie designed for formal business or event wear.",
+     "ms": "Ini adalah talio klasik lelaki yang direka untuk pakaian rasmi perniagaan atau majlis."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B071K9FF9L": {
+  "hash": "d2807952ceae9fcfee76a203cb58f67915aacb6874a77b527e86a37e1a2956bc",
+  "version": 1,
+  "ms": 2982,
+  "items": [
+   {
+    "name": {
+     "en": "Green and navy braided belt",
+     "ms": "Tali pinggang jalinan hijau dan biru gelap"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Belt",
+     "ms": "Tali pinggang"
+    },
+    "designEvidence": "Braided elastic strap with a rectangular metal buckle and brown leather keeper, designed as a classic men's casual belt.",
+    "genderCategory": "Male",
+    "primaryColor": {
+     "en": "Green",
+     "ms": "Hijau"
+    },
+    "hexColor": "#1b4d3e",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Navy",
+       "ms": "Biru Gelap"
+      },
+      "hex": "#1a1c29"
+     },
+     {
+      "name": {
+       "en": "Brown",
+       "ms": "Coklat"
+      },
+      "hex": "#5c2c16"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Textured",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Office"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Tops"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 0.9,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a classic woven belt with leather trim and a metallic buckle, typically styled as a men's accessory.",
+     "ms": "Barang ini adalah tali pinggang tenunan klasik dengan kemasan kulit dan buckle logam, biasanya digayakan sebagai aksesori lelaki."
+    },
+    "box": [
+     5,
+     1,
+     939,
+     991
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07649QRMC": {
+  "hash": "5fec0d6603c02a6b18ba7f9afa25cf0bea8b24ea59d918028029b0c904d95cb1",
+  "version": 1,
+  "ms": 2649,
+  "items": [
+   {
+    "name": {
+     "en": "Black Blue Sunglasses",
+     "ms": "Cermin Mata Hitam Biru Hitam"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Sunglasses",
+     "ms": "Cermin mata hitam"
+    },
+    "designEvidence": "Classic wayfarer-style frame with thick black temples and bridge, fitted with blue reflective lenses.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#000000",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Blue",
+       "ms": "Biru"
+      },
+      "hex": "#4a90e2"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Sporty"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The item is a standard pair of unisex wayfarer sunglasses with blue lenses and a black frame.",
+     "ms": "Barang ini adalah sepasang cermin mata hitam wayfarer unisex standard dengan kanta biru dan bingkai hitam."
+    },
+    "box": [
+     5,
+     0,
+     994,
+     997
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B0764B2VDX": {
+  "hash": "a62ce913f9ebdf92cc9723fe5c55659ba20dec36c6484d2d85c77613599a9b6b",
+  "version": 1,
+  "ms": 4873,
+  "items": [
+   {
+    "name": {
+     "en": "Tortoiseshell browline sunglasses",
+     "ms": "Cermin mata hitam bingkai separuh penyu"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Sunglasses",
+     "ms": "Cermin mata hitam"
+    },
+    "designEvidence": "The frames feature a classic browline silhouette with tortoiseshell upper rims, metal lower rims, and tinted lenses.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#4a2e18",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Gold",
+       "ms": "Emas"
+      },
+      "hex": "#d4af37"
+     },
+     {
+      "name": {
+       "en": "Green",
+       "ms": "Hijau"
+      },
+      "hex": "#4f6355"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Other print",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Vintage",
+     "Classic Tailored",
+     "Casual"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 0.9,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "These classic browline sunglasses have a universal shape suitable for any gender.",
+     "ms": "Cermin mata hitam browline klasik ini mempunyai bentuk universal yang sesuai untuk semua jantina."
+    },
+    "box": [
+     2,
+     0,
+     992,
+     997
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B0764B2W9D": {
+  "hash": "c15d672dd3e2148ac8e1e6521372148e87d3df77d258fe88e1c69404cefd8fdc",
+  "version": 1,
+  "ms": 5074,
+  "items": [
+   {
+    "name": {
+     "en": "Tortoiseshell Sunglasses",
+     "ms": "Cermin Mata Hitam Corak Kulit Penyu"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Sunglasses",
+     "ms": "Cermin mata hitam"
+    },
+    "designEvidence": "The sunglasses feature a classic rectangular frame with a tortoiseshell pattern and dark tinted lenses.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#3e2723",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Black",
+       "ms": "Hitam"
+      },
+      "hex": "#111111"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Other print",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Classic Tailored"
+    ],
+    "occasions": [
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 0.9,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "These unisex sunglasses feature a standard rectangular frame design suitable for anyone.",
+     "ms": "Cermin mata hitam unisex ini mempunyai reka bentuk bingkai segi empat tepat standard yang sesuai untuk sesiapa sahaja."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B08F7Y942K": {
+  "hash": "fa3ce5b882f83f22fa560b1bdc6fa2edf9624a8bd3a966e5c6005033bae43598",
+  "version": 1,
+  "ms": 2477,
+  "items": [
+   {
+    "name": {
+     "en": "Black leather strap watch",
+     "ms": "Jam tangan tali kulit hitam"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Watch",
+     "ms": "Jam tangan"
+    },
+    "designEvidence": "A round silver-tone metal case with a white dial, numeric hour markers, and a textured black leather strap.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#111111",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Silver",
+       "ms": "Perak"
+      },
+      "hex": "#c0c0c0"
+     },
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#ffffff"
+     }
+    ],
+    "material": "Leather",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Classic Tailored",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Office",
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 5,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Outerwear",
+     "Bottoms"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.8,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a classic analog watch with a leather strap and clean round dial, making it a versatile unisex accessory.",
+     "ms": "Ini adalah jam tangan analog klasik dengan tali kulit dan dail bulat yang kemas, menjadikannya aksesori unisex yang serba boleh."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07YQF7FBK": {
+  "hash": "7073f415e66561abe860444b4590bb1e7766fd0d63643a2be0ce073273fad08e",
+  "version": 1,
+  "ms": 2713,
+  "items": [
+   {
+    "name": {
+     "en": "Black canvas watch",
+     "ms": "Jam tangan kanvas hitam"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Watch",
+     "ms": "Jam tangan"
+    },
+    "designEvidence": "Simple round metal case with a black dial, Arabic numerals, and a plain fabric strap.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1c1c1c",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Silver",
+       "ms": "Perak"
+      },
+      "hex": "#c0c0c0"
+     }
+    ],
+    "material": "Canvas",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Casual",
+     "Minimalist",
+     "Sporty"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 1,
+     "material": 0.9,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The watch features a simple, utilitarian design suitable for any gender.",
+     "ms": "Jam tangan ini menampilkan reka bentuk ringkas dan utiliti yang sesuai untuk semua jantina."
+    },
+    "box": [
+     2,
+     0,
+     998,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "abo-B07YQF475Q": {
+  "hash": "7387e0c907c8dc4cdbb641f5a96c336ee12360896ec7c898f9b24dbdc0231001",
+  "version": 1,
+  "ms": 2474,
+  "items": [
+   {
+    "name": {
+     "en": "Black Digital Watch",
+     "ms": "Jam Digital Hitam"
+    },
+    "category": "Accessories",
+    "wornAs": "accessory",
+    "subcategory": {
+     "en": "Watch",
+     "ms": "Jam tangan"
+    },
+    "designEvidence": "The watch features a bulky, durable resin case and strap with digital display, buttons, and sporty styling.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1a1a1a",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Red",
+       "ms": "Merah"
+      },
+      "hex": "#cc0000"
+     }
+    ],
+    "material": "Synthetic",
+    "pattern": "Plain",
+    "fit": "Unknown",
+    "aesthetics": [
+     "Sporty",
+     "Casual"
+    ],
+    "occasions": [
+     "Active",
+     "Casual Day"
+    ],
+    "weather": [
+     "Hot",
+     "Mild",
+     "Rain"
+    ],
+    "formality": 1,
+    "matchingColors": [],
+    "worksWith": [
+     "Tops",
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 1,
+     "material": 0.8,
+     "pattern": 1,
+     "fit": 1,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 1
+    },
+    "reasoning": {
+     "en": "The item is a bulky digital sport watch suitable for unisex casual and active wear.",
+     "ms": "Barang ini adalah jam tangan sukan digital pukal yang sesuai untuk pakaian kasual dan aktif uniseks."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     981
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-50672a01-02ba-4583-8ce1-dda8b1884820": {
+  "hash": "712e54471cd73c4572d8274f7ce2563a663cff17ebdcdcd20c2001145e659586",
+  "version": 1,
+  "ms": 4062,
+  "items": [
+   {
+    "name": {
+     "en": "Blue Striped Polo Shirt",
+     "ms": "Baju Polo Berjalur Biru"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Polo shirt",
+     "ms": "Baju polo"
+    },
+    "designEvidence": "The garment is a short-sleeved polo shirt with a collar, button placket, and a straight cut typical of casual tops.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Navy blue",
+     "ms": "Biru kelasi"
+    },
+    "hexColor": "#1b263b",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Light blue",
+       "ms": "Biru muda"
+      },
+      "hex": "#415a77"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Striped",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The item is a standard polo shirt with horizontal stripes and a regular cut, making it unisex and casual.",
+     "ms": "Item ini adalah baju polo standard dengan jalur melintang dan potongan biasa, menjadikannya uniseks dan kasual."
+    },
+    "box": [
+     0,
+     89,
+     687,
+     932
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-687dd295-0b3d-4fce-aefe-1e72aaf0e687": {
+  "hash": "751cd51d93b0f9b05f58c36f334bfa1324a54237f46a9e87fe1db33bc1715435",
+  "version": 1,
+  "ms": 3523,
+  "items": [
+   {
+    "name": {
+     "en": "Pink T-shirt",
+     "ms": "Baju-T Merah Jambud"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "T-shirt",
+     "ms": "Baju-T"
+    },
+    "designEvidence": "The garment is a basic short-sleeved crew neck t-shirt with a regular straight cut, fitting the criteria for a unisex basic item.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Pink",
+     "ms": "Merah jambu"
+    },
+    "hexColor": "#f0a8a8",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Sporty"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Active"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 0.99,
+     "color": 0.95,
+     "material": 0.7,
+     "pattern": 0.99,
+     "fit": 0.9,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a basic plain t-shirt with a regular cut, making it a unisex athletic top.",
+     "ms": "Ini adalah baju-T kosong asas dengan potongan biasa, menjadikannya pakaian sukan unisex."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-7b57d48a-c975-40af-b235-5434c879454f": {
+  "hash": "4fc84b45741a23de433f46be062d0ff0d614de8c03246ed275c3316a99640d54",
+  "version": 1,
+  "ms": 6304,
+  "items": [
+   {
+    "name": {
+     "en": "Grey V-neck Sweater",
+     "ms": "Sweater V-leher Kelabu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Sweater",
+     "ms": "Sweater"
+    },
+    "designEvidence": "The garment is a long-sleeved V-neck sweater with a straight cut and ribbed hem and cuffs.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Grey",
+     "ms": "Kelabu"
+    },
+    "hexColor": "#999a9e",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Textured",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Cool",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 0.99,
+     "color": 0.95,
+     "material": 0.9,
+     "pattern": 0.9,
+     "fit": 0.85,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The item is a standard knit V-neck sweater suitable for any gender due to its classic straight cut.",
+     "ms": "Item ini adalah sweater V-leher fabrik knited standard yang sesuai untuk semua jantina kerana potongan lurus klasik."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-14c2f75c-458b-49cc-b3c7-5d4c30d416a7": {
+  "hash": "c2b8fe0372fb9d6da10c59dfaf86324940f0a34773d6845c934cb1081adccef1",
+  "version": 1,
+  "ms": 5222,
+  "items": [
+   {
+    "name": {
+     "en": "Grey Long-Sleeve T-shirt",
+     "ms": "T-shirt Lengan Panjang Kelabu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Long-sleeve t-shirt",
+     "ms": "T-shirt lengan panjang"
+    },
+    "designEvidence": "The garment has a simple crew neckline, long sleeves, and a straight, relaxed cut typical of basic casual tops.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Grey",
+     "ms": "Kelabu"
+    },
+    "hexColor": "#524f52",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 0.9,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a basic, straight-cut long-sleeve T-shirt suitable for any gender.",
+     "ms": "Ini adalah t-shirt lengan panjang potongan lurus asas yang sesuai untuk semua jantina."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-b280d5e4-89ff-4025-ad7e-beff5f6813e9": {
+  "hash": "775ca9cd35a96d0ec8a16c95595a4038a0272306c7e8f923f3b161851c4a3995",
+  "version": 1,
+  "ms": 3070,
+  "items": [
+   {
+    "name": {
+     "en": "Black Long-Sleeve T-Shirt",
+     "ms": "Baju T Lengan Panjang Hitam"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Long-sleeve t-shirt",
+     "ms": "Baju t lengan panjang"
+    },
+    "designEvidence": "Straight cut, round neckline, and long sleeves with graphic prints classify this as a standard unisex long-sleeve t-shirt.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1a1c23",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#ffffff"
+     },
+     {
+      "name": {
+       "en": "Red",
+       "ms": "Merah"
+      },
+      "hex": "#cc2233"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Graphic",
+    "fit": "Regular",
+    "aesthetics": [
+     "Streetwear",
+     "Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.6,
+     "pattern": 0.9,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The straight fit and graphic prints make this a casual unisex long-sleeve t-shirt.",
+     "ms": "Potongan lurus dan cetakan grafik menjadikan ini baju t lengan panjang unisex yang kasual."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-63fd7e77-fa32-44a2-964b-8ab764ca9efa": {
+  "hash": "1ca501bea14cd6efd33c0369f6f0576ae7cdd0f0d21de5b2a2f3821012d51fb9",
+  "version": 1,
+  "ms": 4650,
+  "items": [
+   {
+    "name": {
+     "en": "Beige Striped Knit Sweater",
+     "ms": "Sweater Berjalur Beige"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Knit sweater",
+     "ms": "Sweater fabrik"
+    },
+    "designEvidence": "The garment is an oversized knit sweater with a round neckline, drop shoulders, and short sleeves, featuring horizontal stripes.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Beige",
+     "ms": "Beige"
+    },
+    "hexColor": "#d9cfc1",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#f5f3ef"
+     }
+    ],
+    "material": "Knit",
+    "pattern": "Striped",
+    "fit": "Oversized",
+    "aesthetics": [
+     "Casual",
+     "Minimalist",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 0.9,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "An oversized knit sweater with horizontal stripes, featuring a relaxed cut suitable for casual or comfort wear.",
+     "ms": "Sweater fabrik berjalur dengan potongan longgar yang sesuai untuk pakaian kasual atau selesa."
+    },
+    "box": [
+     2,
+     6,
+     996,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-972c6621-eb6e-4340-812c-7b89a04a389b": {
+  "hash": "1d76c7679320e37016451a8a3567b4275ca9736638183c3c7f63c69c27f67e30",
+  "version": 1,
+  "ms": 2475,
+  "items": [
+   {
+    "name": {
+     "en": "Maroon Crew Neck T-Shirt",
+     "ms": "T-Shirt Leher Bulat Maroon"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "T-shirt",
+     "ms": "T-shirt"
+    },
+    "designEvidence": "The garment is a plain short-sleeve t-shirt with a standard crew neckline and straight cut proportions.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Maroon",
+     "ms": "Marun"
+    },
+    "hexColor": "#6d3843",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "A standard plain crew neck t-shirt with a straight unisex cut.",
+     "ms": "Sebuah t-shirt leher bulat kosong standard dengan potongan unisex yang lurus."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-edbba7a3-a097-4caa-9314-d3a1de8975d0": {
+  "hash": "0602f19f9504cb5eaebef8c4f0f379530a863febefb08d7862e1d4523a4a060e",
+  "version": 1,
+  "ms": 3736,
+  "items": [
+   {
+    "name": {
+     "en": "Black Turtleneck Sweater",
+     "ms": "Sweater Turtleneck Hitam"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Turtleneck sweater",
+     "ms": "Sweater turtleneck"
+    },
+    "designEvidence": "The garment is a knitted pullover featuring a high fold-over turtleneck collar, long sleeves with ribbed cuffs, and a straight ribbed hem, presenting a classic relaxed silhouette.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#191c21",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.8,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.8
+    },
+    "reasoning": {
+     "en": "The garment is a basic knit turtleneck sweater suitable for any gender with a straight cut.",
+     "ms": "Pakaian ini adalah sweater turtleneck rajutan asas yang sesuai untuk mana-mana jantina dengan potongan lurus."
+    },
+    "box": [
+     1,
+     3,
+     996,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-c7c4406a-1681-4f7e-874a-b6eb77d27044": {
+  "hash": "43721d472fe3b316b545ac463dcfe06edfc03a70ed90aca614f624541e5f9243",
+  "version": 1,
+  "ms": 3482,
+  "items": [
+   {
+    "name": {
+     "en": "Pink Floral Blouse",
+     "ms": "Blaus Bunga Merah Jambu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Blouse",
+     "ms": "Blaus"
+    },
+    "designEvidence": "The garment has a rounded neckline with button details, short sleeves, and a relaxed fit.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Pink",
+     "ms": "Merah jambu"
+    },
+    "hexColor": "#f2b6c1",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Floral",
+    "fit": "Relaxed",
+    "aesthetics": [
+     "Casual",
+     "Modest Fashion"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 0.8,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The blouse features a soft pastel pink hue, delicate floral print, and feminine neckline details typical of women's casual tops.",
+     "ms": "Blaus ini menampilkan rona merah jambu pastel lembut, corak bunga yang halus, dan perincian garis leher kewanitaan yang biasa terdapat pada pakaian kasual wanita."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-13cbd566-89c1-4089-9e35-afa221d99b12": {
+  "hash": "033dc61c27cc788d4c910215e3a7ed09a8047a5329bd5b406372b2a4897920f1",
+  "version": 1,
+  "ms": 2890,
+  "items": [
+   {
+    "name": {
+     "en": "Blue boatneck t-shirt",
+     "ms": "T-shirt kolar boatneck biru"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "T-shirt",
+     "ms": "T-shirt"
+    },
+    "designEvidence": "Straight cut with a wide boat neckline and half sleeves, indicating a basic fitted silhouette.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#3b5998",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "A simple plain t-shirt with a boatneck is a standard unisex casual top.",
+     "ms": "T-shirt kosong ringkas dengan kolar boatneck adalah pakaian kasual unisex standard."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     997
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-87846aa9-86cc-404a-af2c-7e8fe941081d": {
+  "hash": "c00497a0bf05c64b3fb6c7ddbcbfbe0b24502aa867e27ba2b11c2c5df99d0e07",
+  "version": 1,
+  "ms": 6799,
+  "items": [
+   {
+    "name": {
+     "en": "Purple long sleeve t-shirt",
+     "ms": "T-shirt lengan panjang ungu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Long sleeve t-shirt",
+     "ms": "T-shirt lengan panjang"
+    },
+    "designEvidence": "The garment is a plain, straight-cut long sleeve t-shirt with a round crew neckline and regular proportions.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Purple",
+     "ms": "Ungu"
+    },
+    "hexColor": "#633182",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.5,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a basic plain long sleeve t-shirt with a standard crew neck, classified as unisex due to its simple straight cut.",
+     "ms": "Ini adalah t-shirt lengan panjang asas yang plain dengan kolar bulat standard, dikelaskan sebagai unisex kerana potongannya yang lurus."
+    },
+    "box": [
+     2,
+     2,
+     998,
+     998
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-a0cfdcc7-74f1-4189-b2e6-82ceb9c41085": {
+  "hash": "b64ff9f0c428436e1139cd97e9000d024421591164d3b517cbec76ec35d9e936",
+  "version": 1,
+  "ms": 5699,
+  "items": [
+   {
+    "name": {
+     "en": "Black Graphic T-Shirt",
+     "ms": "T-Shirt Grafik Hitam"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Graphic t-shirt",
+     "ms": "T-shirt grafik"
+    },
+    "designEvidence": "The garment has a straight cut crew neck, short sleeves with patterned contrast panels, and a large graphic print on the front, typical of a standard unisex t-shirt silhouette.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Black",
+     "ms": "Hitam"
+    },
+    "hexColor": "#1a1a1a",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#ffffff"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Graphic",
+    "fit": "Regular",
+    "aesthetics": [
+     "Streetwear",
+     "Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Footwear",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 0.99,
+     "color": 0.99,
+     "material": 0.6,
+     "pattern": 0.99,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a standard unisex graphic t-shirt with a regular cut and crew neckline.",
+     "ms": "Ini adalah t-shirt grafik unisex standard dengan potongan biasa dan kolar krew."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-d9603b7a-b32e-401a-bb59-b59c6b7de571": {
+  "hash": "bb0329c256089244b760dfd6285876a30e0ae1969e0d8b0f2db2600a9681142b",
+  "version": 1,
+  "ms": 5484,
+  "items": [
+   {
+    "name": {
+     "en": "Grey Long Sleeve Polo",
+     "ms": "Baju Polo Lengan Panjang Kelabu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Polo shirt",
+     "ms": "Baju polo"
+    },
+    "designEvidence": "The garment is a long-sleeved polo shirt with a structured collar, a partial button placket with visible dark buttons, and a straight cut.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Grey",
+     "ms": "Kelabu"
+    },
+    "hexColor": "#999999",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.7,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a standard long-sleeve polo shirt with a straight regular fit suitable for casual or smart casual wear.",
+     "ms": "Ini adalah baju polo lengan panjang standard dengan potongan biasa yang sesuai untuk pakaian kasual atau kasual pintar."
+    },
+    "box": [
+     5,
+     2,
+     995,
+     998
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-9b771b16-2700-41ea-8b87-179324fbe107": {
+  "hash": "12a6f6c93a518d07cb5940ac7fde2c35dde521732ca7e91338079a11f22fcf17",
+  "version": 1,
+  "ms": 3924,
+  "items": [
+   {
+    "name": {
+     "en": "Blue Striped Button-Up Shirt",
+     "ms": "Baju Berbutang Jalur Biru"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Button-up shirt",
+     "ms": "Kemeja berbutang"
+    },
+    "designEvidence": "The garment is a long-sleeved button-up shirt with a classic collar, front placket, and a relaxed, straight cut suitable for everyday wear.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#5B7C99",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#FFFFFF"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Striped",
+    "fit": "Relaxed",
+    "aesthetics": [
+     "Casual",
+     "Minimalist",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Campus",
+     "Casual Day",
+     "Office"
+    ],
+    "weather": [
+     "Mild",
+     "Hot"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a classic unisex striped button-up shirt with a relaxed fit and long sleeves.",
+     "ms": "Ini adalah kemeja berbutang jalur unisex klasik dengan potongan longgar dan lengan panjang."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-49abde14-a13d-4b18-8772-5567fc9f7ff8": {
+  "hash": "fcd6fbf8ec8952876d4d48034ed3a021a2e71bbdac1ad8bbecfd9ee3fc6e37ab",
+  "version": 1,
+  "ms": 5319,
+  "items": [
+   {
+    "name": {
+     "en": "Blue Plaid Flannel Shirt",
+     "ms": "Baju Flanel Kot Petak Biru"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Flannel shirt",
+     "ms": "Baju flanel"
+    },
+    "designEvidence": "The shirt features a standard button-down front with two chest pockets, a pointed collar, and long sleeves with buttoned cuffs, cut in a regular fit.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Blue",
+     "ms": "Biru"
+    },
+    "hexColor": "#1e3d7b",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Black",
+       "ms": "Hitam"
+      },
+      "hex": "#111111"
+     },
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#f5f5f5"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Checked",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Relaxed Comfort"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Cool",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 0.95,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.7,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a standard unisex flannel plaid shirt with double chest pockets and a regular collar.",
+     "ms": "Ini adalah baju flanel kot petak unisex standard dengan dua poket dada dan kolar biasa."
+    },
+    "box": [
+     0,
+     3,
+     996,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-66f2df55-c425-40ae-9932-fa929df752d3": {
+  "hash": "e84538389b5d43daddaa88db487b2f46b3edc7191b4e95bb65fe0def4bf87ea8",
+  "version": 1,
+  "ms": 6892,
+  "items": [
+   {
+    "name": {
+     "en": "light blue button-up shirt",
+     "ms": "kemeja berbutang biru muda"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Button-up shirt",
+     "ms": "Kemeja"
+    },
+    "designEvidence": "The shirt features a standard pointed collar, long sleeves with buttoned cuffs, a front button placket, and a straight hemline suitable for tucking in.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Light Blue",
+     "ms": "Biru Muda"
+    },
+    "hexColor": "#d0dce3",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Smart Casual",
+     "Classic Tailored",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Office",
+     "Casual Day",
+     "Date Night"
+    ],
+    "weather": [
+     "Mild",
+     "Hot"
+    ],
+    "formality": 7,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear",
+     "Footwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.8,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.6,
+     "pattern": 0.95,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a classic long-sleeve button-up shirt with a standard collar and regular fit, suitable for both men and women as a versatile basic.",
+     "ms": "Ini adalah kemeja lengan panjang klasik dengan kolar standard dan potongan biasa, sesuai untuk lelaki dan wanita sebagai pakaian asas yang serba boleh."
+    },
+    "box": [
+     2,
+     3,
+     995,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-e9274307-85c1-480b-842c-4fdc193285c1": {
+  "hash": "c76117a1bb711e006c8ba18a77960ef00c042cd55fa34b49892b9c48bf45d0f7",
+  "version": 1,
+  "ms": 3269,
+  "items": [
+   {
+    "name": {
+     "en": "Grey Long-Sleeve T-Shirt",
+     "ms": "Baju T Lengan Panjang Kelabu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Long-sleeve t-shirt",
+     "ms": "Baju T lengan panjang"
+    },
+    "designEvidence": "The garment is a long-sleeved t-shirt with a basic crew neckline and a straight, relaxed silhouette.",
+    "genderCategory": "Unisex",
+    "primaryColor": {
+     "en": "Grey",
+     "ms": "Kelabu"
+    },
+    "hexColor": "#525755",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Mild",
+     "Hot"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.9,
+     "category": 1,
+     "color": 0.95,
+     "material": 0.7,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "This is a basic unisex long-sleeve t-shirt with a standard cut and crew neck suitable for casual wear.",
+     "ms": "Ini adalah baju T lengan panjang unisex asas dengan potongan standard dan kolar bulat yang sesuai untuk pakaian kasual."
+    },
+    "box": [
+     4,
+     2,
+     996,
+     994
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-6267b018-ed10-4c50-a3ca-4340f884222a": {
+  "hash": "9573679820fcaf9e77d3880adae3949dc0e39bfa9aa460b3b999edbe5d988a4e",
+  "version": 1,
+  "ms": 5616,
+  "items": [
+   {
+    "name": {
+     "en": "Pink V-Neck T-Shirt",
+     "ms": "T-Shirt V-Neck Merah Jambu"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "V-neck t-shirt",
+     "ms": "T-shirt kolar V"
+    },
+    "designEvidence": "The top features a V-neckline, short cuffed sleeves, and a slightly fitted feminine silhouette.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Pink",
+     "ms": "Merah jambu"
+    },
+    "hexColor": "#f3b3cd",
+    "secondaryColors": [],
+    "material": "Cotton",
+    "pattern": "Plain",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.85,
+     "category": 0.99,
+     "color": 0.95,
+     "material": 0.7,
+     "pattern": 0.99,
+     "fit": 0.9,
+     "aesthetics": 0.8,
+     "occasions": 0.85,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The garment is classified as Female due to the shaped feminine cut and V-neckline.",
+     "ms": "Pakaian ini diklasifikasikan sebagai Wanita kerana potongan feminin yang terbentuk dan kolar V."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-6636b9ca-c163-48a6-9def-4f66c70685e2": {
+  "hash": "79f0efe2357230c7bd5b21903d4634f12e7a9790dd25faefef9a68b5620d657e",
+  "version": 1,
+  "ms": 6214,
+  "items": [
+   {
+    "name": {
+     "en": "Brown Turtleneck Sweater",
+     "ms": "Sweater Turtleneck Coklat"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Turtleneck sweater",
+     "ms": "Sweater turtleneck"
+    },
+    "designEvidence": "The garment features a high folded turtleneck, long sleeves, and a regular knit silhouette with small dotted embellishments across the front.",
+    "genderCategory": "Female",
+    "primaryColor": {
+     "en": "Brown",
+     "ms": "Coklat"
+    },
+    "hexColor": "#3b2b35",
+    "secondaryColors": [],
+    "material": "Knit",
+    "pattern": "Textured",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Minimalist"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus"
+    ],
+    "weather": [
+     "Cool"
+    ],
+    "formality": 3,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.7,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.9,
+     "pattern": 0.8,
+     "fit": 0.8,
+     "aesthetics": 0.8,
+     "occasions": 0.8,
+     "weather": 0.9,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The knit construction and dotted pattern suggest a feminine casual turtleneck sweater.",
+     "ms": "Binaannya fabrik kaitan dan corak bertitik mencadangkan sweater turtleneck kasual wanita."
+    },
+    "box": [
+     2,
+     4,
+     994,
+     992
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ },
+ "cd-ab587b33-a657-41e9-aa17-1d11bec3baaa": {
+  "hash": "6ebfbd096ee7a4ffc6ee4f141ee66e92baaa437ef5188f89d920a2def2e7fb37",
+  "version": 1,
+  "ms": 6219,
+  "items": [
+   {
+    "name": {
+     "en": "Green Plaid Button-Up Shirt",
+     "ms": "Kemeja Berbutang Petak Hijau"
+    },
+    "category": "Tops",
+    "wornAs": "top",
+    "subcategory": {
+     "en": "Button-up shirt",
+     "ms": "Kemeja berbutang"
+    },
+    "designEvidence": "The shirt has a standard button-up front, a regular collar, long sleeves with buttoned cuffs, and a straight cut typical of classic men's shirts.",
+    "genderCategory": "Male",
+    "primaryColor": {
+     "en": "Green",
+     "ms": "Hijau"
+    },
+    "hexColor": "#8da38a",
+    "secondaryColors": [
+     {
+      "name": {
+       "en": "Navy Blue",
+       "ms": "Biru Gelap"
+      },
+      "hex": "#2d343d"
+     },
+     {
+      "name": {
+       "en": "White",
+       "ms": "Putih"
+      },
+      "hex": "#d4ded4"
+     }
+    ],
+    "material": "Cotton",
+    "pattern": "Checked",
+    "fit": "Regular",
+    "aesthetics": [
+     "Casual",
+     "Smart Casual"
+    ],
+    "occasions": [
+     "Casual Day",
+     "Campus",
+     "Office"
+    ],
+    "weather": [
+     "Hot",
+     "Mild"
+    ],
+    "formality": 5,
+    "matchingColors": [],
+    "worksWith": [
+     "Bottoms",
+     "Outerwear"
+    ],
+    "confidence": {
+     "genderCategory": 0.85,
+     "category": 1,
+     "color": 0.9,
+     "material": 0.6,
+     "pattern": 1,
+     "fit": 0.8,
+     "aesthetics": 0.9,
+     "occasions": 0.9,
+     "weather": 0.8,
+     "formality": 0.9
+    },
+    "reasoning": {
+     "en": "The shirt has a standard men's cut with a traditional collar and button placket, making it a classic male button-up.",
+     "ms": "Kemeja ini mempunyai potongan standard lelaki dengan kolar tradisional dan jalur butang, menjadikannya kemeja lelaki klasik."
+    },
+    "box": [
+     0,
+     0,
+     1000,
+     1000
+    ]
+   }
+  ],
+  "photoIssue": "none"
+ }
+}

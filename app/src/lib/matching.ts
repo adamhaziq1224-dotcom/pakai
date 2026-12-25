@@ -1,0 +1,323 @@
+import { SCHEMES, distance, hex, mix, rgb } from './color'
+import { CATALOG } from './data/catalog'
+import { PALETTES } from './data/palettes'
+import { ACCESSORY_MIN } from './data/weights'
+import { DIRECTIONS, DIRECTION_TIPS, OCCASIONS, STYLES, T } from './i18n'
+import { isFull, traits } from './labels'
+import { lookKey, tasteScore, type Profile } from './profile'
+import { accessoryScore, audienceScore, scoreOutfit, shoeKind, weatherScore, type Score, type ScoreContext } from './scoring'
+import type { Fashion, Garment, Outfit, OutfitInput, Prefs, SavedLook, Snapshot, Tag, Text } from './types'
+
+export interface Ctx {
+  prefs: Prefs
+  /** Only garments the user owns: uploads and library pieces marked "I own this". */
+  inventory: Garment[]
+  pin: string | null
+  /** 0 none, 1 male, 2 female */
+  preference: Tag
+  /** The full fashion preference. It changes priority only. */
+  fashion?: Fashion
+  /** What the app has learned on this device. */
+  profile?: Profile
+}
+
+export const DEFAULT_PREFS: Prefs = {
+  destination: 2, direction: 1, upgrade: 0, palette: 3, custom: false, swatches: PALETTES[3].tones,
+  rule: 2, weather: 0, shoe: 0, extras: 1,
+}
+
+/** Maps an occasion to one of the four broad styles used for filtering. */
+export const broadStyle = (destination: number) => [3, 0, 1, 0, 3, 3, 0][destination]
+export const allowed = (g: Garment, preference: Tag) => !preference || !g.tag || g.tag === preference
+const keyOf = (ids: string[]) => ids.join(',')
+
+export function targets(prefs: Prefs): string[] {
+  const c = prefs.swatches[0]
+  if (prefs.rule === 1) return [c, mix(c, '#000000', .52), mix(c, '#ffffff', .48), mix(c, '#000000', .32)]
+  if (prefs.rule === 2) return [c, '#252939', '#ede5d7', hex(rgb(c).map(v => 255 - v))]
+  return prefs.swatches
+}
+export const paletteName = (prefs: Prefs): Text => (prefs.custom ? T('Custom', 'Pilihan sendiri') : PALETTES[prefs.palette].name)
+
+export function closetPalette(ctx: Ctx): string[] {
+  return targets(ctx.prefs).flatMap((goal, k) => {
+    const pool = ctx.inventory.filter(g => g.type === [0, 1, 2, 4][k] && (k !== 3 || allowed(g, ctx.preference)))
+    pool.sort((a, b) => distance(a.color, goal) - distance(b.color, goal))
+    return pool.length ? [pool[0].color] : []
+  })
+}
+
+const fashionOf = (ctx: Ctx): Fashion => ctx.fashion ?? (['all', 'male', 'female'] as const)[ctx.preference]
+export const scoreContext = (ctx: Ctx, prefs: Prefs | null = ctx.prefs): ScoreContext => ({
+  fashion: fashionOf(ctx), profile: ctx.profile, ...(prefs ? { occasion: prefs.destination, direction: prefs.direction, weather: prefs.weather, palette: targets(prefs) } : {}),
+})
+/** The occasion that best represents each of the four broad styles. */
+const STYLE_OCCASION = [3, 2, 3, 0], STYLE_DIRECTION = [undefined, undefined, 2, undefined]
+/** Scores any outfit card. Planned looks use their own preferences, others use the occasion they were made for. */
+export function scoreLook(o: OutfitInput & { pieces: Garment[] }, ctx: Ctx): Score {
+  const pieces = o.pieces.filter(g => !g.deleted), prefs = o.plan ? o.prefs ?? ctx.prefs : o.prefs ?? null
+  return scoreOutfit(pieces, prefs ? scoreContext(ctx, prefs) : { ...scoreContext(ctx, null), occasion: o.occasionId ?? STYLE_OCCASION[o.style], direction: o.directionId ?? STYLE_DIRECTION[o.style] })
+}
+
+export function shoeMatches(g: Garment, shoe: number) {
+  return !shoe || shoeKind(g) === (shoe === 1 ? 'sneakers' : 'dressy')
+}
+export interface Ranked { ids: string[]; score: Score }
+/** Garments kept per slot before every combination is scored. The suggestion list uses fewer, since it runs 14 times. */
+const POOL = 9, SMALL_POOL = 6
+const cache = new WeakMap<Ctx, Map<string, Ranked[]>>()
+
+/** Scores real combinations of owned pieces and returns the best different ones first. */
+export function rankLooks(ctx: Ctx, limit = 15, prefs: Prefs = ctx.prefs, usePalette = true): Ranked[] {
+  const memo = cache.get(ctx) ?? new Map<string, Ranked[]>(), memoKey = [limit, usePalette, JSON.stringify(prefs)].join('|')
+  cache.set(ctx, memo)
+  const ready = memo.get(memoKey)
+  if (ready) return ready
+  const c = { ...scoreContext(ctx, prefs), ...(usePalette ? {} : { palette: undefined }) }, goals = targets(prefs), size = usePalette ? POOL : SMALL_POOL, pinned = ctx.inventory.find(g => g.id === ctx.pin)
+  const pool = (k: number, filter: (g: Garment) => boolean = () => true) => {
+    if (pinned && pinned.type === k) return [pinned]
+    let all = ctx.inventory.filter(g => g.type === k && filter(g))
+    // Unsuitable pieces stay available when the wardrobe has nothing better.
+    const suitable = all.filter(g => weatherScore(g, prefs.weather) >= 30)
+    if (suitable.length) all = suitable
+    if (all.length <= size) return all
+    const alone = (g: Garment) => {
+      const s = scoreOutfit([g], { ...c, palette: undefined })
+      return s.parts.occasion * .3 + s.parts.aesthetic * .25 + s.parts.weather * .15 + audienceScore(traits(g).audience, c.fashion) * .2 + tasteScore(c.profile, [g]) * .1 - (usePalette ? distance(g.color, goals[k === 3 ? 1 : Math.min(k, 3)]) * .12 : 0)
+    }
+    return all.map(g => ({ g, s: alone(g) })).sort((a, b) => b.s - a.s).slice(0, size).map(x => x.g)
+  }
+  const tops = pool(0), bottoms = pool(1), shoes = pool(2, g => shoeMatches(g, prefs.shoe))
+  const layered = prefs.weather > 1 || (!prefs.weather && prefs.direction === 2) || pinned?.type === 3, layers = layered ? pool(3) : []
+  const owned = ctx.inventory.filter(g => g.type === 4), suited = owned.filter(g => allowed(g, ctx.preference))
+  const extras = pinned?.type === 4 ? [pinned] : prefs.extras ? (suited.length ? suited : owned) : []
+
+  // A missing slot is left out, so the page can explain what to add.
+  const orNone = (all: Garment[]): (Garment | null)[] => (all.length ? all : [null])
+  const cores: { pieces: Garment[]; s: number }[] = []
+  for (const top of orNone(tops)) {
+    const full = !!top && isFull(top)
+    if (full && pinned?.type === 1) continue
+    for (const bottom of full ? [null] : orNone(bottoms)) for (const shoe of orNone(shoes)) {
+      const pieces = [top, bottom, shoe].filter((g): g is Garment => !!g)
+      cores.push({ pieces, s: scoreOutfit(pieces, c).total })
+    }
+  }
+  cores.sort((a, b) => b.s - a.s)
+  const finished = cores.slice(0, 60).map(({ pieces }) => {
+    let best = pieces
+    if (layers.length) best = layers.map(g => [...pieces, g]).map(p => ({ p, s: scoreOutfit(p, c).total })).sort((a, b) => b.s - a.s)[0].p
+    const extra = extras.map(g => ({ g, s: accessoryScore(g, best, c) })).sort((a, b) => b.s - a.s)[0]
+    if (extra && (extra.g === pinned || extra.s >= ACCESSORY_MIN)) best = [...best, extra.g]
+    return { ids: best.map(g => g.id), score: scoreOutfit(best, c) }
+  })
+  // Each next pick loses points for repeating pieces, so alternatives really differ.
+  const chosen: Ranked[] = [], left = [...finished], used = new Map<string, number>(), shown = new Set(ctx.profile?.shown)
+  while (chosen.length < limit && left.length) {
+    const value = (r: Ranked) => r.score.total - r.ids.reduce((n, id) => n + (used.get(id) ?? 0), 0) * 3 - (chosen.length && shown.has(lookKey(r.ids)) ? 3 : 0)
+    let at = 0
+    for (let i = 1; i < left.length; i++) if (value(left[i]) > value(left[at])) at = i
+    const [next] = left.splice(at, 1)
+    next.ids.forEach(id => used.set(id, (used.get(id) ?? 0) + 1))
+    chosen.push(next)
+  }
+  memo.set(memoKey, chosen)
+  return chosen
+}
+/** One outfit from the ranked list. Variant 0 is the best match. */
+export function buildLook(ctx: Ctx, variant = 0): string[] {
+  const all = rankLooks(ctx)
+  return all.length ? all[variant % all.length].ids : []
+}
+/** The best outfit not shown yet in this result. Starts over when every combination was seen. */
+export function nextLook(ctx: Ctx, seen: string[][], current: string[]): string[] {
+  const all = rankLooks(ctx, 40).filter(r => !missingSlots(r.ids, ctx.inventory).length), old = new Set(seen.map(lookKey))
+  return (all.find(r => !old.has(lookKey(r.ids))) ?? all.find(r => lookKey(r.ids) !== lookKey(current)))?.ids ?? current
+}
+export function missingSlots(ids: string[], inventory: Garment[]) {
+  const pieces = inventory.filter(g => ids.includes(g.id))
+  return [0, 1, 2].filter(k => !pieces.some(g => g.type === k || (k === 1 && isFull(g))))
+}
+
+/** Fashion preference is not a rule here. It changes the score and never rules a piece out. */
+export interface OutfitRules { pin: string | null; extras: 0 | 1; shoe: number }
+/** Checks a proposed outfit against the wardrobe. Used for every Gemini reply on both server and client. */
+export function isValidOutfit(ids: string[], wardrobe: Garment[], rules: OutfitRules) {
+  if (new Set(ids).size !== ids.length) return false
+  const pieces = ids.flatMap(id => wardrobe.find(g => g.id === id) ?? [])
+  if (pieces.length !== ids.length) return false
+  const count = (k: number) => pieces.filter(p => p.type === k).length, full = pieces.some(isFull)
+  // A dress or a full set takes the place of the bottoms.
+  if (count(0) !== 1 || count(1) !== (full ? 0 : 1) || count(2) !== 1 || count(3) > 1 || count(4) > 1) return false
+  const pinned = rules.pin && wardrobe.some(g => g.id === rules.pin) ? rules.pin : null
+  if (pinned && !ids.includes(pinned)) return false
+  return pieces.every(p => {
+    if (p.id === pinned) return true
+    if (p.type === 4) return !!rules.extras
+    return p.type !== 2 || shoeMatches(p, rules.shoe)
+  })
+}
+export interface Suggestion { ids: string[]; why?: Text; tip?: Text; name?: Text; by: 'gemini' | 'local' }
+/** Combines Gemini's ideas with the local ranking. Every idea gets the same score, and the best comes first. */
+export function mergeIdeas(ctx: Ctx, ideas: Omit<Suggestion, 'by'>[]): Suggestion[] {
+  const c = scoreContext(ctx), find = (ids: string[]) => ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
+  const scored = ideas.map(idea => ({ ...idea, by: 'gemini' as const, s: scoreOutfit(find(idea.ids), c).total })).sort((a, b) => b.s - a.s)
+  const seen = new Set(scored.map(i => lookKey(i.ids))), local = rankLooks(ctx).filter(r => !seen.has(lookKey(r.ids))).slice(0, 3)
+  const best = scored[0]?.s ?? 0
+  // A local match leads only when it is clearly stronger than Gemini's best idea.
+  const lead = local.filter(r => r.score.total > best + 10).slice(0, 1), rest = local.filter(r => !lead.includes(r))
+  return [...lead.map(r => ({ ids: r.ids, by: 'local' as const })), ...scored.map(({ s: _, ...idea }) => idea), ...rest.map(r => ({ ids: r.ids, by: 'local' as const }))]
+}
+
+export const alreadyOwns = (inventory: Garment[], id: number) => inventory.some(g => CATALOG[id].owned.test(g.name.en) || CATALOG[id].owned.test(g.name.ms))
+
+/** Catalog ideas that the active wardrobe lacks, best first. */
+export function shoppingIds(ctx: Ctx): number[] {
+  const { weather, extras, destination } = ctx.prefs
+  const climate = weather === 1 ? [2, 4] : weather === 2 ? [7] : weather === 3 ? [3] : []
+  const fashion = fashionOf(ctx), personal = fashion === 'male' ? [1, 8] : fashion === 'female' ? [5, 4] : fashion === 'unisex' ? [8, 0] : []
+  const order = [...personal, ...climate, ...[[0, 1, 2], [3, 1, 6], [8, 0, 4], [5, 6, 1]][broadStyle(destination)], 0, 1, 2, 3, 4, 5, 6, 7, 8]
+  // Ideas outside the preference move to the end. They are never removed.
+  const late = (i: number) => +(fashion === 'male' ? [4, 5, 6].includes(i) : fashion === 'unisex' ? [5, 6].includes(i) : false)
+  return [...new Set(order)].sort((a, b) => late(a) - late(b)).filter(i => !alreadyOwns(ctx.inventory, i) &&
+    (extras || [0, 2, 3, 7].includes(i)) && !(weather === 1 && i === 7) && !(weather === 3 && i === 2))
+}
+export function upgradePool(ctx: Ctx) {
+  const { shoe, destination, weather } = ctx.prefs
+  return shoppingIds(ctx).filter(i => !(i === 2 && (shoe || destination === 6)) && !(i === 3 && weather === 1))
+}
+/** At most one complementary item, or null when nothing useful is missing. */
+export function upgradeId(ctx: Ctx): number | null {
+  if (!ctx.prefs.upgrade) return null
+  const pool = upgradePool(ctx)
+  const event = [[6, 3, 5], [8, 0, 1], [3, 1, 6], [0, 4, 2], [5, 6, 3], [6, 5, 4], [8, 0, 4]][ctx.prefs.destination]
+  const taste = [[1, 3], [0, 1], [8, 0], [3, 1], [6, 7], [0, 4]][ctx.prefs.direction]
+  return [...(ctx.prefs.weather === 2 ? [7] : []), event[0], ...taste, ...event, ...pool].find(i => pool.includes(i)) ?? null
+}
+
+/** Which of the four broad filters a garment belongs to: casual, work, streetwear, dinner. */
+export function garmentStyles(g: Garment): number[] {
+  const { aesthetics: a, occasions: o } = traits(g), has = (...codes: number[]) => a.some(x => codes.includes(x))
+  if (!a.length && !o.length) return [0, 1, 2, 3]
+  const found = [has(0, 9, 12) || o.includes(3), o.includes(2) || has(5, 11), has(2, 8), o.includes(0) || o.includes(4)].flatMap((yes, i) => (yes ? [i] : []))
+  return found.length ? found : [0]
+}
+
+/** Occasion and direction pairs behind the suggestion list. */
+const PLANS = [[3, 5], [2, 3], [1, 2], [0, 0], [4, 1], [5, 4], [6, 5], [3, 0], [2, 1], [1, 5], [0, 3], [4, 0], [6, 2], [5, 0]]
+const suggestions = new WeakMap<Ctx, OutfitInput[]>()
+/** Up to 100 complete, scored combinations from the active wardrobe. */
+export function ownLooks(ctx: Ctx): OutfitInput[] {
+  const old = suggestions.get(ctx)
+  if (old) return old
+  const lists = PLANS.map(([destination, direction]) =>
+    rankLooks(ctx, 10, { ...ctx.prefs, destination, direction }, false).filter(r => !missingSlots(r.ids, ctx.inventory).length).map(r => ({ ...r, destination, direction })))
+  const strong = lists.map(l => l.filter(r => r.score.total >= 60)), use = strong.some(l => l.length) ? strong : lists, rows: OutfitInput[] = [], seen = new Set<string>()
+  for (let round = 0; round < 10; round++) for (const r of use.flatMap(l => l[round] ?? []).sort((a, b) => b.score.total - a.score.total)) {
+    if (seen.has(lookKey(r.ids)) || rows.length >= 100) continue
+    seen.add(lookKey(r.ids))
+    const number = ' · ' + String(rows.length + 1).padStart(2, '0'), name = ctx.inventory.find(g => g.id === r.ids[0])!.name
+    rows.push({ ids: r.ids, style: r.direction === 2 ? 2 : broadStyle(r.destination), name: T(name.en + number, name.ms + number), occasion: OCCASIONS[r.destination], occasionId: r.destination, directionId: r.direction })
+  }
+  suggestions.set(ctx, rows)
+  return rows
+}
+/** Puts looks that suit the fashion preference first and keeps the rest. */
+export function prioritize<L>(looks: L[], ctx: Ctx, pieces: (look: L) => Garment[]): L[] {
+  const fashion = fashionOf(ctx)
+  if (fashion === 'all' && !ctx.profile) return looks
+  const value = (look: L) => {
+    const all = pieces(look), fit = all.map(g => audienceScore(traits(g).audience, fashion))
+    // One clearly mismatched piece matters more than the average.
+    return Math.round((Math.min(100, ...fit) * .6 + fit.reduce((a, b) => a + b, 0) / Math.max(1, fit.length) * .4) / 12) + Math.round((tasteScore(ctx.profile, all) - 50) / 12)
+  }
+  return looks.map((look, i) => ({ look, i, v: value(look) })).sort((a, b) => b.v - a.v || a.i - b.i).map(x => x.look)
+}
+/** The first Home suggestions, made only from owned garments. */
+export function recipes(ctx: Ctx): OutfitInput[] {
+  const pieces = (o: OutfitInput) => o.ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
+  return ownLooks(ctx).slice(0, 4).map(o => ({ ...o, ...explainLook(pieces(o), scoreLook({ ...o, pieces: pieces(o) }, ctx), o.directionId) }))
+}
+/** Shows one shopping idea with an owned outfit, or with a library look when the wardrobe has none. */
+export function shoppingLook(ctx: Ctx, library: OutfitInput[], all: Garment[], id: number, position: number): OutfitInput {
+  const item = CATALOG[id], own = recipes(ctx), options = own.length ? own : library, base = options[position % Math.max(1, options.length)] ?? { ids: [], style: item.styles[0] }
+  const pieces = base.ids.flatMap(key => all.find(g => g.id === key) ?? []).filter(g => g.type !== item.type), ids = pieces.map(g => g.id)
+  if (pieces.length < 2) return { ids: [], style: base.style, buy: [id], name: item.name, why: item.reason, tip: item.reason, occasion: T('Shop the Look', 'Beli gaya ini') }
+  const [a, b] = pieces.map(g => g.name)
+  return {
+    ids, style: base.style, buy: [id], name: item.name, why: item.reason,
+    occasion: T('Shop the Look · ' + STYLES[base.style].en, 'Beli gaya ini · ' + STYLES[base.style].ms),
+    tip: T(`Try the ${item.name.en} with ${a.en} and ${b.en}.`, `Cuba ${item.name.ms} dengan ${a.ms} dan ${b.ms}.`),
+  }
+}
+
+const low = (v: string) => v.charAt(0).toLowerCase() + v.slice(1)
+/** Plain reasons built from the score, so the text always matches the actual pieces. */
+export function explainLook(pieces: Garment[], score: Score, direction?: number): { why: Text; tip: Text } {
+  const by = (k: number) => pieces.find(g => g.type === k), top = by(0), bottom = by(1), shoe = by(2), layer = by(3), extra = by(4)
+  if (!top || !shoe) return { why: T('', ''), tip: T('', '') }
+  const base = bottom ? T(`${top.name.en} with ${low(bottom.name.en)}`, `${top.name.ms} dengan ${low(bottom.name.ms)}`) : top.name
+  const colors: Record<Score['scheme'], Text> = {
+    monochromatic: T('stays in one color, in lighter and darker shades', 'kekal dalam satu warna, dengan tona cerah dan gelap'), tonal: T('stays within one color family', 'kekal dalam satu keluarga warna'),
+    analogous: T('uses neighboring colors that blend easily', 'menggunakan warna berjiran yang mudah dipadankan'), complementary: T('pairs opposite colors for a lively look', 'memadankan warna bertentangan untuk gaya lebih ceria'),
+    neutral: T('keeps a calm neutral base', 'mengekalkan asas neutral yang tenang'), earth: T('sits in warm earth tones', 'berada dalam tona tanah yang hangat'), pastel: T('keeps to soft pastels', 'menggunakan warna pastel yang lembut'),
+    contrast: T('plays light against dark', 'menggabungkan warna cerah dan gelap'), mixed: T('mixes several colors', 'mencampurkan beberapa warna'),
+  }
+  const a = traits(top).fit, b = bottom && traits(bottom).fit, roomy = (f?: string | null) => f === 'Oversized' || f === 'Wide or flared' || f === 'Relaxed'
+  const shape = !bottom ? T(`One full piece keeps the line long, and the ${low(shoe.name.en)} finish it.`, `Satu pakaian penuh nampak kemas, dilengkapkan dengan ${low(shoe.name.ms)}.`)
+    : a && b && roomy(a) !== roomy(b) ? T(`The ${roomy(a) ? 'looser top balances the neater bottom' : 'neater top balances the fuller bottom'}, and the ${low(shoe.name.en)} finish it.`, `${roomy(a) ? 'Baju longgar mengimbangi bawahan yang kemas' : 'Baju kemas mengimbangi bawahan yang lebar'}, dilengkapkan dengan ${low(shoe.name.ms)}.`)
+      : T(`The ${low(shoe.name.en)} finish it.`, `Lengkapkan dengan ${low(shoe.name.ms)}.`)
+  const tip = layer ? T(`Wear the ${low(layer.name.en)} open to show the layers underneath.`, `Pakai ${low(layer.name.ms)} terbuka untuk menyerlahkan lapisan dalam.`)
+    : direction !== undefined ? DIRECTION_TIPS[direction]
+      : extra ? T(`Keep other accessories simple so the ${low(extra.name.en)} stands out.`, `Pilih aksesori lain yang ringkas supaya ${low(extra.name.ms)} menyerlah.`) : T('Try a small front tuck to define the waist.', 'Selitkan sedikit bahagian depan baju.')
+  return { why: T(`${base.en} ${colors[score.scheme].en}. ${shape.en}`, `${base.ms} ${colors[score.scheme].ms}. ${shape.ms}`), tip }
+}
+export const schemeName = (score: Score) => SCHEMES[score.scheme]
+
+/** Describes a Pakai AI result. */
+export function planOutfit(ctx: Ctx, ids: string[], buy: number | null): OutfitInput {
+  const { destination, direction } = ctx.prefs, pieces = ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? []), scored = pieces.length ? explainLook(pieces, scoreOutfit(pieces, scoreContext(ctx)), direction) : null
+  return {
+    ids, style: broadStyle(destination), buy: buy === null ? [] : [buy], name: DIRECTIONS[direction], occasion: OCCASIONS[destination], ...(scored?.why.en ? { why: scored.why } : {}),
+    tip: DIRECTION_TIPS[direction], plan: { palette: paletteName(ctx.prefs) }, occasionId: destination, directionId: direction, prefs: ctx.prefs,
+  }
+}
+
+const matches = (a: Garment, b: Garment) => a.id === b.id || (a.type === b.type && a.name.en.trim().toLowerCase() === b.name.en.trim().toLowerCase())
+/** Fills in copy, resolves garments and works out what the active wardrobe lacks. */
+export function completeOutfit(raw: OutfitInput, all: Garment[], inventory: Garment[]): Outfit {
+  const pieces = raw.ids.map((id): Garment => all.find(g => g.id === id) ?? ghost(id, raw.snapshot))
+  const by = (k: number) => pieces.find(g => g.type === k), blank = T('piece', 'item')
+  const full = pieces.some(isFull), top = by(0)?.name ?? blank, bottom = by(1)?.name ?? blank, shoe = by(2)?.name ?? blank
+  const layer = by(3)?.name, extra = by(4)?.name, style = STYLES[raw.style]
+  const why = full ? T(`Wear the ${top.en} on its own and finish with the ${shoe.en}.`, `Pakai ${top.ms} dan lengkapkan dengan ${shoe.ms}.`) : T([
+    `The ${top.en} keeps the look relaxed. Pair it with ${bottom.en} and finish with ${shoe.en} for a day out.`,
+    `Tuck the ${top.en} into the ${bottom.en} for a clean waistline. The ${shoe.en} keep the finish polished.`,
+    `Balance the shape of the ${bottom.en} with a loose ${top.en}. The ${shoe.en} give the look a streetwear feel.`,
+    `Start with the ${top.en} and ${bottom.en}. The ${shoe.en} give this evening outfit a distinct finish.`,
+  ][raw.style], `Padankan ${top.ms} dengan ${bottom.ms} untuk gaya ${style.ms.toLowerCase()}. Lengkapkan dengan ${shoe.ms}.`)
+  const tip = layer ? T(`Wear the ${layer.en} open to show the layers underneath.`, `Pakai ${layer.ms} terbuka untuk menyerlahkan lapisan dalam.`)
+    : extra ? T(`Let the ${extra.en} stand out by keeping the other accessories simple.`, `Jadikan ${extra.ms} tumpuan dengan aksesori lain yang ringkas.`)
+      : T('Try a small front tuck to define the waist.', 'Selitkan sedikit bahagian depan baju.')
+  const platform = raw.trend ? ' · ' + raw.trend.platform : '', buy = raw.buy ?? []
+  return {
+    ...raw, buy, pieces, name: raw.name ?? style, occasion: raw.occasion ?? T(style.en + platform, style.ms + platform),
+    why: raw.why ?? why, tip: raw.tip ?? tip,
+    missing: pieces.filter(p => p.deleted || !inventory.some(g => matches(g, p))).map(p => p.id),
+    count: pieces.length + buy.length,
+  }
+}
+function ghost(id: string, snapshot?: Snapshot[]): Garment {
+  const old = snapshot?.find(s => s.id === id)
+  return { id, name: old?.name ?? T('Removed item', 'Item dibuang'), type: old?.type ?? 4, color: '#cfc4ca', tag: 0, deleted: true }
+}
+
+export const sameLook = (a: { ids: string[]; style: number; buy?: number[] }, b: { ids: string[]; style: number; buy?: number[] }) =>
+  a.style === b.style && keyOf(a.ids) === keyOf(b.ids) && (a.buy ?? []).join() === (b.buy ?? []).join()
+export const savedToInput = (look: SavedLook): OutfitInput => ({ ...look, savedId: look.id })
+
+/** The two approved AI-generated models. No catalogue outfit matches their clothes, so they are always labeled as styling inspiration. */
+export const MODEL_PHOTOS: Record<1 | 2, { photo: string; name: Text }> = {
+  1: { photo: '/models/male-hd.webp', name: T('Soft Knit & Ivory', 'Rajut Lembut & Krim') }, 2: { photo: '/models/female-hd.webp', name: T('Off-Duty Denim', 'Denim Santai') },
+}
+export const searchUrl = (query: string) => 'https://www.google.com/search?q=' + encodeURIComponent(query)

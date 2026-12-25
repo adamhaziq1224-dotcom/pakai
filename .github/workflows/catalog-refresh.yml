@@ -1,0 +1,43 @@
+# Checks the clothing sources once a month. A new catalog arrives as a pull request, never directly on main.
+# To activate: add the repository secret GEMINI_API_KEY and the repository variable CATALOG_REFRESH = on.
+name: Refresh clothing catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 1 * *'
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    if: vars.CATALOG_REFRESH == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run catalog:sync
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: npx vitest run tests/unit/catalog.test.ts
+      - name: Open a pull request when garments changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain catalog/labels.json public/catalog/images)" ]; then echo "No new garments"; exit 0; fi
+          branch="catalog-refresh-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add catalog/labels.json public/catalog
+          git commit -m "Refresh clothing catalog"
+          git push origin "$branch"
+          gh pr create --title "Refresh clothing catalog" --body "Automatic catalog refresh. Check the new garments before merging."

@@ -1,0 +1,316 @@
+/* Approved PAKAI styles, copied from reference/app.css. Only the image paths differ. */
+body{margin:0;background:#efe4e4}#pakai .stage{min-height:100dvh}@media(max-width:660px){#pakai .stage{padding:0}#pakai .phone{border:0;border-radius:0;width:100%!important;height:100dvh!important}#pakai .status{display:none}#pakai header{margin-top:8px}}#pakai .planTitle{margin:2px 1px 10px}
+#pakai .planForm{background:white;padding:16px 14px 12px;border-radius:20px;margin:12px 0}
+#pakai .planGroup{padding:0;border:0;min-width:0;margin:0 0 19px}
+#pakai .planGroup legend{font-size:13px;padding:0 0 9px;font-weight:650}
+#pakai .planGroup>div{display:flex;flex-wrap:wrap;gap:8px}
+#pakai .planGroup button{background:#f7f4f2;min-height:37px;font-size:12px;font-weight:500;padding:8px 12px;border-radius:12px;border:1px solid transparent}
+#pakai .destination button[aria-pressed=true]{background:var(--g);color:white;font-weight:650}
+#pakai .direction button{background:white;border-color:#e4dce0;color:#574a53}
+#pakai .direction button[aria-pressed=true]{background:#f6e7ee;border-color:#b67e99;color:var(--g);font-weight:650}
+#pakai .upgrade legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pakai .upgrade>div{background:#f6f2f2;padding:5px;border-radius:16px;gap:2px}
+#pakai .upgrade button{flex:1;padding:7px 2px;background:transparent;color:#5b5057;min-height:39px}
+#pakai .upgrade button[aria-pressed=true]{background:white;color:var(--g);font-weight:650;box-shadow:0 1px 4px #34113014}
+#pakai .upgrade{margin-bottom:7px}
+#pakai .planNote{font-size:12px;color:#6f606a;text-align:center}
+#pakai .planForm .primary{margin:12px 0 0;padding:12px}
+#pakai .editRow{margin:15px 0 8px}
+#pakai .planUpgrade{font-size:12px;line-height:1.4;padding:10px}
+#pakai .planUpgrade b{display:block;font-size:14px}
+#pakai .planResult .builtPreview{margin-top:0}
+#pakai .planResult .link{margin-bottom:10px}
+
+
+#pakai{--g:#005c3b;--mint:#deebcf;--paper:#faf8f4;--ink:#191c19;background:#ebe6dc;color:var(--ink);font:15px/1.4 Arial,sans-serif;container-type:inline-size;border-radius:18px}
+#pakai *{box-sizing:border-box}
+#pakai .stage{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4cqw,60px);padding:18px 10px}
+#pakai aside{width:min(39%,288px)}
+#pakai h1,#pakai h2,#pakai h3,#pakai p{margin:0}
+#pakai h1{font-size:27px;letter-spacing:-1px}
+#pakai h2{font-size:23px;letter-spacing:-.8px}
+#pakai h3{font-size:18px;letter-spacing:-.5px}
+#pakai p{color:#606760;line-height:1.5;margin:6px 0 14px;font-size:14px}
+#pakai aside p{font-size:17px}
+#pakai button,#pakai input,#pakai select,#pakai a{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:none}
+#pakai button:hover,#pakai a:hover{filter:brightness(.93);opacity:.88}
+#pakai svg{width:20px;height:20px;flex:none;vertical-align:middle}
+#pakai .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#pakai label{display:block;font-weight:700;margin:18px 0 7px}
+#pakai .switch{display:flex;background:white;border-radius:19px;padding:5px}
+#pakai .switch button{flex:1;padding:12px 3px;border-radius:15px}
+#pakai .on,#pakai .primary{background:var(--g)!important;color:white!important;font-weight:600}
+#pakai .primary,#pakai .outline,#pakai input,#pakai select{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;padding:13px;width:100%;margin:12px 0;background:white;border:1px solid #cad9cf;color:var(--g)}
+#pakai aside .outline{margin-top:22px;font-size:16px}
+#pakai .phone{position:relative;width:min(382px,100%);height:806px;background:var(--paper);border:9px solid #151515;border-radius:50px;overflow:hidden;box-shadow:0 20px 40px #33281730;display:flex;flex-direction:column;flex-shrink:1}
+#pakai .status{padding:9px 26px 10px;font-size:12px;font-weight:bold}
+#pakai header{margin:0 7px 1px;background:var(--g);border-radius:23px;color:white;padding:15px 17px;box-shadow:0 4px 7px #1232;z-index:1}
+#pakai header b{font-size:22px;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+#pakai header svg{width:27px;height:27px}
+#pakai header span{flex:1;border-left:1px solid #ffffff66;padding-left:10px;margin-left:4px;font-size:11px}
+#pakai header button{font-size:13px;font-weight:bold}
+#pakai main{overflow-y:auto;scrollbar-width:none;padding:12px 14px 24px;flex:1;font-size:14px}
+#pakai nav{display:flex;margin:0 9px 10px;background:#fff;border-radius:22px;box-shadow:0 -2px 16px #29281016;padding:5px;z-index:2}
+#pakai nav button{flex:1;font-size:10px;padding:7px 0;color:#596159;border-radius:16px}
+#pakai nav svg{display:block;margin:0 auto 3px}
+#pakai nav .active,#pakai .pale{background:var(--mint);color:var(--g);font-weight:bold}
+#pakai .hero{height:213px;border-radius:23px;background-color:#eee6dc}
+#pakai .float{position:relative;margin:-39px 10px 0;padding:12px 14px;border-radius:20px;background:white;box-shadow:0 8px 17px #28221b22;text-align:left;width:calc(100% - 20px)}
+#pakai small,#pakai .link{font-size:12px;color:var(--g);font-weight:bold}
+#pakai .muted{color:#656a63;font-size:12px}
+#pakai .circle{display:grid;place-items:center;background:var(--g);color:white;width:40px;height:40px;border-radius:50%;flex:none}
+#pakai .heading{margin:20px 0 10px}
+#pakai .photo{display:block;aspect-ratio:1;background-image:url(/images/garments.jpg);background-size:300% 300%;border-radius:15px;background-color:#eee7de}
+#pakai .cat{width:19%;font-size:11px;letter-spacing:-.2px}
+#pakai .cat .photo{border-radius:50%;margin-bottom:5px;border:2px solid white;box-shadow:0 1px 4px #0002}
+#pakai .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#pakai .tiles button,#pakai .tiles a{text-align:left;font-size:12px;overflow-wrap:anywhere}
+#pakai .tiles .photo{margin-bottom:5px}
+#pakai .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+#pakai .chips button{background:white;border:1px solid #deded6;padding:7px 10px;border-radius:20px;font-size:12px}
+#pakai .lookbox{background:white;border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+#pakai .drop{display:grid;place-items:center;background:#edece5;min-height:175px;border:1px dashed #9da79c;border-radius:18px;margin:14px 0}
+#pakai .drop svg{width:44px;height:44px;color:var(--g)}
+#pakai .drop img{max-width:100%;max-height:210px}
+#pakai .toast{position:absolute;bottom:86px;left:12px;right:12px;background:#202e26;color:white;padding:12px;border-radius:15px;text-align:center;z-index:5}
+#pakai [hidden]{display:none!important}
+@container(max-width:660px){#pakai .stage{flex-direction:column-reverse;padding:10px 3px}#pakai aside{width:94%;max-width:380px}#pakai .phone{border-width:6px}#pakai header{padding:14px 10px}}
+#pakai aside{width:min(43%,328px);font-size:14px}
+#pakai aside p{font-size:14px;margin:8px 0 16px}
+#pakai aside .outline,#pakai aside .primary{font-size:14px;margin:9px 0}
+#pakai .switch button{font-size:13px;padding:11px 2px}
+#pakai .palettes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pakai .palettes button{background:#fff;border-radius:14px;text-align:left;font-size:13px;padding:9px 10px 7px}
+#pakai .strip{display:flex;border-radius:7px;overflow:hidden;height:25px;margin-bottom:6px}
+#pakai .strip i{flex:1}
+#pakai .palettes .chosen{box-shadow:inset 0 0 0 2px var(--g);font-weight:bold;color:var(--g)}
+#pakai .picker{flex:1;font-size:12px;font-weight:400;text-align:center;margin:0}
+#pakai input[type=color]{padding:3px;height:39px;border-radius:12px;margin:0 0 3px}
+#pakai input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#pakai input[type=color]::-webkit-color-swatch{border:none;border-radius:9px}
+#pakai .band{margin:7px 0;font-size:12px;color:#525a52}
+#pakai .band .strip{width:75%;height:18px;margin:0}
+#pakai .more{background-image:url(/images/colors.jpg);background-size:400% 400%}
+#pakai .tip{margin:10px 0 0}
+#pakai .mini{display:flex;gap:5px;margin:6px 0}
+#pakai .mini .photo{flex:1}
+#pakai .tiles{margin-top:12px}
+#pakai .tiles button{align-self:start}
+#pakai .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;box-shadow:inset 0 0 0 1px #0001}
+#pakai .phone{min-width:0}
+#pakai main .chips{margin-bottom:8px}
+#pakai main .chips button{padding:7px 8px}
+@container(max-width:660px){#pakai aside{width:94%}#pakai .stage{flex-direction:column}#pakai aside .palettes{grid-template-columns:repeat(4,1fr);gap:4px}#pakai .palettes button{font-size:11px;padding:6px}#pakai aside label{margin-top:10px}#pakai aside p{margin:5px 0}#pakai aside .picker{margin:0}}
+#pakai{--g:#582944;--mint:#f1dbe4;--paper:#fcf6f6;--ink:#2c1c28;background:#efe4e4}
+#pakai header em{color:#ffb48e;font-style:normal}
+#pakai header b{gap:0;letter-spacing:1.5px}
+#pakai header svg{margin-right:7px}
+#pakai p,#pakai .muted,#pakai nav button{color:#6c5a65}
+#pakai .outline,#pakai select,#pakai input{border-color:#decdd6}
+#pakai .product{background-image:url(/images/shop.jpg)}
+#pakai .cover{position:relative;margin:-12px -14px 0}
+#pakai .cover .photo{border-radius:0}
+#pakai .backshop{background:white;color:var(--g);border-radius:24px;padding:9px 13px;font-weight:bold}
+#pakai .cover .backshop{position:absolute;top:14px;left:14px}
+#pakai .sheet{position:relative;background:var(--paper);margin:-23px -14px 0;padding:18px 18px 4px;border-radius:28px 28px 0 0}
+#pakai .sheet h2{font-size:25px}
+#pakai .sheet a{display:block;padding:11px;background:white;border-radius:13px;margin-top:7px;color:var(--g);overflow-wrap:anywhere}
+#pakai .sheet a:last-child{background:var(--g);color:#fff}
+#pakai .productrow{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:white;border-radius:16px;margin:8px 0;padding:7px}
+#pakai .productrow .photo{width:68px;flex:none}
+#pakai .productrow span:nth-child(2){flex:1;overflow-wrap:anywhere}
+#pakai main .switch{margin:10px 0}
+#pakai main .strip{margin-top:6px}
+#pakai main .band .strip{margin-top:0}
+#pakai main h2{font-size:22px}
+#pakai main .link{overflow-wrap:anywhere}
+#pakai .stage{gap:3.5cqw}
+#pakai aside h1{letter-spacing:2px;color:var(--g)}
+#pakai .drop{background:#f4e9ed}
+#pakai .pref{font-size:13px;margin:8px 0}
+#pakai .pref .switch{margin:0;flex:0 1 55%;padding:3px;border-radius:16px}
+#pakai .pref button{padding:8px 4px;font-size:12px;border-radius:13px}
+@container(max-width:660px){#pakai aside{display:none}}
+#pakai .rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#c9adba transparent;padding-bottom:6px}
+#pakai .sampleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+#pakai .sampleCard{position:relative;flex:0 0 46%;scroll-snap-align:start;min-width:0}
+#pakai .sampleOpen{width:100%;text-align:left;font-size:12px}
+#pakai .sampleOpen small{display:block;font-weight:400;font-size:11px}
+#pakai .collage{display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:hidden;border-radius:17px;background:white;margin-bottom:6px}
+#pakai .collage .photo{border-radius:0}
+#pakai .mark,#pakai .shuffle{background:white;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;color:var(--g)}
+#pakai .mark{position:absolute;top:5px;right:5px;box-shadow:0 2px 8px #421d3220}
+#pakai .marked{background:var(--g);color:white}
+#pakai .marked svg{fill:currentColor}
+#pakai .mark svg,#pakai .shuffle svg{width:16px;height:16px}
+#pakai .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#pakai .classify{background:#f3e7ec;border-radius:18px;padding:13px}
+#pakai .classify p{font-size:12px;margin:6px 0}
+#pakai .classify .outline{margin:6px 0;padding:9px}
+#pakai .hero{height:175px;background-position:50% 29%}
+#pakai .lead,#pakai .findHero{position:relative;isolation:isolate;color:white;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:15px;height:135px;background-position:center 23%}
+#pakai .lead:before,#pakai .findHero:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(70deg,#32172ee8,transparent 83%)}
+#pakai .lead button{text-align:left}
+#pakai .lead small{color:#ffd3bc}
+#pakai .lead strong{font-size:21px;display:block;letter-spacing:-.6px}
+#pakai .summary{margin:10px 0 15px}
+#pakai .heading{margin:16px 0 7px}
+#pakai .heading h3{font-size:17px}
+#pakai .totals{margin:4px 0 9px}
+#pakai .findHero{height:153px;margin:-12px -14px 0;border-radius:0;padding:15px}
+#pakai .findHero .backshop{margin-bottom:auto;color:var(--g);padding:7px 12px;font-size:12px}
+#pakai .findHero h2{color:white;font-size:22px}
+#pakai .findTools{margin:12px 0 8px}
+#pakai .pills{gap:5px;padding:0;scrollbar-width:none}
+#pakai .pills button,#pakai .sorter{white-space:nowrap;flex:none;border-radius:13px;background:white;border:1px solid #eadfe6;font-weight:bold;font-size:12px;padding:10px;scroll-snap-align:start;min-height:41px}
+#pakai .pills b{opacity:.7;margin-left:3px}
+#pakai .trio .photo:first-child{grid-row:span 2;align-self:center}
+#pakai .trio{background:#eee5dc}
+#pakai .cat .circle{margin:0 auto 6px}
+#pakai .sampleOpen b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pakai main .rail:not(.pills){padding-bottom:3px}
+#pakai{font-family:"Segoe UI",Arial,sans-serif;--paper:#f7f4f1}
+#pakai .scene,#pakai .flat{width:100%;aspect-ratio:1.5;background-image:none;background-size:200% 200%;display:block}
+#pakai .flat{background:#eee5db;display:flex;align-items:center;padding:12px;gap:5px}
+#pakai .flat .photo{flex:1}
+#pakai .spot,#pakai .recipe,#pakai .closetBox,#pakai .trendRow{position:relative;overflow:hidden;background:white;border-radius:23px;box-shadow:0 2px 5px #2e142309}
+#pakai .featureLook,#pakai .openStory{display:block;text-align:left;width:100%}
+#pakai .spot .scene,#pakai .spot .flat{aspect-ratio:1.5}
+#pakai .label{display:flex;justify-content:space-between;align-items:center;position:absolute;bottom:12px;left:12px;right:12px;padding:12px 14px;border-radius:18px;background:white;color:var(--ink)}
+#pakai .label strong,#pakai .caption strong{display:block;letter-spacing:-.7px;font-size:21px;line-height:1.3}
+#pakai .dots{display:flex;justify-content:center;height:30px;align-items:center}
+#pakai .dots button{padding:10px 3px}
+#pakai .dots i{display:block;width:6px;height:6px;border-radius:9px;background:#d4cacd}
+#pakai .dots .here i{width:22px;background:var(--g)}
+#pakai .closetBox{padding:17px;margin-bottom:27px}
+#pakai .groups{margin:16px 0}
+#pakai .closetBox p{border-top:1px solid #ede8e6;padding-top:12px;font-size:13px}
+#pakai .styleNow{display:flex;gap:7px;align-items:center;justify-content:center;background:var(--mint);color:var(--g);font-weight:600;width:100%;padding:11px;border-radius:14px}
+#pakai .recipe{margin:0 0 18px}
+#pakai .storyHero{position:relative}
+#pakai .caption{position:absolute;inset:0;display:flex;padding:16px;justify-content:flex-end;flex-direction:column;color:white;background:linear-gradient(transparent 40%,#170f18cc);font-weight:600;font-size:12px}
+#pakai .caption strong{font-size:23px;overflow-wrap:anywhere}
+#pakai .minis{display:flex;gap:8px;margin:15px}
+#pakai .minis .photo{width:45px;border-radius:12px;box-shadow:0 1px 3px #21052219}
+#pakai .snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 16px;color:#51484b;font-size:13px;line-height:1.6}
+#pakai .foot{margin:19px 15px 15px}
+#pakai .storeLook{border-radius:12px;padding:10px 13px;display:flex;align-items:center;gap:6px;background:var(--paper);font-weight:600;font-size:13px}
+#pakai .storeLook svg{width:16px;height:16px}
+#pakai .veil{position:absolute;inset:0;background:#17111a80;z-index:6}
+#pakai .recipeSheet{position:absolute;inset:7% 0 0;z-index:7;background:white;border-radius:30px 30px 0 0;display:flex;flex-direction:column;overflow:hidden}
+#pakai .grip{margin:10px auto 7px;width:40px;min-height:5px;border-radius:6px;background:#ded9da}
+#pakai .reading{padding:18px 20px 25px;overflow:auto;font-size:15px;line-height:1.55;overscroll-behavior:contain}
+#pakai .reading p{color:#443d41;font-size:15px}
+#pakai .reading .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pakai .cross{position:absolute;top:33px;right:12px;background:#18121799;color:white;font-size:24px;border-radius:50%;width:39px;height:39px}
+#pakai .trendRow{display:flex;align-items:center;gap:8px;padding:11px;margin:10px 0;border-radius:16px}
+#pakai .trendRow .row{flex:1;text-align:left;justify-content:flex-start;gap:12px}
+#pakai .trendRow b{display:block;font-size:14px}
+#pakai .trendRow .mark{position:static;flex:none}
+#pakai .quad{display:grid;grid-template-columns:1fr 1fr;width:74px;overflow:hidden;border-radius:13px;flex:none}
+#pakai .quad .photo{border-radius:0}
+#pakai main .heading h3{font-size:19px}
+#pakai main .heading{margin-top:25px}
+#pakai .recipeSheet .caption strong{max-height:90px;overflow:hidden}
+#pakai .portrait{width:100%;aspect-ratio:1.52;background-size:304% 404%;background-repeat:no-repeat;background-color:#e9e4dc}
+#pakai .portrait.man{background-image:url(/images/male.jpg)}
+#pakai .portrait.woman{background-image:url(/images/female.jpg)}
+#pakai .models{margin:0 0 12px;font-size:13px}
+#pakai .models .switch{margin:0;width:56%;padding:3px;background:#eee5e8}
+#pakai .models button{padding:7px 2px;border-radius:14px}
+#pakai .sampleGrid{grid-template-columns:minmax(0,1fr);margin:12px 0;gap:0}
+#pakai .rail .itemStory{flex:0 0 93%;margin:6px 0 8px;scroll-snap-align:start}
+#pakai .storyHero{overflow:hidden}
+#pakai .storyHero .portrait,#pakai .spot .portrait{aspect-ratio:1.55;background-size:auto 404%}
+#pakai .caption{background:linear-gradient(transparent 38%,#140f18cb)}
+#pakai .itemStory .caption strong{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pakai .recipeSheet .storyHero{flex:none}
+#pakai .recipeSheet .reading{padding:14px 17px 25px}
+#pakai .recipeSheet .models{margin-bottom:14px}
+#pakai .recipeSheet .heading{margin-top:20px}
+#pakai .minis .photo{flex:0 1 43px}
+#pakai .itemStory .snippet{min-height:3.2em}
+#pakai .foot .storeLook{flex:none}
+#pakai .reading .tiles button{font-size:13px}
+#pakai .reading .foot{margin:18px 0}
+#pakai .itemStory{margin-top:10px}
+#pakai .recipeSheet .tiles{margin:10px 0 16px}
+#pakai .phone:has(.recipeSheet) main{overflow:hidden}
+/* A square contact sheet holds four columns and three rows of 3:4 photographs. */
+#pakai .portrait,#pakai .storyHero .portrait,#pakai .spot .portrait{
+  width:100%;aspect-ratio:3/4;height:auto;background-size:406.4% 304.8%;margin:0 auto;
+  background-position:var(--fx) var(--fy);background-repeat:no-repeat
+}
+#pakai .label,#pakai .storyHero .caption{
+  position:static;inset:auto;background:white;color:var(--ink);padding:12px 16px 0;
+  text-align:left;align-items:flex-start;white-space:normal
+}
+#pakai .label{align-items:center;padding:12px 16px 15px}
+#pakai .caption span{color:var(--g);font-size:12px;margin-bottom:3px}
+#pakai .itemStory .caption strong,#pakai .recipeSheet .caption strong{white-space:normal;max-height:none;overflow:visible}
+#pakai .storyHero{background:white;border-radius:18px 18px 0 0}
+#pakai .spot .portrait,#pakai .itemStory .portrait,#pakai .lookbox .portrait{
+  aspect-ratio:1/1.10;background-size:492.6% 304.8%;background-position:var(--cx) var(--fy)
+}
+#pakai .recipeSheet .reading{padding:0 18px 24px;scrollbar-width:thin}
+#pakai .recipeSheet .storyHero{margin:0 -18px 0;border-radius:0}
+#pakai .recipeSheet .portrait{max-width:min(100%,54dvh);border-radius:0}
+#pakai .recipeSheet .caption{padding:13px 18px 10px}
+#pakai .recipeSheet .cross{z-index:2;top:31px;right:13px}
+#pakai .recipeSheet .models{margin:0 0 16px}
+#pakai .recipeSheet .grip{flex-shrink:0}
+#pakai .recipeSheet .reading .heading{margin-top:20px}
+#pakai .openStory .minis{margin-top:12px}
+/* Keep the Home carousel compact. Outfit cards and the detail sheet retain full-length photos. */
+#pakai .hero,#pakai .featuredPhoto{background-image:url(/images/featured.jpg);background-size:202% 202%;background-position:.45% .45%;background-repeat:no-repeat}
+#pakai .hero{background-size:202% auto}
+#pakai .featureLook{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:inherit}
+#pakai .featuredPhoto,#pakai .featureCrop{display:block;width:100%;position:absolute;inset:0;overflow:hidden}
+#pakai .featureCrop .portrait{position:absolute;top:-5%;left:0;width:100%;aspect-ratio:3/4;background-size:406.4% 304.8%;background-position:var(--fx) var(--fy)}
+#pakai .spot .label{position:absolute;inset:auto 12px 12px;display:flex;align-items:center;padding:12px 14px;border-radius:18px;gap:8px;background:white;box-shadow:0 3px 12px #23141c12}
+#pakai .spot .label>span:first-child{min-width:0}
+#pakai .spot .label strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.6px}
+#pakai .spot .label small{display:block;font-size:12px}
+#pakai .spot .label .muted{font-size:11.5px}
+#pakai .closetBox h3{font-weight:600}
+#pakai .closetBox .groups .photo{margin-bottom:6px}
+#pakai .closetBox .groups small{font-size:12px}
+#pakai .closetBox .groups .cat{font-size:10.5px}
+#pakai aside h1{font-weight:600}
+#pakai .spot{container-type:inline-size}
+@container(max-width:296px){
+ #pakai .spot .label{inset:auto 9px 9px;padding:9px 10px}
+ #pakai .spot .label strong{font-size:18px}
+ #pakai .spot .label .muted{font-size:10px}
+ #pakai .spot .circle{width:34px;height:34px}
+}
+#pakai .outfitCover{box-shadow:none}
+#pakai .outfitCover .label small,#pakai .outfitCover .label strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#pakai .outfitCover .label strong{font-size:clamp(16px,6.1cqw,22px)}
+#pakai .outfitCover .label .muted{display:block;line-height:1.5}
+#pakai .outfitPieces{display:flex;justify-content:space-evenly;gap:5px;padding:16px 11px 13px;align-items:flex-start}
+#pakai .pieceCircle{flex:0 1 58px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;line-height:1.25}
+#pakai .pieceCircle small{font-size:12px}
+#pakai .pieceCircle .photo{width:100%;margin:0 0 5px;border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #29172929}
+#pakai .pieceCircle:hover .photo{box-shadow:0 0 0 2px var(--mint)}
+#pakai .itemStory .foot{border-top:1px solid #ede5e8;margin:0 14px;padding:10px 0 12px}
+#pakai .builtPreview{margin:12px -6px 0}
+#pakai .builtPreview .outfitPieces{padding:14px 2px 6px}
+#pakai .itemStory{min-width:0}
+#pakai .rail .itemStory{align-self:flex-start}
+#pakai .itemStory .storeLook{padding:8px 11px}
+#pakai .itemStory .storeLook svg{width:15px;height:15px}
+#pakai .pieceCircle span:not(.photo){max-width:100%;overflow-wrap:anywhere}
+#pakai .outfitCover .featureLook:focus-visible{outline:3px solid var(--g);outline-offset:-4px}
+#pakai .planForm{margin:14px 0 0;padding:20px 17px 15px;border-radius:24px}
+#pakai .planGroup{margin-bottom:22px}
+#pakai .planGroup legend{font-size:15px;padding-bottom:11px}
+#pakai .planGroup>div{gap:10px}
+#pakai .planGroup button{font-size:15px;padding:10px 15px;border-radius:15px;min-height:45px}
+#pakai .planGroup.direction>div{gap:10px}
+#pakai .planGroup.upgrade{margin-bottom:8px}
+#pakai .upgrade>div{gap:2px;padding:6px}
+#pakai .upgrade button{padding:10px 1px;min-height:49px}
+#pakai .planNote{font-size:14px}
+#pakai .planForm .primary{margin-top:16px;font-size:16px;min-height:55px;border-radius:19px}
+@container(max-width:410px){#pakai .planGroup button{font-size:13px;padding:8px 10px}#pakai .planGroup.upgrade button{padding:6px 1px}#pakai .planTitle .link{font-size:12px}#pakai .planForm{padding:16px 12px}}
