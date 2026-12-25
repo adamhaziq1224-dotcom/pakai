@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG } from '@/lib/data/catalog'
 import { SAMPLE_GARMENTS } from '@/lib/data/garments'
-import { SAMPLE_LOOKS, TRENDS } from '@/lib/data/looks'
-import { DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, ownLooks, rankLooks, recipes, shoppingIds, upgradeId, type Ctx } from '@/lib/matching'
+import { DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, ownLooks, rankLooks, recipes, shoppingIds, shoppingLook, upgradeId, type Ctx } from '@/lib/matching'
 import { EMPTY_LABELS } from '@/lib/labels'
 import type { Category, Garment, Tag } from '@/lib/types'
 
@@ -34,14 +33,14 @@ describe('preferences', () => {
 describe('wardrobe isolation', () => {
   it('never mixes samples into an uploads-only look', () => {
     const c = ctx({ inventory: uploads })
-    expect([...buildLook(c), ...ownLooks(c).flatMap(o => o.ids), ...recipes(c, true).flatMap(o => o.ids)].every(id => id.startsWith('u'))).toBe(true)
+    expect([...buildLook(c), ...ownLooks(c).flatMap(o => o.ids), ...recipes(c).flatMap(o => o.ids)].every(id => id.startsWith('u'))).toBe(true)
   })
-  it('does not count samples as owned', () => expect(completeOutfit(SAMPLE_LOOKS[0], [...SAMPLE_GARMENTS, ...uploads], uploads).missing).toEqual(SAMPLE_LOOKS[0].ids))
+  it('does not count library pieces as owned', () => expect(completeOutfit({ ids: ['s0', 's1', 's2'], style: 0 }, [...SAMPLE_GARMENTS, ...uploads], uploads).missing).toEqual(['s0', 's1', 's2']))
   it('reports every required slot for an empty wardrobe', () => {
     const c = ctx({ inventory: [] })
     expect(missingSlots(buildLook(c), [])).toEqual([0, 1, 2])
     expect(ownLooks(c)).toEqual([])
-    expect(recipes(c, true)).toEqual([])
+    expect(recipes(c)).toEqual([])
   })
 })
 describe('styling rules', () => {
@@ -108,10 +107,11 @@ describe('combining Gemini with local rules', () => {
   })
 })
 describe('collections', () => {
-  it('has 100 samples and 8 trends made of real garments', () => {
-    expect(SAMPLE_LOOKS).toHaveLength(100)
-    expect(TRENDS).toHaveLength(8)
-    for (const o of [...SAMPLE_LOOKS, ...TRENDS]) expect(missingSlots(o.ids, SAMPLE_GARMENTS)).toEqual([])
+  it('shows a shopping idea with own clothes, a library look or alone', () => {
+    const empty = ctx({ inventory: [] }), library = [{ library: 'o1', ids: ['s0', 's1', 's2'], style: 0 }]
+    expect(shoppingLook(ctx({ inventory: uploads }), library, [...SAMPLE_GARMENTS, ...uploads], 3, 0).ids.every(id => id.startsWith('u'))).toBe(true)
+    expect(shoppingLook(empty, library, SAMPLE_GARMENTS, 3, 0)).toMatchObject({ ids: ['s0', 's1', 's2'], buy: [3] })
+    expect(shoppingLook(empty, [], [], 3, 0)).toMatchObject({ ids: [], buy: [3] })
   })
   it('keeps a removed garment readable from its snapshot', () => {
     const o = completeOutfit({ ids: ['gone', 'u2', 'u3'], style: 0, snapshot: [{ id: 'gone', name: { en: 'Old tee', ms: 'Baju lama' }, type: 0 }] }, uploads, uploads)

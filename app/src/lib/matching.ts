@@ -288,8 +288,10 @@ const matches = (a: Garment, b: Garment) => a.id === b.id || (a.type === b.type 
 export function completeOutfit(raw: OutfitInput, all: Garment[], inventory: Garment[]): Outfit {
   const pieces = raw.ids.map((id): Garment => all.find(g => g.id === id) ?? ghost(id, raw.snapshot))
   const by = (k: number) => pieces.find(g => g.type === k), blank = T('piece', 'item')
-  const full = pieces.some(isFull), top = by(0)?.name ?? blank, bottom = by(1)?.name ?? blank, shoe = by(2)?.name ?? blank
-  const layer = by(3)?.name, extra = by(4)?.name, style = STYLES[raw.style]
+  // Names sit inside sentences here, so they start in lower case.
+  const named = (k: number) => { const n = by(k)?.name; return n && T(low(n.en), low(n.ms)) }
+  const full = pieces.some(isFull), top = named(0) ?? blank, bottom = named(1) ?? blank, shoe = named(2) ?? blank
+  const layer = named(3), extra = named(4), style = STYLES[raw.style]
   const why = full ? T(`Wear the ${top.en} on its own and finish with the ${shoe.en}.`, `Pakai ${top.ms} dan lengkapkan dengan ${shoe.ms}.`) : T([
     `The ${top.en} keeps the look relaxed. Pair it with ${bottom.en} and finish with ${shoe.en} for a day out.`,
     `Tuck the ${top.en} into the ${bottom.en} for a clean waistline. The ${shoe.en} keep the finish polished.`,

@@ -1,9 +1,9 @@
 /**
- * Runs catalogue photos through the app's own /api/classify route.
- *   node scripts/classify-catalog.mjs --evaluate 30     classify a balanced sample and report accuracy
- *   node scripts/classify-catalog.mjs --all             add detailed labels to every catalogue garment
- *   node scripts/classify-catalog.mjs --report          rebuild the report from finished results, without any call
- * Needs a running app (PAKAI_URL, default http://127.0.0.1:3000). Finished results are kept in
+ * Runs catalogue photos through the app's own /api/classify code. No running app is needed.
+ *   npm run catalog:classify -- --evaluate 30     classify a balanced sample and report accuracy
+ *   npm run catalog:classify -- --all             add detailed labels to every catalogue garment
+ *   npm run catalog:classify -- --report          rebuild the report from finished results, without any call
+ * Reads GEMINI_API_KEY from .env.local through the npm command. Finished results are kept in
  * catalog-results/, so a stopped run continues where it ended and never pays for the same photo twice.
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
 
-const root = fileURLToPath(new URL('..', import.meta.url)), at = path => new URL('../' + path, import.meta.url), base = process.env.PAKAI_URL ?? 'http://127.0.0.1:3000'
+const root = fileURLToPath(new URL('..', import.meta.url)), at = path => new URL('../' + path, import.meta.url)
 const flag = name => process.argv.includes(name), value = name => Number(process.argv[process.argv.indexOf(name) + 1]) || 0
 const readJson = async (path, fallback) => { try { return JSON.parse(await readFile(at(path), 'utf8')) } catch { return fallback } }
 const save = async (path, data) => { await writeFile(at(path + '.tmp'), JSON.stringify(data, null, 1)); await rename(at(path + '.tmp'), at(path)) }
@@ -19,8 +19,10 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 /** Slow enough for a free plan. */
 const GAP_MS = 4500, RESULTS = 'catalog-results/results.json', LABELS = 'public/catalog-labels.json', REPORT = 'catalog-results/report.json'
 
-const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false }, appType: 'custom', optimizeDeps: { noDiscovery: true }, resolve: { alias: { '@': root + '/src' } } })
+const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false }, appType: 'custom', optimizeDeps: { noDiscovery: true }, resolve: { alias: { '@': root + '/src', 'server-only': root + '/tests/empty.ts' } } })
 const { readItem, ANALYSIS_VERSION } = await vite.ssrLoadModule('/src/lib/analysis.ts')
+// Loaded once, so edits made during a long run cannot interrupt it.
+const { POST: classify } = await vite.ssrLoadModule('/src/app/api/classify/route.ts')
 const { overall, toCheck } = await vite.ssrLoadModule('/src/lib/labels.ts')
 await mkdir(at('catalog-results'), { recursive: true })
 const catalog = await readJson('public/catalog/catalog.json', null)
@@ -39,7 +41,7 @@ let stopped = null
 for (const [n, g] of work.entries()) {
   const image = await sharp(fileURLToPath(at('public/catalog/' + g.image))).flatten({ background: '#ffffff' }).jpeg({ quality: 88 }).toBuffer(), start = Date.now()
   for (let attempt = 0; ; attempt++) {
-    const reply = await fetch(base + '/api/classify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: 'image/jpeg', data: image.toString('base64') }) }).catch(() => null)
+    const reply = await classify(new Request('http://localhost/api/classify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: 'image/jpeg', data: image.toString('base64') }) })).catch(() => null)
     const body = await reply?.json().catch(() => null)
     if (reply?.ok) {
       results[g.id] = { hash: g.hash, version: ANALYSIS_VERSION, ms: Date.now() - start, items: body.items, photoIssue: body.photoIssue }
@@ -47,8 +49,8 @@ for (const [n, g] of work.entries()) {
       console.log(`${n + 1}/${work.length} ${g.name.en}: ${body.items.map(i => `${i.category} · ${i.subcategory.en} · ${i.genderCategory}`).join(' | ') || 'nothing found'}`)
       break
     }
-    const code = body?.code ?? 'offline'
-    if (['missing_key', 'bad_key', 'no_quota', 'offline', 'upstream'].includes(code) || attempt >= 4) { stopped = code; break }
+    const code = body?.code ?? 'upstream'
+    if (['missing_key', 'bad_key', 'no_quota'].includes(code) || attempt >= 5) { stopped = code; break }
     console.log(`  ${code}, waiting`)
     await sleep(8000 * 2 ** attempt)
   }
@@ -97,5 +99,6 @@ const labels = Object.fromEntries(done.filter(d => d.item && d.item.type === SLO
 }))
 await writeFile(at(LABELS), JSON.stringify(labels))
 console.log(`${Object.keys(labels).length} detailed labels written to ${LABELS}`)
+if (done.length < catalog.garments.length) console.log(`INCOMPLETE: ${done.length} of ${catalog.garments.length} garments have detailed labels`)
 await vite.close()
 process.exitCode = stopped ? 1 : 0

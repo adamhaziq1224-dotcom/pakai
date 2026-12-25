@@ -1,43 +1,44 @@
 'use client'
-import { useState } from 'react'
-import { SAMPLE_LOOKS } from '@/lib/data/looks'
+import { useMemo, useState } from 'react'
 import { CATEGORIES, TAGS } from '@/lib/i18n'
 import { failureCode, failureText } from '@/lib/api'
 import { AESTHETICS, GROUPS } from '@/lib/labels'
-import { prioritize } from '@/lib/matching'
-import type { Text } from '@/lib/types'
+import { prioritize, searchUrl } from '@/lib/matching'
+import type { Garment, Text } from '@/lib/types'
 import { useApp } from './AppContext'
-import { LookCard } from './Outfits'
-import { BackLink, Chips, Icon, Photo, SourceSwitch, Tiles } from './ui'
+import { BackLink, Chips, Icon, LibraryNote, Photo, SourceSwitch, Tiles } from './ui'
 
 const ALL = [{ en: 'All', ms: 'Semua' }, ...CATEGORIES]
 
 export function WardrobePage({ filter, setFilter }: { filter: number; setFilter: (k: number) => void }) {
-  const { inventory, mine, bookmarks, ctx, go, push, t } = useApp()
-  const items = prioritize([...inventory].reverse(), ctx, g => [g]).filter(g => filter < 0 || g.type === filter)
+  const { inventory, library, libraryState, readCatalogue, mine, setSource, ctx, go, push, t } = useApp()
+  const pool: Garment[] = mine ? [...inventory].reverse() : library.garments
+  const items = useMemo(() => prioritize(pool, ctx, g => [g]).filter(g => filter < 0 || g.type === filter), [mine, inventory, library, ctx, filter]) // eslint-disable-line react-hooks/exhaustive-deps
+  const chips = ALL.map((c, i) => { const n = i ? pool.filter(g => g.type === i - 1).length : pool.length; return { en: `${c.en} ${n}`, ms: `${c.ms} ${n}` } })
   return (
     <>
       <div className="row"><h2>{t('My wardrobe', 'Almari saya')}</h2><div className="row"><button type="button" className="link" onClick={() => push({ page: 1, kind: 'profile' })}>{t('My style', 'Gaya saya')}</button><button type="button" className="link" onClick={() => go(3)}>{t('+ Add', '+ Tambah')}</button></div></div>
       <SourceSwitch />
       {!mine && (
         <>
-          <div className="row heading"><h3>{t('Saved samples', 'Sampel disimpan')} · {bookmarks.length}</h3><button type="button" className="link" onClick={() => push({ page: 1, kind: 'samples' })}>{t('Browse →', 'Teroka →')}</button></div>
-          {bookmarks.length ? <div className="sampleGrid">{bookmarks.map(i => <LookCard key={i} raw={SAMPLE_LOOKS[i]} />)}</div> : <p>{t('Bookmark a look on Home to keep it here.', 'Tandakan gaya di Utama untuk menyimpannya di sini.')}</p>}
-          <h3 className="heading">{t('Sample pieces', 'Item sampel')}</h3>
+          <p>{t('Real garments you can browse. They join your wardrobe only when you tap I own this.', 'Pakaian sebenar untuk anda teroka. Ia masuk ke almari hanya apabila anda tekan Saya miliki ini.')}</p>
+          {library.looks.length > 0 && <button type="button" className="outline" onClick={() => push({ page: 1, kind: 'samples' })}>{t(`See ${library.looks.length} library outfits →`, `Lihat ${library.looks.length} gaya koleksi →`)}</button>}
         </>
       )}
-      <Chips options={ALL} value={filter + 1} onChange={i => setFilter(i - 1)} />
-      {items.length ? <Tiles items={items} /> : <button type="button" className="outline" onClick={() => go(3)}>{t('Add clothes →', 'Tambah pakaian →')}</button>}
+      {pool.length > 0 && <Chips options={chips} value={filter + 1} onChange={i => setFilter(i - 1)} />}
+      {items.length ? <Tiles items={items} />
+        : !mine ? <LibraryNote state={libraryState} retry={readCatalogue} />
+          : <div className="lookbox emptyCloset"><Icon name="hanger" /><b>{pool.length ? t('Nothing here yet', 'Belum ada item di sini') : t('Your wardrobe is empty', 'Almari anda kosong')}</b><p>{t('Add a photo of your clothes, or mark library pieces you already own.', 'Tambah foto pakaian anda, atau tandakan item koleksi yang anda miliki.')}</p><button type="button" className="primary" onClick={() => go(3)}>{t('Add clothes', 'Tambah pakaian')}</button><button type="button" className="outline" onClick={() => setSource(false)}>{t('Browse Outfit Library', 'Teroka Koleksi Gaya')}</button></div>}
     </>
   )
 }
 
 export function GarmentView({ id }: { id: string }) {
-  const { everything, pin, setPin, stylePiece, removeGarment, push, view, stack, mine, online, relabel, t, tx } = useApp(), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Text | null>(null)
+  const { everything, pin, setPin, stylePiece, removeGarment, setOwned, inventory, library, push, view, stack, online, relabel, t, tx } = useApp(), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Text | null>(null)
   const g = everything.find(item => item.id === id)
   const parent = stack[stack.length - 2], label = parent?.kind === 'root' && parent.page === 1 ? t('My wardrobe', 'Almari saya') : t('Back', 'Kembali')
   if (!g) return <><BackLink label={label} /><p>{t('This item is no longer in your wardrobe.', 'Item ini tiada lagi dalam almari anda.')}</p></>
-  const upload = g.sample === undefined && !!g.version, active = upload === mine, l = g.labels
+  const upload = !!g.version, owned = inventory.some(item => item.id === g.id), l = g.labels, credit = 'sourceId' in g ? library.sources.find(s => s.id === g.sourceId) : undefined
   const facts = l ? [tx(TAGS[l.audience ?? 0]) + (l.audience === null ? '?' : ''), l.subtype && tx(l.subtype), l.aesthetics.length ? l.aesthetics.slice(0, 2).map(i => tx(AESTHETICS[i])).join(', ') : null].filter(Boolean) : []
   const analyze = async () => {
     setBusy(true); setProblem(null)
@@ -48,14 +49,18 @@ export function GarmentView({ id }: { id: string }) {
     <>
       <BackLink label={label} />
       <div className="lookbox">
-        <Photo g={g} label={tx(g.name)} /><h2>{tx(g.name)}</h2><i className="dot" style={{ background: g.color }} />{tx(l ? GROUPS[l.group] : CATEGORIES[g.type])}{!upload && ' · ' + (g.sample === undefined ? t('Outfit Library', 'Koleksi Gaya') : t('Sample', 'Sampel'))}
+        <Photo g={g} label={tx(g.name)} large /><h2>{tx(g.name)}</h2><i className="dot" style={{ background: g.color }} />{tx(l ? GROUPS[l.group] : CATEGORIES[g.type])}{!upload && ' · ' + t('Outfit Library', 'Koleksi Gaya')}
         {facts.length > 0 && <div className="muted">{facts.join(' · ')}</div>}
         {upload && !l && online && <><button type="button" className="outline" disabled={busy} onClick={analyze}>{busy ? t('Analyzing…', 'Menganalisis…') : t('Add AI labels', 'Tambah label AI')}</button><div className="muted">{t('Sends this photo to Gemini.', 'Menghantar foto ini kepada Gemini.')}</div></>}
         {problem && <p role="alert">{tx(problem)}</p>}
-        {(upload || g.sample !== undefined) && <button type="button" className="primary" onClick={() => stylePiece(g.id)}><Icon name="sparkle" />{t('Style this piece', 'Gayakan item ini')}</button>}
-        {active && (upload || g.sample !== undefined) && <button type="button" className="outline" aria-pressed={pin === g.id} onClick={() => setPin(pin === g.id ? null : g.id)}>{pin === g.id ? t('Unpin from outfits', 'Nyahpin daripada gaya') : t('Pin to outfits', 'Pin pada gaya')}</button>}
+        {!owned && !asking && <><button type="button" className="primary" onClick={() => setAsking(true)}><Icon name="hanger" />{t('I own this', 'Saya miliki ini')}</button><a className="outline" target="_blank" rel="noopener noreferrer" href={searchUrl(g.name.en)}>{t('Find similar on Google', 'Cari yang serupa di Google')} ↗</a></>}
+        {!owned && asking && <div role="alert"><p>{t('Add this to your wardrobe? Choose this only if you have this piece or one just like it. Pakai AI will use it in your outfits.', 'Tambah ke almari anda? Pilih ini hanya jika anda memiliki item ini atau yang serupa. Pakai AI akan menggunakannya dalam gaya anda.')}</p><div className="row actions"><button type="button" className="outline" autoFocus onClick={() => setAsking(false)}>{t('Cancel', 'Batal')}</button><button type="button" className="primary" onClick={() => { setOwned(g.id, true); setAsking(false) }}>{t('Yes, I own it', 'Ya, saya miliki')}</button></div></div>}
+        {owned && !upload && <div className="row ownedNote"><b>✓ {t('In your wardrobe', 'Dalam almari anda')}</b><button type="button" className="link" onClick={() => setOwned(g.id, false)}>{t('Undo', 'Buat asal')}</button></div>}
+        {owned && <button type="button" className="primary" onClick={() => stylePiece(g.id)}><Icon name="sparkle" />{t('Style this piece', 'Gayakan item ini')}</button>}
+        {owned && <button type="button" className="outline" aria-pressed={pin === g.id} onClick={() => setPin(pin === g.id ? null : g.id)}>{pin === g.id ? t('Unpin from outfits', 'Nyahpin daripada gaya') : t('Pin to outfits', 'Pin pada gaya')}</button>}
         {upload && !asking && <div className="row actions"><button type="button" className="outline" onClick={() => push({ page: view.page, kind: 'edit', id: g.id })}>{t('Edit', 'Ubah')}</button><button type="button" className="outline" onClick={() => setAsking(true)}>{t('Remove', 'Buang')}</button></div>}
-        {asking && <div role="alert"><p>{t('Remove this item and its photo? Saved outfits will mark it as removed.', 'Buang item dan gambarnya? Gaya disimpan akan menandakannya sebagai dibuang.')}</p><div className="row actions"><button type="button" className="outline" autoFocus onClick={() => setAsking(false)}>{t('Keep', 'Simpan')}</button><button type="button" className="primary" onClick={() => removeGarment(g.id)}>{t('Remove', 'Buang')}</button></div></div>}
+        {upload && asking && <div role="alert"><p>{t('Remove this item and its photo? Saved outfits will mark it as removed.', 'Buang item dan gambarnya? Gaya disimpan akan menandakannya sebagai dibuang.')}</p><div className="row actions"><button type="button" className="outline" autoFocus onClick={() => setAsking(false)}>{t('Keep', 'Simpan')}</button><button type="button" className="primary" onClick={() => removeGarment(g.id)}>{t('Remove', 'Buang')}</button></div></div>}
+        {credit && <div className="muted credit">{t('Photo', 'Foto')}: {credit.title} · <a className="link" target="_blank" rel="noopener noreferrer" href={credit.licenseUrl}>{credit.license} ↗</a></div>}
       </div>
     </>
   )

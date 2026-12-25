@@ -17,7 +17,8 @@ describe('published catalogue in the app', () => {
   })
   it('points to photos that exist', () => { for (const g of library.garments) expect(existsSync(at(g.photo!)) && existsSync(at(g.thumb)), g.id).toBe(true) })
   it('never marks a catalogue garment as a sample or an upload', () => expect(library.garments.every(g => g.sample === undefined && !g.deleted)).toBe(true))
-  it('credits a licensed source for every garment', () => {
+  it('credits a licensed source, with the changes made, for every garment', () => {
+    expect(library.sources.every(s => s.attribution && s.changes)).toBe(true)
     const sources = new Set(library.sources.map(s => s.id))
     expect(library.garments.every(g => sources.has(g.sourceId))).toBe(true)
   })
@@ -35,7 +36,7 @@ describe('unexpected catalogue data', () => {
   it('needs a secure source link for a trend', () => {
     const trend = (id: string, url: string) => ({ id, name: { en: id, ms: id }, style: 2, platforms: ['TikTok'], source: { title: 'T', publisher: 'P', url, checked: '2026-12-26' }, looks: [{ id: id + '-1', ids: ['a', 'b', 'c'], tag: 0 }] })
     const { trends } = readLibrary({ garments: base, trends: [trend('good', 'https://example.test'), trend('bad', 'javascript:alert(1)')] })
-    expect(trends.map(t => [t.trendId, t.link.checked, t.style, t.platforms[0], t.name.en])).toEqual([['good', '2026-12-26', 2, 'TikTok', 'good']])
+    expect(trends.map(t => [t.trendId, t.trend.link.checked, t.style, t.trend.platform, t.name.en])).toEqual([['good', '2026-12-26', 2, 'TikTok', 'good']])
   })
   it('shows looks for the chosen model plus unisex looks', () => {
     const { looks } = readLibrary({ garments: base, outfits: [0, 1, 2].map(tag => look('t' + tag, ['a', 'b', 'c'], { tag })) })

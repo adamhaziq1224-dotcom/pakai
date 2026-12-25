@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { AI_TABS, TABS } from '@/lib/i18n'
 import { AppProvider, useApp, type View } from './AppContext'
+import { CreditsPage } from './CreditsPage'
 import { DetailSheet } from './Outfits'
 import { Browse, HomePage, SamplesGrid } from './HomePage'
 import { PakaiPage } from './PakaiPage'
@@ -37,9 +38,9 @@ function Screen({ preview }: { preview: boolean }) {
     if (main.current) main.current.scrollTop = positions.current.get(key) ?? 0
   }, [key, ready])
   const open = (page: number) => { positions.current.clear(); if (page === 1) setFilter(-1); go(page) }
-  const page = view.kind === 'browse' ? <Browse key={view.section} section={view.section} /> : view.kind === 'samples' ? <SamplesGrid /> : view.kind === 'profile' ? <ProfilePage />
+  const page = view.kind === 'browse' ? <Browse key={view.section} section={view.section} /> : view.kind === 'samples' ? <SamplesGrid /> : view.kind === 'profile' ? <ProfilePage /> : view.kind === 'credits' ? <CreditsPage />
     : view.kind === 'garment' ? <GarmentView key={view.id} id={view.id} /> : view.kind === 'edit' ? <EditGarment key={view.id} id={view.id} /> : view.kind === 'product' ? <ShoppingPage item={view.item} />
-      : [<HomePage key="0" openCategory={k => { setFilter(k); push({ page: 1, kind: 'root' }) }} />, <WardrobePage key="1" filter={filter} setFilter={setFilter} />, <PakaiPage key="2" />, <UploadPage key="3" />, <SavedPage key="4" />][view.page]
+      : [<HomePage key="0" openCategory={k => { setFilter(k); app.setSource(true); push({ page: 1, kind: 'root' }) }} />, <WardrobePage key="1" filter={filter} setFilter={setFilter} />, <PakaiPage key="2" />, <UploadPage key="3" />, <SavedPage key="4" />][view.page]
   return (
     <div className="stage">
       {preview && <PreviewControls size={size} setSize={setSize} />}

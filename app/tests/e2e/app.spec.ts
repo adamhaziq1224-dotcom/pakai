@@ -7,6 +7,8 @@ const found = (change: object) => analysis({ name: both('Oxford shirt'), ...chan
 const tab = (page: Page, name: string) => page.locator('nav').getByRole('button', { name, exact: true }).click()
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
 const online = (page: Page) => page.route('**/api/status', r => r.fulfill({ json: { configured: true, model: 'mock' } }))
+/** The tests never depend on a real key. Tests that need Gemini switch it on again. */
+test.beforeEach(({ page }) => page.route('**/api/status', r => r.fulfill({ json: { configured: false } })))
 async function open(page: Page, first = true) {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
@@ -24,6 +26,19 @@ async function add(page: Page, name: string, type: string) {
   await button(page, 'Add to wardrobe').click()
   await expect(page.locator('.tiles')).toContainText(name)
 }
+/** Marks library pieces as owned, the way a user does. */
+async function own(page: Page, counts: Record<string, number>) {
+  for (const [category, n] of Object.entries(counts)) for (let i = 0; i < n; i++) {
+    await tab(page, 'Wardrobe')
+    await button(page, 'Outfit Library').first().click()
+    await button(page, new RegExp(`^${category} \\d+$`)).click()
+    await page.locator('.tiles button').nth(i).click()
+    await button(page, 'I own this').click()
+    await button(page, 'Yes, I own it').click()
+    await expect(page.locator('.ownedNote')).toBeVisible()
+  }
+}
+const closet = { Tops: 2, Bottoms: 2, Shoes: 2, Outerwear: 1, Extras: 1 }
 const addThree = async (page: Page) => { await add(page, 'Blue shirt', 'Tops'); await add(page, 'Black trousers', 'Bottoms'); await add(page, 'White sneakers', 'Shoes') }
 
 for (const width of [360, 390, 430]) test(`five tabs fit ${width}px in both languages`, async ({ page }) => {
@@ -42,6 +57,7 @@ for (const width of [360, 390, 430]) test(`five tabs fit ${width}px in both lang
 test('Home keeps the approved section order', async ({ page }) => {
   await open(page)
   expect(await page.locator('main h2').allInnerTexts()).toEqual(['My Wardrobe', 'My Possible Outfits', 'Popular Outfit', 'Outfit Library', 'Shop the Look'])
+  await expect(page.locator('.closetBox')).toContainText('0 items')
   await expect(page.locator('.dots button')).toHaveCount(4)
   const link = button(page, /^See all \d+ →$/), count = Number((await link.innerText()).match(/\d+/)![0])
   expect(count).toBeGreaterThanOrEqual(100)
@@ -50,6 +66,7 @@ test('Home keeps the approved section order', async ({ page }) => {
 })
 test('the form never reveals a result before submission', async ({ page }) => {
   await open(page)
+  await own(page, closet)
   await tab(page, 'Pakai AI')
   for (const name of ['Office & Pitch', 'Minimalist', 'My Closet Only']) await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true')
   for (const b of await page.locator('.planGroup button').all()) { await b.click(); await expect(page.locator('.planResult, .outfitPieces')).toHaveCount(0) }
@@ -67,6 +84,7 @@ test('the form never reveals a result before submission', async ({ page }) => {
 })
 test('upgrade, another combination and compare', async ({ page }) => {
   await open(page)
+  await own(page, closet)
   await tab(page, 'Pakai AI')
   await button(page, '+ Upgrade Piece').click()
   await button(page, 'Create my outfit').click()
@@ -83,7 +101,7 @@ test('uploads stay isolated, persist, edit and remove', async ({ page }) => {
   const errors = await open(page)
   await addThree(page)
   await tab(page, 'Pakai AI')
-  await expect(page.locator('.planTitle')).toContainText('My uploads · 3')
+  await expect(page.locator('.planTitle')).toContainText('My wardrobe · 3')
   await button(page, 'Create my outfit').click()
   await expect(page.locator('.pieceCircle')).toHaveCount(3)
   await page.locator('.planResult .storeLook').click()
@@ -106,18 +124,17 @@ test('uploads stay isolated, persist, edit and remove', async ({ page }) => {
   await expect(page.getByRole('dialog')).toContainText('Removed')
   await button(page, 'Restyle in Pakai AI').click()
   await button(page, 'Create my outfit').click()
-  await expect(page.locator('main')).toContainText('Add or enable matching pieces for Tops')
+  await expect(page.locator('main')).toContainText('Your wardrobe needs pieces for Tops')
   await tab(page, 'Saved')
   await button(page, 'Saved').first().click()
   await expect(page.locator('article')).toHaveCount(0)
   expect(errors).toEqual([])
 })
-test('an empty uploads wardrobe explains what is missing', async ({ page }) => {
+test('a new user starts empty and learns what is missing', async ({ page }) => {
   await open(page)
   await tab(page, 'Wardrobe')
-  await button(page, 'My uploads only').click()
-  await tab(page, 'Home')
-  await expect(page.locator('.lead')).toBeVisible()
+  await expect(page.locator('main')).toContainText('Your wardrobe is empty')
+  await expect(page.locator('.tiles')).toHaveCount(0)
   await tab(page, 'Pakai AI')
   await button(page, 'Create my outfit').click()
   await expect(page.locator('main')).toContainText('Tops, Bottoms, Shoes')
@@ -126,23 +143,23 @@ test('an empty uploads wardrobe explains what is missing', async ({ page }) => {
 })
 test('a pinned piece leads the form and appears in the outfit', async ({ page }) => {
   await open(page)
-  await tab(page, 'Wardrobe')
-  await button(page, 'Red tee').click()
+  await own(page, { Bottoms: 1, Shoes: 1, Tops: 2 })
+  const name = await page.locator('.lookbox h2').innerText()
   await button(page, 'Style this piece').click()
-  await expect(page.locator('.planForm')).toContainText('Fixed · Red tee')
+  await expect(page.locator('.planForm')).toContainText('Fixed · ' + name)
   await button(page, 'Create my outfit').click()
-  await expect(page.locator('.pieceCircle').first()).toHaveAttribute('aria-label', 'Tops · Red tee')
+  await expect(page.locator('.pieceCircle').first()).toHaveAttribute('aria-label', 'Tops · ' + name)
 })
 test('detail dialog traps focus, closes with Escape and keeps the scroll position', async ({ page }) => {
   await open(page)
-  const cover = page.locator('.outfitCover .featureLook').filter({ hasText: 'Sage & Espresso' })
+  const cover = page.locator('#pakai .rail .outfitCover .featureLook').first()
   await cover.scrollIntoViewIfNeeded()
   const y = await page.locator('main').evaluate(m => m.scrollTop)
   await cover.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Match score')
   await expect(dialog.locator('.flatLay')).toBeVisible()
-  await expect(dialog.locator('.portrait')).toHaveCount(0)
+  await expect(dialog.locator('.inspiration')).toContainText('The clothes differ from this outfit')
   for (let i = 0; i < 25; i++) { await page.keyboard.press('Tab'); expect(await dialog.evaluate(d => d.contains(document.activeElement))).toBe(true) }
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
@@ -150,9 +167,6 @@ test('detail dialog traps focus, closes with Escape and keeps the scroll positio
 })
 test('language and bookmarks persist', async ({ page }) => {
   await open(page)
-  await tab(page, 'Wardrobe')
-  await button(page, 'My uploads only').click()
-  await tab(page, 'Home')
   await button(page, /^See all/).click()
   await button(page, 'Save').first().click()
   await page.locator('header button').click()
@@ -172,9 +186,12 @@ test('missing key offers a labeled demo and manual entry', async ({ page }) => {
 test('fashion preference is asked once, reorders suggestions and hides nothing', async ({ page }) => {
   await page.goto('/')
   await button(page, /^Male/).click()
-  await expect(page.locator('.closetBox')).toContainText('25 items')
+  await expect(page.locator('.closetBox')).toContainText('0 items')
   await tab(page, 'Wardrobe')
-  await expect(page.locator('.tiles button')).toHaveCount(25)
+  await button(page, 'Outfit Library').first().click()
+  const all = button(page, /^All \d+$/), count = Number((await all.innerText()).match(/\d+/)![0])
+  expect(count).toBeGreaterThanOrEqual(400)
+  await expect(page.locator('.tiles button')).toHaveCount(count)
   await page.reload()
   await expect(page.locator('.closetBox')).toBeVisible()
   await tab(page, 'Pakai AI')
@@ -193,6 +210,7 @@ test('fashion preference is asked once, reorders suggestions and hides nothing',
 })
 test('the result shows a score, alternatives and feedback', async ({ page }) => {
   await open(page)
+  await own(page, closet)
   await tab(page, 'Pakai AI')
   await button(page, 'Create my outfit').click()
   await expect(page.locator('.planResult .scoreValue')).toHaveText(/^\d+\/100$/)
@@ -210,11 +228,16 @@ test('storage failure shows a visible notice', async ({ page }) => {
 
 test.describe('mocked Gemini', () => {
   test.beforeEach(({ page }) => online(page))
-  const good = { ideas: [{ ids: ['s0', 's4', 's5'], why: { en: 'Mock reason', ms: 'Sebab' }, tip: { en: 'Mock tip', ms: 'Tip' } }], upgrade: null }
+  /** An idea made from the wardrobe that was sent. */
+  const good = (sent: string | null) => {
+    const wardrobe: { id: string; type: number }[] = JSON.parse(sent ?? '{}').wardrobe
+    return { ideas: [{ ids: [0, 1, 2].map(k => wardrobe.find(g => g.type === k)!.id), why: { en: 'Mock reason', ms: 'Sebab' }, tip: { en: 'Mock tip', ms: 'Tip' } }], upgrade: null }
+  }
   test('styles with Gemini and sends no photos', async ({ page }) => {
     let sent = ''
-    await page.route('**/api/style', r => { sent = r.request().postData() ?? ''; return r.fulfill({ json: good }) })
+    await page.route('**/api/style', r => { sent = r.request().postData() ?? ''; return r.fulfill({ json: good(sent) }) })
     await open(page)
+    await own(page, { Tops: 1, Bottoms: 1, Shoes: 1 })
     await tab(page, 'Pakai AI')
     await button(page, 'Create my outfit').click()
     await expect(page.locator('.planResult')).toContainText('Styled by Gemini')
@@ -226,18 +249,20 @@ test.describe('mocked Gemini', () => {
     test(`falls back and retries after a ${name}`, async ({ page }) => {
       await page.route('**/api/style', r => r.fulfill({ status: 502, json: { code } }))
       await open(page)
+      await own(page, { Tops: 1, Bottoms: 1, Shoes: 1 })
       await tab(page, 'Pakai AI')
       await button(page, 'Create my outfit').click()
       await expect(page.locator('.source')).toContainText(text)
       await expect(page.locator('.source')).toContainText('Matched on this device')
       await page.unroute('**/api/style')
-      await page.route('**/api/style', r => r.fulfill({ json: good }))
+      await page.route('**/api/style', r => r.fulfill({ json: good(r.request().postData()) }))
       await button(page, 'Try Gemini again').click()
       await expect(page.locator('.source')).toContainText('Styled by Gemini')
     })
   test('invented pieces and a dead network fall back to local matching', async ({ page }) => {
-    await page.route('**/api/style', r => r.fulfill({ json: { ideas: [{ ...good.ideas[0], ids: ['s0', 's1', 'made-up'] }], upgrade: null } }))
+    await page.route('**/api/style', r => { const reply = good(r.request().postData()); reply.ideas[0].ids[2] = 'made-up'; return r.fulfill({ json: reply }) })
     await open(page)
+    await own(page, { Tops: 1, Bottoms: 1, Shoes: 1 })
     await tab(page, 'Pakai AI')
     await button(page, 'Create my outfit').click()
     await expect(page.locator('.source')).toContainText('did not match your wardrobe')
@@ -249,6 +274,7 @@ test.describe('mocked Gemini', () => {
   test('cancel returns to the completed form', async ({ page }) => {
     await page.route('**/api/style', () => {})
     await open(page)
+    await own(page, { Tops: 1, Bottoms: 1, Shoes: 1 })
     await tab(page, 'Pakai AI')
     await button(page, 'Date Night').click()
     await button(page, 'Create my outfit').click()
@@ -311,20 +337,10 @@ test.describe('mocked Gemini', () => {
     await button(page, 'Add to wardrobe').click()
     await expect(page.locator('.tiles button')).toHaveCount(2)
   })
-  test('the approved model appears only on the exact outfit it wears', async ({ page }) => {
-    await open(page)
-    await page.locator('.outfitCover .featureLook').filter({ hasText: 'Off-Duty Denim' }).click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog.locator('.render')).toHaveAttribute('src', '/models/female-hd.webp')
-    await expect(dialog).toContainText('AI-generated')
-    await dialog.getByRole('button', { name: 'Male', exact: true }).click()
-    await expect(dialog.locator('.render')).toHaveCount(0)
-    await expect(dialog.locator('.flatLay')).toBeVisible()
-  })
   test('the model view falls back to the flat lay without image quota', async ({ page }) => {
     await page.route('**/api/tryon', r => r.fulfill({ status: 429, json: { code: 'no_quota' } }))
     await open(page)
-    await page.locator('.outfitCover .featureLook').filter({ hasText: 'Sage & Espresso' }).click()
+    await page.locator('.outfitCover .featureLook').first().click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: 'Show on the model' }).click()
     await expect(dialog.locator('.tryOn')).toContainText('no quota')
@@ -335,11 +351,11 @@ test.describe('mocked Gemini', () => {
     const data = (await import('node:fs')).readFileSync(jpg).toString('base64')
     await page.route('**/api/tryon', r => { calls++; return r.fulfill({ json: { mimeType: 'image/jpeg', data } }) })
     await open(page)
-    await page.locator('.outfitCover .featureLook').filter({ hasText: 'Sage & Espresso' }).click()
+    await page.locator('.outfitCover .featureLook').first().click()
     await button(page, 'Show on the model').click()
     await expect(page.locator('.storyHero .render')).toBeVisible()
     await page.reload()
-    await page.locator('.outfitCover .featureLook').filter({ hasText: 'Sage & Espresso' }).click()
+    await page.locator('.outfitCover .featureLook').first().click()
     await expect(page.locator('.storyHero .render')).toBeVisible()
     expect(calls).toBe(1)
     await expect(page.locator('.outfitCover .render')).toHaveCount(0)
@@ -354,4 +370,49 @@ test.describe('mocked Gemini', () => {
     await page.locator('.productrow').filter({ hasText: 'Navy bag' }).click()
     await expect(page.locator('.sheet a').first()).toHaveAttribute('href', 'https://www.google.com/search?q=Padini%20navy%20bag%20%26%20strap')
   })
+})
+
+test('library pieces join the wardrobe only on request and can be undone', async ({ page }) => {
+  const errors = await open(page)
+  await own(page, { Tops: 1 })
+  const name = await page.locator('.lookbox h2').innerText()
+  await page.reload()
+  await tab(page, 'Wardrobe')
+  await button(page, 'My wardrobe').first().click()
+  await expect(page.locator('.tiles button')).toHaveCount(1)
+  await page.locator('.tiles button').click()
+  await expect(page.locator('.lookbox h2')).toHaveText(name)
+  await button(page, 'Undo').click()
+  await expect(button(page, 'I own this')).toBeVisible()
+  await tab(page, 'Wardrobe')
+  await expect(page.locator('main')).toContainText('Your wardrobe is empty')
+  expect(errors).toEqual([])
+})
+test('trends link their source and credits show every license', async ({ page }) => {
+  await open(page)
+  await button(page, 'Find · Popular Outfit').click()
+  await page.locator('.outfitCover .featureLook').first().click()
+  const card = page.locator('.trendSource')
+  await expect(card).toContainText('PAKAI recreation')
+  await expect(card).toContainText(/Checked \d+ \w+ 2026/)
+  await expect(card.locator('a')).toHaveAttribute('href', /^https:/)
+  await page.keyboard.press('Escape')
+  await tab(page, 'Home')
+  await button(page, 'Photo credits and licenses').click()
+  await expect(page.locator('.credits').filter({ hasText: 'Amazon' })).toContainText('CC')
+  for (const a of await page.locator('.credits a').all()) await expect(a).toHaveAttribute('href', /^https:/)
+})
+test('a missing catalogue can be retried', async ({ page }) => {
+  await page.route('**/catalog/catalog.json', r => r.fulfill({ status: 503, body: '' }))
+  await open(page)
+  await expect(page.locator('main')).toContainText('The Outfit Library could not load')
+  await page.unroute('**/catalog/catalog.json')
+  await button(page, 'Try again').first().click()
+  await expect(button(page, /^See all \d+ →$/)).toBeVisible()
+})
+test('scrolling to a section never moves the header or tab bar', async ({ page }) => {
+  await open(page)
+  await page.locator('main h2').last().evaluate(h => h.scrollIntoView())
+  expect(await page.locator('.phone').evaluate(p => [p.scrollTop, p.scrollHeight - p.clientHeight])).toEqual([0, 0])
+  await expect(page.locator('nav')).toBeInViewport({ ratio: 1 })
 })

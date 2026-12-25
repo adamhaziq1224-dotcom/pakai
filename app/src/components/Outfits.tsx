@@ -1,19 +1,23 @@
 'use client'
 import { useEffect, useRef, type KeyboardEvent } from 'react'
-import { TREND_SOURCES } from '@/lib/data/looks'
 import { CATALOG } from '@/lib/data/catalog'
 import { failureText } from '@/lib/api'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { modelPhoto, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
+import { MODEL_PHOTOS, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
 import type { Outfit, OutfitInput } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
 import { Icon, ModelSwitch, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** A model photo appears only when it shows these exact pieces. Everything else is a flat lay. */
-export function Scene({ o }: { o: Outfit }) {
-  const photo = modelPhoto(o, useApp().model)
-  return photo ? <img className="modelCover" src={photo} alt="" /> : <FlatLay o={o} />
+/** One of the two approved models. The photo never claims to show the outfit. */
+export function Inspiration() {
+  const { model, t, tx } = useApp()
+  return (
+    <figure className="inspiration">
+      <img src={MODEL_PHOTOS[model].photo} alt={`${tx(TAGS[model])} · ${t('AI model', 'Model AI')}`} loading="lazy" />
+      <figcaption><b>{t('Styling inspiration', 'Inspirasi gaya')}</b>{t('AI-generated model. The clothes differ from this outfit.', 'Model dijana AI. Pakaian berbeza daripada gaya ini.')}</figcaption>
+    </figure>
+  )
 }
 /** The 0 to 100 match score with each part behind it. */
 export function ScoreCard({ score }: { score: Score }) {
@@ -28,7 +32,7 @@ export function ScoreCard({ score }: { score: Score }) {
 }
 /** The virtual model wearing these exact pieces, or a flat lay until such a picture exists. */
 function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
-  const { renders, renderKey, findRender, tryOn, online, model, t, tx } = useApp(), key = renderKey(raw), render = renders[key], url = modelPhoto(o, model) ?? render?.url, ready = o.pieces.every(p => !p.deleted)
+  const { renders, renderKey, findRender, tryOn, online, model, t, tx } = useApp(), key = renderKey(raw), render = renders[key], url = render?.url, ready = o.pieces.every(p => !p.deleted)
   // Only this device's saved pictures are checked here. A new one needs a tap.
   useEffect(() => { if (ready) void findRender(raw) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -63,15 +67,15 @@ export function SaveButton({ o }: { o: OutfitInput }) {
 }
 
 /** Every piece of the outfit, laid flat. */
-function FlatLay({ o }: { o: Outfit }) {
-  const pieces = [...o.pieces.map(g => ({ type: g.type, key: g.id, photo: <Photo g={g} /> })), ...o.buy.map(i => ({ type: CATALOG[i].type, key: 'buy' + i, photo: <ShopPhoto id={i} /> }))].sort((a, b) => a.type - b.type)
+export function FlatLay({ o }: { o: Outfit }) {
+  const pieces = [...o.pieces.map(g => ({ type: g.type, key: g.id, photo: <Photo g={g} large /> })), ...o.buy.map(i => ({ type: CATALOG[i].type, key: 'buy' + i, photo: <ShopPhoto id={i} /> }))].sort((a, b) => a.type - b.type)
   return <span className="flatLay" data-n={pieces.length} aria-hidden="true">{pieces.map(p => <span key={p.key}>{p.photo}</span>)}</span>
 }
 
 /** The cover opens the full outfit. The circles below it open individual garments. */
 export function OutfitPreview({ raw }: { raw: OutfitInput }) {
   const { complete, setViewer, push, view, t, tx } = useApp(), o = complete(raw)
-  const label = o.plan ? tx(o.occasion) : o.trend?.platform ?? (o.buy.length ? t('Shop the Look', 'Beli gaya ini') : o.sample !== undefined ? t('Sample outfit', 'Contoh gaya') : tx(o.occasion).split(' · ')[0])
+  const label = o.plan ? tx(o.occasion) : o.trend?.platform ?? (o.buy.length ? t('Shop the Look', 'Beli gaya ini') : tx(o.occasion).split(' · ')[0])
   const open = () => setViewer(raw)
   return (
     <>
@@ -110,13 +114,14 @@ export function LookCard({ raw }: { raw: OutfitInput }) {
   return <article className="recipe itemStory"><OutfitPreview raw={raw} /><div className="row foot"><Status o={complete(raw)} /><SaveButton o={raw} /></div></article>
 }
 export function BuyCard({ id, position }: { id: number; position: number }) {
-  const { ctx, mine, everything } = useApp()
-  return <LookCard raw={shoppingLook(ctx, mine, everything, id, position)} />
+  const { ctx, library, everything } = useApp()
+  return <LookCard raw={shoppingLook(ctx, library.looks, everything, id, position)} />
 }
 
+const day = (date: string, lang: string) => new Date(date + 'T00:00:00').toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const FOCUSABLE = 'button:not(:disabled), a[href], input, select, [tabindex="0"]'
 export function DetailSheet({ raw }: { raw: OutfitInput }) {
-  const { complete, setViewer, trySample, restyle, push, view, ctx, wear, dislike, t, tx } = useApp(), o = complete(raw), score = scoreLook(o, ctx)
+  const { complete, setViewer, styleLike, restyle, push, view, ctx, wear, dislike, lang, t, tx } = useApp(), o = complete(raw), score = scoreLook(o, ctx)
   const sheet = useRef<HTMLDivElement>(null), close = () => setViewer(null)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
@@ -129,7 +134,7 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
     const all = [...sheet.current!.querySelectorAll<HTMLElement>(FOCUSABLE)], edge = e.shiftKey ? all[0] : all[all.length - 1]
     if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus() }
   }
-  const owned = o.pieces.filter(p => !o.missing.includes(p.id)), missing = o.pieces.filter(p => o.missing.includes(p.id)), source = o.trend && TREND_SOURCES[o.trend.source]
+  const owned = o.pieces.filter(p => !o.missing.includes(p.id)), missing = o.pieces.filter(p => o.missing.includes(p.id)), link = o.trend?.link
   return (
     <>
       <div className="veil" onClick={close} />
@@ -142,22 +147,32 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
           <ScoreCard score={score} />
           <small>{t('Why this outfit works', 'Kenapa gaya ini sesuai')}</small><p>{tx(o.why)}</p>
           <p><b>{t('Styling tip', 'Tip gaya')}</b> · {tx(o.tip)}</p>
-          {source && <p>{t('PAKAI interpretation · ', 'Tafsiran PAKAI · ')}{o.trend!.platform}<br /><a className="link" target="_blank" rel="noopener noreferrer" href={source.url}>{t('Trend coverage', 'Sumber trend')} · {source.title} ↗</a></p>}
+          {link && (
+            <div className="lookbox trendSource">
+              <b>{t('PAKAI recreation', 'Versi PAKAI')} · {o.trend!.platform}</b>
+              <p>{t('Our own outfit inspired by this trend, not the original post.', 'Gaya kami sendiri berinspirasikan trend ini, bukan hantaran asal.')}</p>
+              <a className="link" target="_blank" rel="noopener noreferrer" href={link.url}>{link.publisher || link.title} · {link.title} ↗</a>
+              <div className="muted">{link.date ? `${t('Published', 'Diterbitkan')} ${day(link.date, lang)}` : t('No publish date shown', 'Tiada tarikh terbitan')}{link.checked && ` · ${t('Checked', 'Disemak')} ${day(link.checked, lang)}`}</div>
+            </div>
+          )}
+          {o.library && !link && <div className="muted">{t('Outfit put together by PAKAI from real garment photos.', 'Gaya disusun oleh PAKAI daripada foto pakaian sebenar.')}</div>}
           <div className="row band">{t('Palette', 'Palet')}<Strip colors={o.pieces.filter(p => !p.deleted).map(p => p.color)} /></div>
           {owned.length > 0 && <><div className="row heading"><b>{t('Pieces from your wardrobe', 'Item daripada almari')}</b><small>{owned.length}{t(' items', ' item')}</small></div><Tiles items={owned} /></>}
           {missing.length + o.buy.length > 0 && (
             <>
               <div className="row heading"><b>{t('To complete this look', 'Untuk melengkapkan gaya')}</b><small>{missing.length + o.buy.length}{t(' items', ' item')}</small></div>
               <div className="tiles">
-                {missing.map(g => <a key={g.id} target="_blank" rel="noopener noreferrer" href={searchUrl(g.name.en)}><Photo g={g} />{tx(g.name)} ↗{g.deleted && <small className="pinned">{t('Removed', 'Dibuang')}</small>}</a>)}
+                {missing.map(g => (g.deleted ? <a key={g.id} target="_blank" rel="noopener noreferrer" href={searchUrl(g.name.en)}><Photo g={g} />{tx(g.name)} ↗<small className="pinned">{t('Removed', 'Dibuang')}</small></a>
+                  : <button key={g.id} type="button" onClick={() => push({ page: view.page, kind: 'garment', id: g.id })}><Photo g={g} large />{tx(g.name)}</button>))}
                 {o.buy.map(i => <button key={i} type="button" onClick={() => push({ page: view.page, kind: 'product', item: catalogShopItem(i) })}><ShopPhoto id={i} />{tx(CATALOG[i].name)} ↗</button>)}
               </div>
             </>
           )}
           <div className="row foot"><Status o={o} /><SaveButton o={raw} /></div>
-          <div className="row actions feedback"><button type="button" className="outline" onClick={() => wear(raw)}>{t('Wear today', 'Pakai hari ini')}</button><button type="button" className="outline" onClick={() => { dislike(raw); close() }}>{t('Not for me', 'Tidak sesuai')}</button></div>
-          {o.sample !== undefined && <><button type="button" className="primary" onClick={() => trySample(o.sample!)}>{t('Try in Pakai AI →', 'Cuba dalam Pakai AI →')}</button><div className="muted">{t('Saved samples appear in Wardrobe → Sample.', 'Sampel disimpan dalam Almari → Sampel.')}</div></>}
+          <div className="row actions feedback">{!missing.length && <button type="button" className="outline" onClick={() => wear(raw)}>{t('Wear today', 'Pakai hari ini')}</button>}<button type="button" className="outline" onClick={() => { dislike(raw); close() }}>{t('Not for me', 'Tidak sesuai')}</button></div>
+          {o.library && <button type="button" className="primary" onClick={() => styleLike(raw)}><Icon name="sparkle" />{t('Style this with my clothes', 'Gayakan dengan pakaian saya')}</button>}
           {o.savedId && <button type="button" className="primary" onClick={() => restyle(raw)}><Icon name="sparkle" />{t('Restyle in Pakai AI', 'Gayakan semula')}</button>}
+          <Inspiration />
         </div>
       </div>
     </>

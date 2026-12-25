@@ -16,7 +16,7 @@
     "catalog:import": "node --env-file-if-exists=.env.local catalog/import.mjs import",
     "catalog:sync": "node --env-file-if-exists=.env.local catalog/import.mjs sync",
     "catalog:rollback": "node catalog/import.mjs rollback",
-    "catalog:classify": "node scripts/classify-catalog.mjs"
+    "catalog:classify": "node --env-file-if-exists=.env.local scripts/classify-catalog.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

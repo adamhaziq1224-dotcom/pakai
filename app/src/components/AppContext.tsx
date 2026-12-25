@@ -363,7 +363,7 @@ function useAppState() {
     view, stack, go, push, back, aiTab, setAiTab, plan, createOutfit, clearPlan, nextIdea, toggleCompare,
     shop, shopLocal, askShopping, clearShop, viewer, setViewer, draft, setDraft, addGarment, updateGarment, removeGarment,
     complete, isSaved, toggleSaved, stylePiece, styleLike, restyle, savedInputs: looks.map(savedToInput),
-    bookmarked: libraryBookmarks.flatMap((id): OutfitInput[] => library.looks.find(l => l.library === id) ?? library.trends.find(l => l.library === id) ?? []),
+    bookmarked: libraryBookmarks.flatMap((id): OutfitInput[] => [...library.looks, ...library.trends].filter(l => l.library === id)),
   }
 }
 export type App = ReturnType<typeof useAppState>

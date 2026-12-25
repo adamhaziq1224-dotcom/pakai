@@ -1,16 +1,15 @@
 'use client'
 import { failureText } from '@/lib/api'
-import { SAMPLE_LOOKS } from '@/lib/data/looks'
 import { PALETTES } from '@/lib/data/palettes'
 import { CATALOG } from '@/lib/data/catalog'
-import { AI_TABS, CATEGORIES, DIRECTIONS, FOOTWEAR, OCCASIONS, RULES, RULE_HELP, SOURCE_LABELS, TOGGLE, TONES, UPGRADES, WEATHER } from '@/lib/i18n'
+import { AI_TABS, CATEGORIES, DIRECTIONS, FOOTWEAR, OCCASIONS, RULES, RULE_HELP, TOGGLE, TONES, UPGRADES, WEATHER } from '@/lib/i18n'
 import { buildLook, closetPalette, missingSlots, planOutfit, rankLooks, scoreLook, targets } from '@/lib/matching'
 import { lookKey } from '@/lib/profile'
 import type { Text } from '@/lib/types'
 import { catalogShopItem, useApp, type Plan } from './AppContext'
 import { OutfitPreview, SaveButton, ScoreCard, Status } from './Outfits'
 import { FashionChoice } from './ProfilePage'
-import { Chips, Icon, Photo, ShopPhoto, SourceSwitch, Strip, Tiles } from './ui'
+import { Chips, Icon, Photo, ShopPhoto, Strip, Tiles } from './ui'
 
 function ChooseGroup({ title, name, options, value, onChange }: { title: Text; name: string; options: Text[]; value: number; onChange: (i: number) => void }) {
   const { tx } = useApp()
@@ -18,8 +17,7 @@ function ChooseGroup({ title, name, options, value, onChange }: { title: Text; n
 }
 /** Names whatever is fixed for the next outfit and lets the user release it. */
 function FixedChoice() {
-  const { pin, everything, setPin, example, setExample, t, tx } = useApp(), pinned = everything.find(g => g.id === pin)
-  if (example !== null) return <button type="button" className="link fixed" onClick={() => setExample(null)}>{t('Sample · ', 'Sampel · ')}{tx(SAMPLE_LOOKS[example].name)} ×</button>
+  const { pin, everything, setPin, t, tx } = useApp(), pinned = everything.find(g => g.id === pin)
   return pinned ? <button type="button" className="link fixed" onClick={() => setPin(null)}>{t('Fixed · ', 'Tetap · ')}{tx(pinned.name)} ×</button> : null
 }
 function Planner() {
@@ -29,7 +27,7 @@ function Planner() {
       <ChooseGroup name="destination" title={{ en: 'Where are you going?', ms: 'Ke mana anda pergi?' }} options={OCCASIONS} value={prefs.destination} onChange={destination => setPrefs({ destination })} />
       <ChooseGroup name="direction" title={{ en: 'Style direction', ms: 'Pilihan gaya' }} options={DIRECTIONS} value={prefs.direction} onChange={direction => setPrefs({ direction })} />
       <ChooseGroup name="upgrade" title={{ en: 'Wardrobe options', ms: 'Pilihan almari' }} options={UPGRADES} value={prefs.upgrade} onChange={i => setPrefs({ upgrade: i ? 1 : 0 })} />
-      <div className="planNote" aria-live="polite">{prefs.upgrade ? t('Suggest one extra piece to complete your look.', 'Cadangkan satu item tambahan untuk gaya ini.') : t('Use only pieces in the selected wardrobe.', 'Gunakan item daripada almari yang dipilih sahaja.')}</div>
+      <div className="planNote" aria-live="polite">{prefs.upgrade ? t('Suggest one extra piece to complete your look.', 'Cadangkan satu item tambahan untuk gaya ini.') : t('Use only pieces you own.', 'Gunakan pakaian yang anda miliki sahaja.')}</div>
       <FixedChoice />
       <button type="button" className="primary" onClick={createOutfit}><Icon name="sparkle" />{t('Create my outfit', 'Cipta gaya saya')}</button>
       {online && <div className="muted transfer">{t('Item names, labels, colors and choices go to Gemini. Photos stay on this device.', 'Nama item, label, warna dan pilihan dihantar kepada Gemini. Foto kekal pada peranti.')}</div>}
@@ -77,7 +75,6 @@ function StylingTab() {
 
 function SourceNote({ plan }: { plan: Plan }) {
   const { createOutfit, t, tx } = useApp()
-  if (plan.source === 'sample') return <p className="muted source">{t('Sample outfit from the collection.', 'Contoh gaya daripada koleksi.')}</p>
   if (plan.source === 'gemini' && plan.ideas[plan.index].by === 'local') return <p className="muted source">{t('Matched on this device alongside the Gemini ideas.', 'Dipadankan pada peranti ini bersama idea Gemini.')}</p>
   if (plan.source === 'gemini') return <p className="muted source">{t('Styled by Gemini from your wardrobe.', 'Digayakan oleh Gemini daripada almari anda.')}</p>
   return (
@@ -88,22 +85,22 @@ function SourceNote({ plan }: { plan: Plan }) {
   )
 }
 function Result({ plan }: { plan: Plan }) {
-  const { ctx, prefs, everything, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, t, tx } = useApp()
+  const { ctx, prefs, everything, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, setSource, t, tx } = useApp()
   const top = <div className="row editRow"><button type="button" className="link" onClick={clearPlan}>← {t('Edit preferences', 'Ubah pilihan')}</button><button type="button" className="link" onClick={() => setAiTab(2)}>{tx(WEATHER[prefs.weather])} ↗</button></div>
   if (plan.status === 'loading') return (
     <>{top}<div className="lookbox loading" role="status"><Icon name="sparkle" /><b>{t('Styling your outfit…', 'Menggayakan pakaian anda…')}</b><p>{t('Gemini is matching your pieces.', 'Gemini sedang memadankan item anda.')}</p><button type="button" className="outline" onClick={clearPlan}>{t('Cancel', 'Batal')}</button></div></>
   )
   const idea = plan.ideas[plan.index], gaps = missingSlots(idea.ids, everything), pieces = idea.ids.flatMap(id => everything.filter(g => g.id === id))
   if (gaps.length) return (
-    <>{top}<SourceSwitch /><p role="status">{t('Add or enable matching pieces for ', 'Tambah item yang sesuai untuk ')}{gaps.map(k => tx(CATEGORIES[k])).join(', ')}.</p><Tiles items={pieces} /><button type="button" className="primary" onClick={() => go(3)}>{t('Upload clothes', 'Muat naik pakaian')}</button></>
+    <>{top}<p role="status">{t('Your wardrobe needs pieces for ', 'Almari anda memerlukan item untuk ')}{gaps.map(k => tx(CATEGORIES[k])).join(', ')}.</p><Tiles items={pieces} /><button type="button" className="primary" onClick={() => go(3)}>{t('Upload clothes', 'Muat naik pakaian')}</button><button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button></>
   )
   const upgrade = plan.upgrade && CATALOG[plan.upgrade.id], reason = plan.upgrade?.reason ?? upgrade?.reason
   const base = planOutfit(ctx, idea.ids, plan.upgrade?.id ?? null)
-  const raw = { ...base, ...(plan.source === 'sample' ? { name: SAMPLE_LOOKS.find(l => l.ids.join() === idea.ids.join())?.name ?? base.name } : {}), ...(idea.name?.en ? { name: idea.name } : {}), ...(idea.why ? { why: idea.why } : {}), ...(idea.tip ? { tip: idea.tip } : {}) }
+  const raw = { ...base, ...(idea.name?.en ? { name: idea.name } : {}), ...(idea.why ? { why: idea.why } : {}), ...(idea.tip ? { tip: idea.tip } : {}) }
   const full = complete(raw)
   if (upgrade && reason) raw.why = { en: `${full.why.en} ${reason.en}`, ms: `${full.why.ms} ${reason.ms}` }
   // Up to three other strong combinations, scored the same way.
-  const others = plan.source === 'sample' ? [] : [...plan.ideas.filter((_, i) => i !== plan.index), ...rankLooks(ctx).map(r => ({ ids: r.ids }))]
+  const others = [...plan.ideas.filter((_, i) => i !== plan.index), ...rankLooks(ctx).map(r => ({ ids: r.ids }))]
     .filter((x, i, all) => lookKey(x.ids) !== lookKey(idea.ids) && all.findIndex(y => lookKey(y.ids) === lookKey(x.ids)) === i).slice(0, 3)
     .map(x => { const pieces = x.ids.flatMap(id => everything.filter(g => g.id === id)); return { ids: x.ids, pieces, total: scoreLook({ ...raw, ids: x.ids, pieces }, ctx).total } }).sort((a, b) => b.total - a.total)
   const score = scoreLook(complete(raw), ctx)
@@ -121,7 +118,7 @@ function Result({ plan }: { plan: Plan }) {
         <ScoreCard score={score} />
         <div className="row actions feedback"><button type="button" className="outline" onClick={() => wear(raw)}>{t('Wear today', 'Pakai hari ini')}</button><button type="button" className="outline" onClick={() => { dislike(raw); nextIdea(null) }}>{t('Not for me', 'Tidak sesuai')}</button></div>
       </div>
-      {prefs.upgrade === 1 && plan.source !== 'sample' && (upgrade && reason
+      {prefs.upgrade === 1 && (upgrade && reason
         ? <button type="button" className="productrow planUpgrade" onClick={() => push({ page: 2, kind: 'product', item: { ...catalogShopItem(upgrade.id), reason } })}><ShopPhoto id={upgrade.id} /><span><small>{t('Optional upgrade', 'Cadangan tambahan')}</small><b>{tx(upgrade.name)}</b>{tx(reason)}</span><Icon name="arrow" /></button>
         : <p>{t('Nothing useful is missing for this look.', 'Tiada item tambahan diperlukan untuk gaya ini.')}</p>)}
       <div className="row band">{t('Target', 'Sasaran')}<Strip colors={targets(prefs)} /></div>
@@ -135,10 +132,10 @@ function Result({ plan }: { plan: Plan }) {
   )
 }
 export function PakaiPage() {
-  const { aiTab, setAiTab, plan, inventory, mine, go, createOutfit, t, tx } = useApp()
+  const { aiTab, setAiTab, plan, inventory, setSource, go, createOutfit, t } = useApp()
   return (
     <>
-      <div className="row planTitle"><h2>Pakai AI</h2><button type="button" className="link" onClick={() => go(1)}>{tx(SOURCE_LABELS[+mine])} · {inventory.length} ›</button></div>
+      <div className="row planTitle"><h2>Pakai AI</h2><button type="button" className="link" onClick={() => { setSource(true); go(1) }}>{t('My wardrobe', 'Almari saya')} · {inventory.length} ›</button></div>
       <Chips kind="switch" label="Pakai AI" options={AI_TABS} value={aiTab} onChange={setAiTab} />
       {aiTab === 0 && (plan ? <Result plan={plan} /> : <Planner />)}
       {aiTab === 1 && <PaletteTab />}

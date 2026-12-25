@@ -22,15 +22,12 @@ export const Icon = ({ name }: { name: IconName }) => (
 )
 export const Sr = ({ children }: { children: ReactNode }) => <span className="sr">{children}</span>
 
-/** Reuses the approved crop calculations for the 3 by 3 and 4 by 4 garment sheets. */
-export function Photo({ g, label }: { g: Garment; label?: string }) {
+/** Library cut-outs are shown whole and load only when they come near the screen. Uploads fill their frame. */
+export function Photo({ g, label, large }: { g: Garment; label?: string; large?: boolean }) {
   const image = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
-  if (g.sample !== undefined) {
-    const more = g.sample >= 9, k = more ? g.sample - 9 : g.sample, n = more ? 4 : 3
-    return <span {...image} className={'photo' + (more ? ' more' : '')} style={{ backgroundPosition: `${k % n * 100 / (n - 1)}% ${Math.floor(k / n) * 100 / (n - 1)}%` }} />
-  }
-  if (!g.photo) return <span {...image} className="photo blank"><Icon name="hanger" /></span>
-  return <span {...image} className="photo" style={{ backgroundImage: `url(${g.photo})`, backgroundSize: 'sourceId' in g ? 'contain' : 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />
+  if (!g.photo || g.deleted) return <span {...image} className="photo blank"><Icon name="hanger" /></span>
+  if ('thumb' in g) return <span {...image} className="photo cutout"><img src={large ? g.photo : g.thumb as string} alt="" loading="lazy" decoding="async" /></span>
+  return <span {...image} className="photo" style={{ backgroundImage: `url(${g.photo})`, backgroundSize: 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />
 }
 export function ShopPhoto({ id, label }: { id: number | null; label?: string }) {
   const image = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
@@ -64,7 +61,7 @@ export const Strip = ({ colors }: { colors: string[] }) => <span className="stri
 
 export function SourceSwitch() {
   const { mine, setSource, t } = useApp()
-  return <Chips kind="switch" label={t('Wardrobe source', 'Sumber almari')} options={SOURCES} value={+mine} onChange={i => setSource(!!i)} />
+  return <Chips kind="switch" label={t('Wardrobe source', 'Sumber almari')} options={SOURCES} value={mine ? 0 : 1} onChange={i => setSource(!i)} />
 }
 export function ModelSwitch() {
   const { model, setModel, t } = useApp()
@@ -74,6 +71,13 @@ export function ModelSwitch() {
 export function BackLink({ label }: { label: string }) {
   const { back } = useApp()
   return <button type="button" className="link" onClick={back}>← {label}</button>
+}
+/** Says why the library is not on screen yet. */
+export function LibraryNote({ state, retry }: { state: 'loading' | 'ready' | 'failed'; retry: () => void }) {
+  const { t } = useApp()
+  if (state === 'loading') return <div className="lookbox" role="status">{t('Loading the Outfit Library…', 'Memuatkan Koleksi Gaya…')}</div>
+  if (state === 'ready') return <div className="lookbox">{t('Nothing in this category yet.', 'Belum ada item dalam kategori ini.')}</div>
+  return <div className="lookbox" role="alert">{t('The Outfit Library could not load.', 'Koleksi Gaya tidak dapat dimuatkan.')}<button type="button" className="outline" onClick={retry}>{t('Try again', 'Cuba lagi')}</button></div>
 }
 export const ALL_STYLES = [{ en: 'All', ms: 'Semua' }, ...STYLES]
 
