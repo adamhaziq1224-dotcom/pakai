@@ -13,8 +13,8 @@ import { ALL_STYLES, BackLink, Chips, Icon, LibraryNote, ModelSwitch, Photo, Rai
 const memory = { slide: 0, popular: -1, offset: 0, genre: 0 }
 
 function Empty({ outfits }: { outfits: boolean }) {
-  const { t, go, setSource } = useApp()
-  return <div className="lookbox">{outfits ? t('Add a top, bottoms and shoes to get a complete look.', 'Tambah baju, bawahan dan kasut untuk padanan lengkap.') : t('No matching items.', 'Tiada padanan.')}<button type="button" className="outline" onClick={() => go(3)}>{t('Add clothes', 'Tambah pakaian')}</button>{outfits && <button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button>}</div>
+  const { t, go, setSource, hasCatalogue } = useApp()
+  return <div className="lookbox">{outfits ? t('Add a top, bottoms and shoes to get a complete look.', 'Tambah baju, bawahan dan kasut untuk padanan lengkap.') : t('No matching items.', 'Tiada padanan.')}<button type="button" className="outline" onClick={() => go(3)}>{t('Add clothes', 'Tambah pakaian')}</button>{outfits && hasCatalogue && <button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button>}</div>
 }
 function SectionHeading({ k }: { k: number }) {
   const { t, tx, push } = useApp()
@@ -60,7 +60,7 @@ function Carousel({ list }: { list: OutfitInput[] }) {
 }
 
 function Popular() {
-  const { complete, ctx, libraryState, readCatalogue, t } = useApp(), [chosen, setChosen] = useState(memory.popular), trends = useTrends()
+  const { complete, ctx, hasCatalogue, libraryState, readCatalogue, t } = useApp(), [chosen, setChosen] = useState(memory.popular), trends = useTrends()
   const have = trends.filter(o => !complete(o).missing.length), need = trends.filter(o => complete(o).missing.length), buys = shoppingIds(ctx).slice(0, 3)
   // One look per trend here. Find shows them all.
   const first = need.filter((o, i) => need.findIndex(x => x.trendId === o.trendId) === i), tab = chosen < 0 ? +!have.length : chosen
@@ -68,7 +68,7 @@ function Popular() {
   return (
     <>
       <SectionHeading k={2} />
-      <div className="muted">{t('PAKAI recreations of trends from TikTok and Instagram.', 'Versi PAKAI bagi trend TikTok dan Instagram.')}</div>
+      <div className="muted">{hasCatalogue ? t('PAKAI recreations of trends from TikTok and Instagram.', 'Versi PAKAI bagi trend TikTok dan Instagram.') : t('Curated looks inspired by TikTok and Instagram.', 'Gaya pilihan berinspirasi TikTok dan Instagram.')}</div>
       {!trends.length ? <LibraryNote state={libraryState} retry={readCatalogue} /> : (
         <>
           <Chips kind="switch" options={labels} value={tab} onChange={i => { memory.popular = i; resetRail('popular' + i); setChosen(i) }} />
@@ -85,11 +85,11 @@ function Popular() {
 }
 
 function LibraryRail() {
-  const { libraryState, readCatalogue, t, push } = useApp(), looks = useLibrary(), [offset, setOffset] = useState(memory.offset), n = looks.length, from = n ? offset % n : 0
+  const { hasCatalogue, libraryState, readCatalogue, t, push } = useApp(), looks = useLibrary(), [offset, setOffset] = useState(memory.offset), n = looks.length, from = n ? offset % n : 0
   const shuffle = () => { memory.offset = (from + 17) % n; resetRail('samples'); setOffset(memory.offset) }
   return (
     <>
-      <div className="row heading"><h2 className="h3">{t('Outfit Library', 'Koleksi Gaya')}</h2>
+      <div className="row heading"><h2 className="h3">{hasCatalogue ? t('Outfit Library', 'Koleksi Gaya') : t('Sample Outfits', 'Contoh Gaya')}</h2>
         {n > 0 && <div className="row"><button type="button" className="shuffle" onClick={shuffle}><Icon name="shuffle" /><Sr>{t('Shuffle', 'Rawak')}</Sr></button><button type="button" className="link" onClick={() => push({ page: 0, kind: 'samples' })}>{t(`See all ${n} →`, `Lihat semua ${n} →`)}</button></div>}
       </div>
       {n ? <Rail key={offset} id="samples">{[...looks.slice(from), ...looks.slice(0, from)].slice(0, 24).map(o => <LookCard key={o.library} raw={o} />)}</Rail> : <LibraryNote state={libraryState} retry={readCatalogue} />}
@@ -98,13 +98,13 @@ function LibraryRail() {
 }
 
 export function SamplesGrid() {
-  const { t, view, libraryState, readCatalogue } = useApp(), looks = useLibrary(), [genre, setGenre] = useState(memory.genre)
+  const { t, view, hasCatalogue, libraryState, readCatalogue } = useApp(), looks = useLibrary(), [genre, setGenre] = useState(memory.genre)
   const rows = looks.filter(o => !genre || o.style === genre - 1)
   const options = ALL_STYLES.map((s, i) => { const n = i ? looks.filter(o => o.style === i - 1).length : looks.length; return { en: `${s.en} ${n}`, ms: `${s.ms} ${n}` } })
   return (
     <>
       <ModelSwitch /><BackLink label={view.page === 1 ? t('My wardrobe', 'Almari saya') : t('Home', 'Utama')} />
-      <h2>{t('Outfit Library', 'Koleksi Gaya')} · {rows.length}</h2>
+      <h2>{hasCatalogue ? t('Outfit Library', 'Koleksi Gaya') : t('Sample Outfits', 'Contoh Gaya')} · {rows.length}</h2>
       <Chips options={options} value={genre} onChange={i => { memory.genre = i; setGenre(i) }} />
       {rows.length ? <div className="sampleGrid">{rows.map(o => <LookCard key={o.library} raw={o} />)}</div> : <LibraryNote state={libraryState} retry={readCatalogue} />}
     </>
@@ -154,7 +154,7 @@ export function HomePage({ openCategory }: { openCategory: (k: number) => void }
             return <button key={k} type="button" className="cat" onClick={() => (pool.length ? openCategory(k) : go(3))}>{pool.length ? <Photo g={pool[0]} /> : <span className="circle" aria-hidden="true">+</span>}{tx(c)}<br /><small>{pool.length}</small></button>
           })}
         </div>
-        <p>{inventory.length ? settings.starter ? t('Starter clothes are here so you can try outfits now. Add your own anytime.', 'Pakaian permulaan disediakan supaya anda boleh cuba gaya sekarang. Tambah pakaian sendiri bila-bila masa.') : t('Suggestions use only clothes you own.', 'Cadangan hanya daripada pakaian yang anda miliki.') : t('Start with a photo of your clothes, or mark library pieces you already own.', 'Mulakan dengan foto pakaian anda, atau tandakan item koleksi yang anda miliki.')}</p>
+        <p>{inventory.length ? settings.starter ? t('Starter clothes are here so you can try outfits now. Add your own anytime.', 'Pakaian permulaan disediakan supaya anda boleh cuba gaya sekarang. Tambah pakaian sendiri bila-bila masa.') : t('Suggestions use only clothes you own.', 'Cadangan hanya daripada pakaian yang anda miliki.') : t('Start with a photo of your clothes.', 'Mulakan dengan foto pakaian anda.')}</p>
         <button type="button" className="styleNow" onClick={() => setAiTab(0)}><Icon name="sparkle" />{t('Style with Pakai AI', 'Gaya dengan Pakai AI')}</button>
       </div>
       <div className="row heading"><h2>{t('My Possible Outfits', 'Padanan Saya')}</h2><button type="button" className="link" onClick={() => push({ page: 0, kind: 'browse', section: 1 })}>{t('Explore →', 'Teroka →')}</button></div>

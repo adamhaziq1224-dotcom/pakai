@@ -2,7 +2,7 @@
 import { colorScheme, distance, isNeutral, type Scheme } from './color'
 import { SCORE_WEIGHTS, type ScorePart, type Weights } from './data/weights'
 import { T, list } from './i18n'
-import { DIRECTION_AESTHETICS, isFull, traits, type Fit, type Labels } from './labels'
+import { DIRECTION_AESTHETICS, isEssential, isFull, traits, type Fit, type Labels } from './labels'
 import { lookKey, tasteScore, wornRecently, type Profile } from './profile'
 import type { Fashion, Garment, Text } from './types'
 
@@ -39,10 +39,9 @@ export function shoeKind(g: Garment): 'sneakers' | 'dressy' | 'open' | null {
 }
 
 /** How well one fashion category fits a preference. Nothing scores zero, so nothing is ever hidden. */
-export function audienceScore(audience: Labels['audience'], fashion: Fashion = 'all') {
-  if (fashion === 'all') return 100
+export function audienceScore(audience: Labels['audience'], fashion?: Fashion) {
+  if (!fashion) return 100
   if (audience === null) return 70
-  if (fashion === 'unisex') return audience === 0 ? 100 : 45
   return audience === 0 ? 92 : audience === (fashion === 'male' ? 1 : 2) ? 100 : 15
 }
 function occasionScore(g: Garment, occasion: number) {
@@ -134,7 +133,8 @@ export function scoreOutfit(pieces: Garment[], c: ScoreContext = {}): Score {
   const weather = c.weather === undefined ? 80 : strict(clothes.map(g => weatherScore(g, c.weather!)))
   if (c.weather !== undefined && clothes.some(g => weatherScore(g, c.weather!) < 30)) warnings.push(T('One piece does not suit the weather.', 'Satu item kurang sesuai dengan cuaca.'))
   let accessory = extras.length ? mean(extras.map(g => accessoryScore(g, clothes, c))) : 88
-  if (extras.length > 2) { accessory -= 30 * (extras.length - 2); warnings.push(T('Too many accessories.', 'Terlalu banyak aksesori.')) }
+  const added = extras.filter(g => !isEssential(g)).length
+  if (added > 2) { accessory -= 30 * (added - 2); warnings.push(T('Too many accessories.', 'Terlalu banyak aksesori.')) }
 
   if (c.profile?.disliked.includes(lookKey(pieces.map(g => g.id)))) preference = 0
   const parts = Object.fromEntries(Object.entries({ color, aesthetic, occasion, fit, preference, weather, accessory }).map(([k, v]) => [k, Math.round(clamp(v))])) as Record<ScorePart, number>
@@ -150,8 +150,8 @@ export function scoreOutfit(pieces: Garment[], c: ScoreContext = {}): Score {
 }
 const VERDICTS = list(['Excellent match', 'Good match', 'Workable', 'Weak match'], ['Sangat serasi', 'Serasi', 'Boleh dipakai', 'Kurang serasi'])
 export const verdict = (total: number) => VERDICTS[total >= 88 ? 0 : total >= 78 ? 1 : total >= 62 ? 2 : 3]
-/** The fashion category of a whole outfit. */
-export function outfitAudience(pieces: Garment[]): 0 | 1 | 2 {
-  const tags = pieces.filter(g => g.type !== 4).map(g => traits(g).audience), male = tags.includes(1), female = tags.includes(2)
-  return male === female ? 0 : male ? 1 : 2
+/** Every outfit is either Male or Female. Pieces that suit both, or an even mix, follow the user's choice. */
+export function outfitAudience(pieces: Garment[], chosen: Fashion): 1 | 2 {
+  const count = (tag: 1 | 2) => pieces.filter(g => g.type !== 4 && traits(g).audience === tag).length, male = count(1), female = count(2)
+  return male === female ? (chosen === 'male' ? 1 : 2) : male > female ? 1 : 2
 }

@@ -33,6 +33,11 @@ describe('unexpected catalogue data', () => {
     const { looks } = readLibrary({ garments: base, outfits: [look('ok', ['a', 'b', 'c']), look('gone', ['a', 'b', 'z']), look('twice', ['a', 'a', 'b', 'c']), look('bare', ['a', 'b']), look('tops', ['a', 'd', 'b', 'c'])] })
     expect(looks.map(l => l.library)).toEqual(['ok'])
   })
+  it('accepts a full set without bottoms, and only then', () => {
+    const { garments, looks } = readLibrary({ garments: [...base, garment('kurung', 0, { full: true })], outfits: [look('set', ['kurung', 'c']), look('doubled', ['kurung', 'b', 'c']), look('bare', ['a', 'c'])] })
+    expect(garments.find(g => g.id === 'kurung')!.full).toBe(true)
+    expect(looks.map(l => l.library)).toEqual(['set'])
+  })
   it('needs a secure source link for a trend', () => {
     const trend = (id: string, url: string) => ({ id, name: { en: id, ms: id }, style: 2, platforms: ['TikTok'], source: { title: 'T', publisher: 'P', url, checked: '2026-12-26' }, looks: [{ id: id + '-1', ids: ['a', 'b', 'c'], tag: 0 }] })
     const { trends } = readLibrary({ garments: base, trends: [trend('good', 'https://example.test'), trend('bad', 'javascript:alert(1)')] })

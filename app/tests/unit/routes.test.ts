@@ -95,7 +95,7 @@ describe('what the stylist receives', () => {
     const labels = { full: false, audience: 1, subtype: 'Oxford shirt', material: 'Cotton', pattern: 'Plain', fit: 'Slim', aesthetics: [1], occasions: [2], weather: [0], formality: 6 }
     await style(post({ ...styleBody, fashion: 'male', taste: { likes: ['Minimalist'], avoids: [] }, wardrobe: wardrobe.map(g => ({ ...g, labels })) }))
     const sent = JSON.parse(generate.mock.calls[0][0].contents[0].parts[0].text)
-    expect(sent).toMatchObject({ fashionPreference: 'Male and Unisex first', likes: ['Minimalist'] })
+    expect(sent).toMatchObject({ fashionPreference: 'Male', likes: ['Minimalist'] })
     expect(sent.wardrobe[0]).toMatchObject({ madeFor: 'Male', styles: ['Smart Casual'], occasions: ['Office'], formality: 6 })
     expect(JSON.stringify(sent)).not.toMatch(/photo|blob:|base64/i)
   })

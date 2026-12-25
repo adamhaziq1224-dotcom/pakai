@@ -1,0 +1,953 @@
+{
+ "schema": 1,
+ "garments": [
+  {
+   "id": "cd-d073241f-b863-4f87-9aeb-c4c99317fc70",
+   "type": 0,
+   "name": {
+    "en": "Grey camo t-shirt",
+    "ms": "T-shirt celoreng kelabu"
+   },
+   "subtype": "t-shirt",
+   "color": "#6e7280",
+   "colorName": "grey",
+   "tag": 1,
+   "directions": [
+    2,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": null,
+   "material": "cotton",
+   "fit": "regular",
+   "image": "images/cd-d073241f-b863-4f87-9aeb-c4c99317fc70.0f054ae7.webp",
+   "thumb": "thumbs/cd-d073241f-b863-4f87-9aeb-c4c99317fc70.0f054ae7.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "d073241f-b863-4f87-9aeb-c4c99317fc70",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/d073241f-b863-4f87-9aeb-c4c99317fc70.jpg",
+    "given": {
+     "label": "T-Shirt"
+    },
+    "importedAt": "2026-12-25T16:26:17.809Z"
+   }
+  },
+  {
+   "id": "cd-f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8",
+   "type": 0,
+   "name": {
+    "en": "Blue striped t-shirt",
+    "ms": "T-shirt berjalur biru"
+   },
+   "subtype": "t-shirt",
+   "color": "#7f7b90",
+   "colorName": "blue",
+   "tag": 2,
+   "directions": [
+    0,
+    5
+   ],
+   "occasions": [
+    1,
+    3
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": null,
+   "material": "cotton",
+   "fit": "regular",
+   "image": "images/cd-f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8.1e378d90.webp",
+   "thumb": "thumbs/cd-f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8.1e378d90.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8.jpg",
+    "given": {
+     "label": "T-Shirt"
+    },
+    "importedAt": "2026-12-25T16:26:17.810Z"
+   }
+  },
+  {
+   "id": "cd-4bf0c9ac-a79b-45ad-96ba-bb354b85274a",
+   "type": 0,
+   "name": {
+    "en": "Blue chevron longsleeve",
+    "ms": "Baju lengan panjang corak chevron biru"
+   },
+   "subtype": "longsleeve",
+   "color": "#0d4d68",
+   "colorName": "blue",
+   "tag": 2,
+   "directions": [
+    0,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    2
+   ],
+   "footwear": null,
+   "material": "cotton",
+   "fit": "regular",
+   "image": "images/cd-4bf0c9ac-a79b-45ad-96ba-bb354b85274a.13dc2f54.webp",
+   "thumb": "thumbs/cd-4bf0c9ac-a79b-45ad-96ba-bb354b85274a.13dc2f54.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "4bf0c9ac-a79b-45ad-96ba-bb354b85274a",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/4bf0c9ac-a79b-45ad-96ba-bb354b85274a.jpg",
+    "given": {
+     "label": "Longsleeve"
+    },
+    "importedAt": "2026-12-25T16:26:17.810Z"
+   }
+  },
+  {
+   "id": "cd-50672a01-02ba-4583-8ce1-dda8b1884820",
+   "type": 0,
+   "name": {
+    "en": "Blue striped polo",
+    "ms": "Baju polo berjalur biru"
+   },
+   "subtype": "polo shirt",
+   "color": "#1d253c",
+   "colorName": "blue",
+   "tag": 1,
+   "directions": [
+    0,
+    5
+   ],
+   "occasions": [
+    1,
+    3
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": null,
+   "material": "cotton",
+   "fit": "regular",
+   "image": "images/cd-50672a01-02ba-4583-8ce1-dda8b1884820.712e5447.webp",
+   "thumb": "thumbs/cd-50672a01-02ba-4583-8ce1-dda8b1884820.712e5447.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "50672a01-02ba-4583-8ce1-dda8b1884820",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/50672a01-02ba-4583-8ce1-dda8b1884820.jpg",
+    "given": {
+     "label": "Polo"
+    },
+    "importedAt": "2026-12-25T16:36:06.966Z"
+   }
+  },
+  {
+   "id": "cd-4e6276b7-564c-4a32-9218-13cfc9148263",
+   "type": 1,
+   "name": {
+    "en": "Dark blue jeans",
+    "ms": "Seluar jeans biru gelap"
+   },
+   "subtype": "jeans",
+   "color": "#212d43",
+   "colorName": "dark blue",
+   "tag": 2,
+   "directions": [
+    0,
+    2
+   ],
+   "occasions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "weather": [
+    0,
+    2
+   ],
+   "footwear": null,
+   "material": "denim",
+   "fit": "skinny",
+   "image": "images/cd-4e6276b7-564c-4a32-9218-13cfc9148263.ccb8b628.webp",
+   "thumb": "thumbs/cd-4e6276b7-564c-4a32-9218-13cfc9148263.ccb8b628.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "4e6276b7-564c-4a32-9218-13cfc9148263",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/4e6276b7-564c-4a32-9218-13cfc9148263.jpg",
+    "given": {
+     "label": "Pants"
+    },
+    "importedAt": "2026-12-25T16:27:28.937Z"
+   }
+  },
+  {
+   "id": "cd-2adfd297-5e23-449b-bb28-b35a361b4645",
+   "type": 1,
+   "name": {
+    "en": "Dark blue jeans",
+    "ms": "Seluar jeans biru gelap"
+   },
+   "subtype": "jeans",
+   "color": "#182637",
+   "colorName": "dark blue",
+   "tag": 2,
+   "directions": [
+    2,
+    5
+   ],
+   "occasions": [
+    1,
+    3
+   ],
+   "weather": [
+    0,
+    2
+   ],
+   "footwear": null,
+   "material": "denim",
+   "fit": "relaxed",
+   "image": "images/cd-2adfd297-5e23-449b-bb28-b35a361b4645.510a00cc.webp",
+   "thumb": "thumbs/cd-2adfd297-5e23-449b-bb28-b35a361b4645.510a00cc.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "2adfd297-5e23-449b-bb28-b35a361b4645",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/2adfd297-5e23-449b-bb28-b35a361b4645.jpg",
+    "given": {
+     "label": "Pants"
+    },
+    "importedAt": "2026-12-25T16:27:28.937Z"
+   }
+  },
+  {
+   "id": "cd-a19ddb4a-41f1-4260-a1f7-05e9d96f7b44",
+   "type": 1,
+   "name": {
+    "en": "Blue wash jeans",
+    "ms": "Seluar jeans biru"
+   },
+   "subtype": "jeans",
+   "color": "#394749",
+   "colorName": "blue",
+   "tag": 2,
+   "directions": [
+    0,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    4
+   ],
+   "weather": [
+    0,
+    2
+   ],
+   "footwear": null,
+   "material": "denim",
+   "fit": "regular",
+   "image": "images/cd-a19ddb4a-41f1-4260-a1f7-05e9d96f7b44.4271e897.webp",
+   "thumb": "thumbs/cd-a19ddb4a-41f1-4260-a1f7-05e9d96f7b44.4271e897.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "a19ddb4a-41f1-4260-a1f7-05e9d96f7b44",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/a19ddb4a-41f1-4260-a1f7-05e9d96f7b44.jpg",
+    "given": {
+     "label": "Pants"
+    },
+    "importedAt": "2026-12-25T17:01:53.592Z"
+   }
+  },
+  {
+   "id": "cd-be2b21ed-aacc-42d1-b667-c28746fcd47b",
+   "type": 1,
+   "name": {
+    "en": "Black track pants",
+    "ms": "Seluar trek hitam"
+   },
+   "subtype": "track pants",
+   "color": "#0f1830",
+   "colorName": "black",
+   "tag": 0,
+   "directions": [
+    5
+   ],
+   "occasions": [
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    1,
+    2
+   ],
+   "footwear": null,
+   "material": "polyester",
+   "fit": "slim",
+   "image": "images/cd-be2b21ed-aacc-42d1-b667-c28746fcd47b.ee7e416b.webp",
+   "thumb": "thumbs/cd-be2b21ed-aacc-42d1-b667-c28746fcd47b.ee7e416b.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "be2b21ed-aacc-42d1-b667-c28746fcd47b",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/be2b21ed-aacc-42d1-b667-c28746fcd47b.jpg",
+    "given": {
+     "label": "Pants"
+    },
+    "importedAt": "2026-12-25T17:01:53.592Z"
+   }
+  },
+  {
+   "id": "abo-B079149QX6",
+   "type": 2,
+   "name": {
+    "en": "Black white sneakers",
+    "ms": "Kasut sukan hitam putih"
+   },
+   "subtype": "sneakers",
+   "color": "#1c1919",
+   "colorName": "black",
+   "tag": 1,
+   "directions": [
+    2,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": "sneakers",
+   "material": "Knit",
+   "fit": null,
+   "image": "images/abo-B079149QX6.3d283178.webp",
+   "thumb": "thumbs/abo-B079149QX6.3d283178.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B079149QX6",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/1d/1d5c1bbf.jpg",
+    "given": {
+     "title": "Amazon Brand - Symbol Men's Black White Polyester Sneakers-10 UK (AZ-YS-193 A)",
+     "brand": "Amazon Brand - Symbol",
+     "color": "Black White",
+     "material": "Knit",
+     "productType": "SHOES"
+    },
+    "importedAt": "2026-12-25T16:29:58.855Z"
+   }
+  },
+  {
+   "id": "abo-B07YFGDYZD",
+   "type": 2,
+   "name": {
+    "en": "White fashion sneakers",
+    "ms": "Kasut fesyen putih"
+   },
+   "subtype": "sneakers",
+   "color": "#e8e9e7",
+   "colorName": "white",
+   "tag": 2,
+   "directions": [
+    0,
+    1,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    4
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": "sneakers",
+   "material": "synthetic",
+   "fit": null,
+   "image": "images/abo-B07YFGDYZD.29c0714d.webp",
+   "thumb": "thumbs/abo-B07YFGDYZD.29c0714d.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B07YFGDYZD",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/ce/ce1d02e2.jpg",
+    "given": {
+     "title": "Concept 3 by Skechers Next Big Shine Lace-up Fashion Sneaker, White, 4.5 UK",
+     "brand": "Concept 3 by Skechers",
+     "color": "White",
+     "material": null,
+     "productType": "SHOES"
+    },
+    "importedAt": "2026-12-25T16:29:58.855Z"
+   }
+  },
+  {
+   "id": "abo-B07BDZC3L8",
+   "type": 2,
+   "name": {
+    "en": "Black red sneakers",
+    "ms": "Kasut sukan hitam merah"
+   },
+   "subtype": "sneakers",
+   "color": "#3a3a3a",
+   "colorName": "black",
+   "tag": 1,
+   "directions": [
+    2,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": "sneakers",
+   "material": "Polyester",
+   "fit": null,
+   "image": "images/abo-B07BDZC3L8.00c8d2fc.webp",
+   "thumb": "thumbs/abo-B07BDZC3L8.00c8d2fc.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B07BDZC3L8",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/54/54f35bec.jpg",
+    "given": {
+     "title": "Amazon Brand - Symbol Men's Grey Sneakers-11 UK/India (45 EU) (AZ-YS-185 C)",
+     "brand": "Amazon Brand - Symbol",
+     "color": "Grey",
+     "material": "Polyester",
+     "productType": "SHOES"
+    },
+    "importedAt": "2026-12-25T16:29:58.855Z"
+   }
+  },
+  {
+   "id": "abo-B083ZS5RQR",
+   "type": 2,
+   "name": {
+    "en": "Grey orange running shoes",
+    "ms": "Kasut larian kelabu oren"
+   },
+   "subtype": "running shoes",
+   "color": "#484547",
+   "colorName": "grey",
+   "tag": 1,
+   "directions": [
+    2,
+    5
+   ],
+   "occasions": [
+    1,
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    1
+   ],
+   "footwear": "sneakers",
+   "material": "Mesh",
+   "fit": null,
+   "image": "images/abo-B083ZS5RQR.43d30c36.webp",
+   "thumb": "thumbs/abo-B083ZS5RQR.43d30c36.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B083ZS5RQR",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/69/69f14e2e.jpg",
+    "given": {
+     "title": "Acteo Men's Grey Running Shoes-9 UK (43 EU) (AC1040-Grey)",
+     "brand": "Acteo",
+     "color": "Grey",
+     "material": "Mesh",
+     "productType": "SHOES"
+    },
+    "importedAt": "2026-12-25T17:15:43.680Z"
+   }
+  },
+  {
+   "id": "cd-69b8ce1a-99eb-4e45-83bd-d95b2e04f2e5",
+   "type": 3,
+   "name": {
+    "en": "White blazer jacket",
+    "ms": "Jaket blazer putih"
+   },
+   "subtype": "blazer",
+   "color": "#e4dbc8",
+   "colorName": "white",
+   "tag": 2,
+   "directions": [
+    0,
+    3
+   ],
+   "occasions": [
+    0,
+    2,
+    4
+   ],
+   "weather": [
+    0,
+    2
+   ],
+   "footwear": null,
+   "material": "cotton",
+   "fit": "regular",
+   "image": "images/cd-69b8ce1a-99eb-4e45-83bd-d95b2e04f2e5.e2c94240.webp",
+   "thumb": "thumbs/cd-69b8ce1a-99eb-4e45-83bd-d95b2e04f2e5.e2c94240.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "69b8ce1a-99eb-4e45-83bd-d95b2e04f2e5",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/69b8ce1a-99eb-4e45-83bd-d95b2e04f2e5.jpg",
+    "given": {
+     "label": "Blazer"
+    },
+    "importedAt": "2026-12-25T16:26:52.214Z"
+   }
+  },
+  {
+   "id": "cd-1dcf0cd4-ca7e-46ac-90c7-ce465153a7f0",
+   "type": 3,
+   "name": {
+    "en": "Blue fleece vest",
+    "ms": "Vest bulu biru"
+   },
+   "subtype": "vest",
+   "color": "#3b4958",
+   "colorName": "blue",
+   "tag": 0,
+   "directions": [
+    5
+   ],
+   "occasions": [
+    3,
+    6
+   ],
+   "weather": [
+    2
+   ],
+   "footwear": null,
+   "material": "fleece",
+   "fit": "regular",
+   "image": "images/cd-1dcf0cd4-ca7e-46ac-90c7-ce465153a7f0.cfb674f8.webp",
+   "thumb": "thumbs/cd-1dcf0cd4-ca7e-46ac-90c7-ce465153a7f0.cfb674f8.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "1dcf0cd4-ca7e-46ac-90c7-ce465153a7f0",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/1dcf0cd4-ca7e-46ac-90c7-ce465153a7f0.jpg",
+    "given": {
+     "label": "Outwear"
+    },
+    "importedAt": "2026-12-25T16:26:52.214Z"
+   }
+  },
+  {
+   "id": "cd-b8f3af98-e650-4f59-a3f3-513a1c5ec418",
+   "type": 3,
+   "name": {
+    "en": "Black leather jacket",
+    "ms": "Jaket kulit hitam"
+   },
+   "subtype": "biker jacket",
+   "color": "#3b3945",
+   "colorName": "black",
+   "tag": 2,
+   "directions": [
+    2
+   ],
+   "occasions": [
+    3,
+    4
+   ],
+   "weather": [
+    2
+   ],
+   "footwear": null,
+   "material": "leather",
+   "fit": "fitted",
+   "image": "images/cd-b8f3af98-e650-4f59-a3f3-513a1c5ec418.fdfe2c85.webp",
+   "thumb": "thumbs/cd-b8f3af98-e650-4f59-a3f3-513a1c5ec418.fdfe2c85.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "b8f3af98-e650-4f59-a3f3-513a1c5ec418",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/b8f3af98-e650-4f59-a3f3-513a1c5ec418.jpg",
+    "given": {
+     "label": "Outwear"
+    },
+    "importedAt": "2026-12-25T16:26:52.214Z"
+   }
+  },
+  {
+   "id": "cd-c7f0e9ee-507b-4b89-b7d1-7669a680560e",
+   "type": 3,
+   "name": {
+    "en": "Beige casual blazer",
+    "ms": "Blazer kasual beige"
+   },
+   "subtype": "blazer",
+   "color": "#bca68e",
+   "colorName": "beige",
+   "tag": 2,
+   "directions": [
+    0,
+    3
+   ],
+   "occasions": [
+    0,
+    2,
+    4
+   ],
+   "weather": [
+    0,
+    2
+   ],
+   "footwear": null,
+   "material": "cotton",
+   "fit": "regular",
+   "image": "images/cd-c7f0e9ee-507b-4b89-b7d1-7669a680560e.cf783cd8.webp",
+   "thumb": "thumbs/cd-c7f0e9ee-507b-4b89-b7d1-7669a680560e.cf783cd8.webp",
+   "source": {
+    "id": "clothing",
+    "recordId": "c7f0e9ee-507b-4b89-b7d1-7669a680560e",
+    "url": "https://github.com/alexeygrigorev/clothing-dataset/blob/7ed86a9cc56763b6acb35e41cb35184e43a5d218/images/c7f0e9ee-507b-4b89-b7d1-7669a680560e.jpg",
+    "given": {
+     "label": "Blazer"
+    },
+    "importedAt": "2026-12-25T16:53:36.685Z"
+   }
+  },
+  {
+   "id": "abo-B083547PFY",
+   "type": 4,
+   "name": {
+    "en": "Tan shoulder bag",
+    "ms": "Beg bahu coklat tan"
+   },
+   "subtype": "shoulder bag",
+   "color": "#863923",
+   "colorName": "tan",
+   "tag": 2,
+   "directions": [
+    0,
+    1,
+    3
+   ],
+   "occasions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "weather": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "footwear": null,
+   "material": "Synthetic",
+   "fit": null,
+   "image": "images/abo-B083547PFY.7e1f76a6.webp",
+   "thumb": "thumbs/abo-B083547PFY.7e1f76a6.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B083547PFY",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/b1/b1209c86.jpg",
+    "given": {
+     "title": "Amazon Brand - Eden & Ivy Women's Handbag (Tan)",
+     "brand": "Amazon Brand - Eden & Ivy",
+     "color": "Tan",
+     "material": "Synthetic",
+     "productType": "HANDBAG"
+    },
+    "importedAt": "2026-12-25T16:30:34.120Z"
+   }
+  },
+  {
+   "id": "abo-B07WNNY3VZ",
+   "type": 4,
+   "name": {
+    "en": "Pink shoulder bag",
+    "ms": "Beg bahu merah jambu"
+   },
+   "subtype": "shoulder bag",
+   "color": "#dbafa1",
+   "colorName": "pink",
+   "tag": 2,
+   "directions": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "occasions": [
+    1,
+    3,
+    4
+   ],
+   "weather": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "footwear": null,
+   "material": "Faux Leather",
+   "fit": null,
+   "image": "images/abo-B07WNNY3VZ.ff480cd3.webp",
+   "thumb": "thumbs/abo-B07WNNY3VZ.ff480cd3.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B07WNNY3VZ",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/ae/ae51dfac.jpg",
+    "given": {
+     "title": "Flavia Women's Handbag (Pink)",
+     "brand": "Flavia",
+     "color": "Pink",
+     "material": "Faux Leather",
+     "productType": "HANDBAG"
+    },
+    "importedAt": "2026-12-25T16:30:34.120Z"
+   }
+  },
+  {
+   "id": "abo-B07WR365FQ",
+   "type": 4,
+   "name": {
+    "en": "Blue tote bag",
+    "ms": "Beg jinjing biru"
+   },
+   "subtype": "tote bag",
+   "color": "#263c54",
+   "colorName": "blue",
+   "tag": 2,
+   "directions": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "occasions": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "weather": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "footwear": null,
+   "material": "Faux Leather",
+   "fit": null,
+   "image": "images/abo-B07WR365FQ.eb7bbc0c.webp",
+   "thumb": "thumbs/abo-B07WR365FQ.eb7bbc0c.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B07WR365FQ",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/dc/dc66731b.jpg",
+    "given": {
+     "title": "Flavia Women's Handbag (Blue)",
+     "brand": "Flavia",
+     "color": "Blue",
+     "material": "Faux Leather",
+     "productType": "HANDBAG"
+    },
+    "importedAt": "2026-12-25T16:30:34.120Z"
+   }
+  },
+  {
+   "id": "abo-B0767VG66K",
+   "type": 4,
+   "name": {
+    "en": "Metallic geometric crossbody bag",
+    "ms": "Beg silang geometri berkilau"
+   },
+   "subtype": "crossbody bag",
+   "color": "#805b4d",
+   "colorName": "multicolor",
+   "tag": 2,
+   "directions": [
+    2,
+    0
+   ],
+   "occasions": [
+    3,
+    4
+   ],
+   "weather": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "footwear": null,
+   "material": "60% Microfiber, 40% TPU",
+   "fit": null,
+   "image": "images/abo-B0767VG66K.42f2bc61.webp",
+   "thumb": "thumbs/abo-B0767VG66K.42f2bc61.webp",
+   "source": {
+    "id": "abo",
+    "recordId": "B0767VG66K",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/images/original/88/88bc96af.jpg",
+    "given": {
+     "title": "Amazon Brand - The Fix Tiffni Geometric Hard Shell Chain Strap Crossbody Bag, aurora blush metallic",
+     "brand": "The Fix",
+     "color": "Aurora Blush Metallic",
+     "material": "60% Microfiber, 40% TPU",
+     "productType": "HANDBAG"
+    },
+    "importedAt": "2026-12-25T17:19:06.843Z"
+   }
+  }
+ ],
+ "outfits": [
+  {
+   "id": "o-0",
+   "ids": [
+    "cd-d073241f-b863-4f87-9aeb-c4c99317fc70",
+    "cd-4e6276b7-564c-4a32-9218-13cfc9148263",
+    "abo-B079149QX6"
+   ],
+   "origin": "generated",
+   "direction": 0,
+   "occasion": 0,
+   "style": 0,
+   "tag": 0,
+   "name": {
+    "en": "Library look 1",
+    "ms": "Library look 1"
+   }
+  },
+  {
+   "id": "o-1",
+   "ids": [
+    "cd-f24dcd9a-6597-412a-88b0-0ad7ef9aa2e8",
+    "cd-2adfd297-5e23-449b-bb28-b35a361b4645",
+    "abo-B07YFGDYZD"
+   ],
+   "origin": "generated",
+   "direction": 1,
+   "occasion": 1,
+   "style": 1,
+   "tag": 0,
+   "name": {
+    "en": "Library look 2",
+    "ms": "Library look 2"
+   }
+  },
+  {
+   "id": "o-2",
+   "ids": [
+    "cd-4bf0c9ac-a79b-45ad-96ba-bb354b85274a",
+    "cd-a19ddb4a-41f1-4260-a1f7-05e9d96f7b44",
+    "abo-B07BDZC3L8"
+   ],
+   "origin": "generated",
+   "direction": 2,
+   "occasion": 2,
+   "style": 2,
+   "tag": 0,
+   "name": {
+    "en": "Library look 3",
+    "ms": "Library look 3"
+   }
+  },
+  {
+   "id": "o-3",
+   "ids": [
+    "cd-50672a01-02ba-4583-8ce1-dda8b1884820",
+    "cd-be2b21ed-aacc-42d1-b667-c28746fcd47b",
+    "abo-B083ZS5RQR"
+   ],
+   "origin": "generated",
+   "direction": 3,
+   "occasion": 3,
+   "style": 3,
+   "tag": 0,
+   "name": {
+    "en": "Library look 4",
+    "ms": "Library look 4"
+   }
+  }
+ ],
+ "trends": [
+  {
+   "id": "t1",
+   "name": {
+    "en": "Test trend",
+    "ms": "Test trend"
+   },
+   "style": 1,
+   "platforms": [
+    "TikTok"
+   ],
+   "origin": "recreation",
+   "source": {
+    "title": "Trend article",
+    "publisher": "Test Magazine",
+    "url": "https://example.test/trend",
+    "date": "2026-12-01",
+    "checked": "2026-12-26"
+   },
+   "looks": [
+    {
+     "id": "t-1",
+     "ids": [
+      "cd-50672a01-02ba-4583-8ce1-dda8b1884820",
+      "cd-be2b21ed-aacc-42d1-b667-c28746fcd47b",
+      "abo-B083ZS5RQR"
+     ],
+     "tag": 0
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "clothing",
+   "title": "Clothing Dataset (full, 5,000+ images)",
+   "url": "https://github.com/alexeygrigorev/clothing-dataset",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://github.com/alexeygrigorev/clothing-dataset/blob/master/LICENSE",
+   "attribution": "Alexey Grigorev and the contributors of the Clothing Dataset",
+   "changes": "Backgrounds removed, trimmed and resized by PAKAI.",
+   "version": "7ed86a9cc56763b6acb35e41cb35184e43a5d218",
+   "garments": 279,
+   "examined": 312,
+   "sourceOutfits": 0
+  },
+  {
+   "id": "abo",
+   "title": "Amazon Berkeley Objects (ABO)",
+   "url": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "Images and data: Amazon.com. Dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora (Amazon.com), Jasmine Collins and Jitendra Malik (UC Berkeley)",
+   "changes": "Backgrounds removed, trimmed and resized by PAKAI.",
+   "version": "e288a3e706dcf72a",
+   "garments": 146,
+   "examined": 204,
+   "sourceOutfits": 0
+  }
+ ]
+}

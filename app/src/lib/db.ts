@@ -8,8 +8,8 @@ export interface GarmentRecord { id: string; name: Text; type: Category; color: 
 export interface Settings {
   /** True shows My wardrobe on the Wardrobe tab, false the Outfit Library. */
   lang: Lang; mine: boolean; preference: Tag; pin: string | null; bookmarks: number[]
-  /** Null until the first-run question is answered. */
-  fashion: Fashion | null
+  /** Whose clothes come first. Starts as male and is changed in Settings. */
+  fashion: Fashion
   /** The virtual model: 1 male, 2 female. */
   model: 1 | 2
   /** True sends new photos to Gemini automatically, false waits for a tap, null has not been asked. */
@@ -21,7 +21,7 @@ export interface Settings {
   /** The 25 starter clothes are in the wardrobe until the user removes them. */
   starter: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: null, model: 2, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], starter: true }
+export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: 'male', model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], starter: true }
 
 const NAME = 'pakai', VERSION = 2
 type Store = 'garments' | 'looks' | 'settings' | 'analysis' | 'renders'
@@ -66,9 +66,11 @@ export async function loadAll() {
   const [garments, looks, settings, profile] = await Promise.all([
     done<GarmentRecord[]>(tx.objectStore('garments').getAll()), done<SavedLook[]>(tx.objectStore('looks').getAll()), done<Partial<Settings> | undefined>(tx.objectStore('settings').get('app')), done<Partial<Profile> | undefined>(tx.objectStore('settings').get('profile')),
   ])
+  // Earlier versions asked a question first and also offered Unisex and Explore All. Those users start as male, or keep an older female choice.
+  const chosen = settings?.fashion === 'male' || settings?.fashion === 'female', fashion: Fashion = chosen ? settings!.fashion! : settings?.preference === 2 ? 'female' : 'male'
   return {
     garments: garments.sort((a, b) => a.createdAt - b.createdAt), looks: looks.sort((a, b) => b.createdAt - a.createdAt),
-    settings: { ...DEFAULT_SETTINGS, ...(settings?.preference ? { model: settings.preference } : {}), ...settings } as Settings,
+    settings: { ...DEFAULT_SETTINGS, ...settings, fashion, ...(chosen ? {} : { model: fashion === 'female' ? 2 : 1 }) } as Settings,
     profile: { ...EMPTY_PROFILE, ...profile, counts: { ...EMPTY_PROFILE.counts, ...profile?.counts } } as Profile,
   }
 }

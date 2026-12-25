@@ -5,6 +5,7 @@ import { edit, inferLabels, toCheck, traits } from '@/lib/labels'
 import { EMPTY_PROFILE, applyCorrections, learn, learnCorrections, tasteScore } from '@/lib/profile'
 import { accessoryScore, audienceScore, outfitAudience, scoreOutfit } from '@/lib/scoring'
 import { SAMPLE_GARMENTS } from '@/lib/data/garments'
+import { isValidOutfit } from '@/lib/matching'
 import { fromWire, toWire } from '@/lib/wire'
 import type { Garment } from '@/lib/types'
 import { analysis } from './fixtures'
@@ -79,13 +80,22 @@ describe('outfit score', () => {
     expect(scoreOutfit(set('s3', 's4', 's5'), { weather: 1 }).parts.weather).toBeLessThan(50)
     expect(scoreOutfit(set('s0', 's1', 's2', 's7', 's8', 's23', 's24')).parts.accessory).toBeLessThan(scoreOutfit(set('s0', 's1', 's2', 's7')).parts.accessory)
   })
+  it('does not count a hijab or socks as extra accessories', () => {
+    const extra = (id: string, name: string): Garment => ({ id, name: { en: name, ms: name }, type: 4, color: '#222222', tag: 2 })
+    const essentials = [extra('h', 'Black hijab'), extra('k', 'Long socks'), extra('b', 'Black handbag')], crowd = [extra('n', 'Necklace'), extra('w', 'Watch'), extra('b', 'Black handbag')]
+    const said = (more: Garment[]) => scoreOutfit([...set('s11', 's16', 's17'), ...more]).warnings.map(w => w.en)
+    expect(said(essentials)).not.toContain('Too many accessories.')
+    expect(said(crowd)).toContain('Too many accessories.')
+    expect(isValidOutfit(['s11', 's16', 's17', 'h', 'k', 'b'], [...set('s11', 's16', 's17'), ...essentials], { pin: null, extras: 1, shoe: 0 })).toBe(true)
+    expect(isValidOutfit(['s11', 's16', 's17', 'n', 'b'], [...set('s11', 's16', 's17'), ...crowd], { pin: null, extras: 1, shoe: 0 })).toBe(false)
+  })
   it('uses the fashion preference as a priority and never scores a piece zero', () => {
     const skirt = set('s11', 's16', 's5'), pants = set('s11', 's4', 's5')
     expect(scoreOutfit(skirt, { fashion: 'male' }).total).toBeLessThan(scoreOutfit(pants, { fashion: 'male' }).total)
     expect(scoreOutfit(skirt, { fashion: 'male' }).total).toBeGreaterThan(0)
-    for (const audience of [0, 1, 2, null] as const) for (const f of ['male', 'female', 'unisex', 'all'] as const) expect(audienceScore(audience, f)).toBeGreaterThan(0)
-    expect(outfitAudience(skirt)).toBe(2)
-    expect(outfitAudience(pants)).toBe(0)
+    for (const audience of [0, 1, 2, null] as const) for (const f of ['male', 'female', undefined] as const) expect(audienceScore(audience, f)).toBeGreaterThan(0)
+    expect(outfitAudience(skirt, 'male')).toBe(2)
+    expect([outfitAudience(pants, 'male'), outfitAudience(pants, 'female')]).toEqual([1, 2])
   })
   it('prefers an accessory that fits the occasion', () => expect(accessoryScore(piece('s7'), set('s11', 's4', 's5'), { occasion: 0 })).toBeGreaterThan(accessoryScore(piece('s23'), set('s11', 's4', 's5'), { occasion: 0 })))
 })

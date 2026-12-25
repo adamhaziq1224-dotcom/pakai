@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { analysis } from '../unit/fixtures'
 
+import catalogue from './catalog.fixture.json' with { type: 'json' }
+
 const jpg = 'public/images/shop.jpg'
 const both = (en: string) => ({ en, ms: en })
 const found = (change: object) => analysis({ name: both('Oxford shirt'), ...change })
@@ -9,12 +11,18 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 const online = (page: Page) => page.route('**/api/status', r => r.fulfill({ json: { configured: true, model: 'mock' } }))
 /** The tests never depend on a real key. Tests that need Gemini switch it on again. */
 test.beforeEach(({ page }) => page.route('**/api/status', r => r.fulfill({ json: { configured: false } })))
+/** A small clothing catalogue, so the tests do not depend on the published one. */
+const stock = async (page: Page) => {
+  await page.route(/\/catalog\/(images|thumbs)\//, r => r.fulfill({ path: jpg, contentType: 'image/jpeg' }))
+  await page.route('**/catalog/catalog.json', r => r.fulfill({ json: catalogue }))
+}
+test.beforeEach(({ page }) => stock(page))
+const noCatalogue = (page: Page) => page.route('**/catalog/catalog.json', r => r.fulfill({ json: { schema: 1, garments: [], outfits: [], trends: [], sources: [] } }))
 /** Most tests begin with an empty wardrobe, so the starter clothes are removed the way a user does it. */
 async function open(page: Page, starter = false) {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await page.goto('/')
-  await button(page, /^Explore All/).click()
   await expect(page.locator('.closetBox')).toContainText('25 items')
   if (!starter) {
     await tab(page, 'Wardrobe')
@@ -68,7 +76,7 @@ test('Home keeps the approved section order', async ({ page }) => {
   await expect(page.locator('.closetBox')).toContainText('0 items')
   await expect(page.locator('.dots button')).toHaveCount(4)
   const link = button(page, /^See all \d+ →$/), count = Number((await link.innerText()).match(/\d+/)![0])
-  expect(count).toBeGreaterThanOrEqual(100)
+  expect(count).toBe(catalogue.outfits.length)
   await link.click()
   await expect(page.locator('.sampleGrid article')).toHaveCount(count)
 })
@@ -191,21 +199,22 @@ test('missing key offers a labeled demo and manual entry', async ({ page }) => {
   await expect(page.locator('#kind')).toHaveValue('2')
   await expect(page.locator('.classify')).toContainText('Demo suggestion')
 })
-test('fashion preference is asked once, reorders suggestions and hides nothing', async ({ page }) => {
+test('the app opens on Home as Male, asks nothing and hides nothing', async ({ page }) => {
   await page.goto('/')
-  await button(page, /^Male/).click()
+  await expect(page.locator('.possible article')).toHaveCount(4)
+  await expect(page.locator('.possible .woman')).toHaveCount(0)
   await expect(page.locator('.closetBox')).toContainText('25 items')
   await tab(page, 'Wardrobe')
   await button(page, 'Outfit Library').first().click()
   const all = button(page, /^All \d+$/), count = Number((await all.innerText()).match(/\d+/)![0])
-  expect(count).toBeGreaterThanOrEqual(400)
+  expect(count).toBe(catalogue.garments.length)
   await expect(page.locator('.tiles button')).toHaveCount(count)
   await page.reload()
   await expect(page.locator('.closetBox')).toBeVisible()
   await tab(page, 'Pakai AI')
   await button(page, 'Styling').click()
   await expect(button(page, 'Male').first()).toHaveAttribute('aria-pressed', 'true')
-  await button(page, 'Explore All').click()
+  await expect(page.locator('main')).not.toContainText(/unisex|explore all/i)
   await button(page, 'My style profile →').click()
   await page.getByRole('group', { name: 'Favorite colors' }).getByRole('button', { name: 'Blue' }).click()
   await page.reload()
@@ -303,10 +312,10 @@ test.describe('mocked Gemini', () => {
     await expect(page.locator('#piece')).toHaveValue('Pearl bag')
     await expect(page.locator('#audience')).toHaveValue('2')
     await expect(page.locator('.moreLabels')).toContainText('to check')
-    await page.locator('#audience').selectOption({ label: 'Unisex' })
+    await page.locator('#audience').selectOption({ label: 'Male & Female' })
     await button(page, 'Add to wardrobe').click()
     await button(page, 'Pearl bag').click()
-    await expect(page.locator('.lookbox')).toContainText('Unisex')
+    await expect(page.locator('.lookbox')).toContainText('Male & Female')
   })
   test('asks once, then analyzes new photos automatically', async ({ page }) => {
     let calls = 0
@@ -413,10 +422,13 @@ test('trends link their source and credits show every license', async ({ page })
 test('a missing catalogue can be retried', async ({ page }) => {
   await page.route('**/catalog/catalog.json', r => r.fulfill({ status: 503, body: '' }))
   await open(page)
+  // The sample outfits stand in, and the credits page offers another try.
+  await expect(button(page, 'See all 100 →')).toBeVisible()
+  await button(page, 'Photo credits and licenses').click()
   await expect(page.locator('main')).toContainText('The Outfit Library could not load')
-  await page.unroute('**/catalog/catalog.json')
-  await button(page, 'Try again').first().click()
-  await expect(button(page, /^See all \d+ →$/)).toBeVisible()
+  await stock(page)
+  await button(page, 'Try again').click()
+  await expect(page.locator('.credits').filter({ hasText: 'Amazon' })).toBeVisible()
 })
 test('scrolling to a section never moves the header or tab bar', async ({ page }) => {
   await open(page)
@@ -476,6 +488,7 @@ test('a new user has ready outfits on the models and can switch the starter clot
   const cards = page.locator('.possible article')
   await expect(cards).toHaveCount(4)
   await expect(cards.filter({ hasText: 'Ready in closet · 4/4' })).toHaveCount(4)
+  await button(page, 'Female').first().click()
   // Off-Duty Denim is worn exactly by the female model. The male model shows it as inspiration.
   const denim = cards.filter({ hasText: 'Off-Duty Denim' })
   await expect(denim.locator('.featuredPhoto')).toBeVisible()
@@ -507,4 +520,43 @@ test('own clothes lead the suggestions while starter clothes are on', async ({ p
   await tab(page, 'Home')
   await expect(page.locator('.closetBox')).toContainText('26 items')
   await expect(page.locator('.possible article').first()).toContainText('Blue shirt')
+})
+
+test('tapping the open tab scrolls to the top and keeps the result', async ({ page }) => {
+  await open(page, true)
+  const top = () => page.locator('main').evaluate(m => m.scrollTop), down = () => page.locator('main').evaluate(m => { m.scrollTop = 400 })
+  for (const name of ['Home', 'Wardrobe']) {
+    await tab(page, name)
+    await down()
+    expect(await top()).toBeGreaterThan(100)
+    await tab(page, name)
+    await expect.poll(top).toBe(0)
+  }
+  await tab(page, 'Pakai AI')
+  await button(page, 'Create my outfit').click()
+  await expect(page.locator('.planResult')).toBeVisible()
+  await down()
+  await tab(page, 'Pakai AI')
+  await expect.poll(top).toBe(0)
+  await expect(page.locator('.planResult')).toBeVisible()
+  await tab(page, 'Pakai AI')
+  await expect(page.locator('.planForm')).toBeVisible()
+})
+
+test('without a catalogue, popular and sample outfits come from the starter clothes', async ({ page }) => {
+  await noCatalogue(page)
+  const errors = await open(page, true)
+  expect(await page.locator('main h2').allInnerTexts()).toEqual(['My Wardrobe', 'My Possible Outfits', 'Popular Outfit', 'Sample Outfits', 'Shop the Look'])
+  await expect(button(page, 'You already have (8)')).toHaveAttribute('aria-pressed', 'true')
+  const sunday = page.locator('article').filter({ hasText: / · \d\d/ }).first(), name = await sunday.locator('strong').innerText()
+  await sunday.getByRole('button', { name: 'Save' }).click()
+  await page.reload()
+  await tab(page, 'Saved')
+  await expect(page.locator('article')).toContainText(name)
+  await tab(page, 'Wardrobe')
+  await expect(page.getByRole('group', { name: 'Wardrobe source' })).toHaveCount(0)
+  await tab(page, 'Home')
+  await button(page, 'See all 100 →').click()
+  await expect(page.locator('.sampleGrid article')).toHaveCount(100)
+  expect(errors).toEqual([])
 })

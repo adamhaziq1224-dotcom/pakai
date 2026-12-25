@@ -7,6 +7,7 @@ import * as db from '@/lib/db'
 import { CATALOG } from '@/lib/data/catalog'
 import { SAMPLE_GARMENTS } from '@/lib/data/garments'
 import { EMPTY_LIBRARY, loadLibrary, type LibraryLook } from '@/lib/data/library'
+import { SAMPLE_LOOKS, SAMPLE_TRENDS } from '@/lib/data/samples'
 import { OCCASIONS, T } from '@/lib/i18n'
 import { FAMILIES } from '@/lib/color'
 import { cropPhoto, fromBase64, garmentPicture, toBase64, type Prepared } from '@/lib/image'
@@ -80,12 +81,12 @@ function useAppState() {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [message, setMessage] = useState<Text | null>(null)
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
-  const [library, setLibrary] = useState(EMPTY_LIBRARY), [libraryState, setLibraryState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [library, setLibrary] = useState({ ...EMPTY_LIBRARY, looks: SAMPLE_LOOKS, trends: SAMPLE_TRENDS }), [libraryState, setLibraryState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [renders, setRenders] = useState<Record<string, Render>>({})
   const job = useRef<AbortController | null>(null), shopJob = useRef<AbortController | null>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const { lang, mine, pin, model, ownedLibrary, libraryBookmarks, starter } = settings, fashion: Fashion = settings.fashion ?? 'all'
-  const preference: Tag = fashion === 'male' ? 1 : fashion === 'female' ? 2 : 0
+  const { lang, mine, pin, model, ownedLibrary, libraryBookmarks, starter } = settings, fashion = settings.fashion
+  const preference: Tag = fashion === 'male' ? 1 : 2
   const t = useCallback((en: string, ms: string) => (lang === 'ms' ? ms : en), [lang])
   const tx = useCallback((text: Text) => text[lang], [lang])
   const toast = useCallback((text: Text) => {
@@ -100,7 +101,7 @@ function useAppState() {
     try {
       const [data, extra] = await Promise.all([loadLibrary(), fetch('/catalog-labels.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})) as Promise<Record<string, Labels>>])
       const made = <L extends LibraryLook>(l: L): L => ({ ...l, occasionId: l.occasionIndex, directionId: l.direction })
-      setLibrary({ ...data, garments: data.garments.map(g => ({ ...g, labels: extra[g.id] ?? catalogLabels(g) })), looks: data.looks.map(l => ({ ...made(l), occasion: OCCASIONS[l.occasionIndex] })) })
+      setLibrary({ ...data, garments: data.garments.map(g => ({ ...g, labels: extra[g.id] ?? catalogLabels(g) })), looks: data.looks.length ? data.looks.map(l => ({ ...made(l), occasion: OCCASIONS[l.occasionIndex] })) : SAMPLE_LOOKS, trends: data.trends.length ? data.trends : SAMPLE_TRENDS })
       setLibraryState('ready')
     } catch { setLibraryState('failed') }
   }, [])
@@ -161,7 +162,7 @@ function useAppState() {
     toast(own ? T('Added to your wardrobe.', 'Ditambah ke almari anda.') : T('Removed from your wardrobe.', 'Dibuang daripada almari anda.'))
   }
   const setPin = (id: string | null) => { invalidate(); patchSettings({ pin: id }) }
-  const setFashion = (next: Fashion) => { invalidate(); patchSettings({ fashion: next, ...(next === 'male' ? { model: 1 } : next === 'female' ? { model: 2 } : {}) }) }
+  const setFashion = (next: Fashion) => { invalidate(); patchSettings({ fashion: next, model: next === 'male' ? 1 : 2 }) }
   const setModel = (next: 1 | 2) => patchSettings({ model: next })
   const piecesOf = (raw: OutfitInput) => raw.ids.flatMap(id => everything.find(g => g.id === id) ?? [])
   const note = (signal: Signal, raw: OutfitInput) => teach(p => learn(p, signal, piecesOf(raw), raw.occasionId))
@@ -364,12 +365,12 @@ function useAppState() {
 
   return {
     ready, online, lang, mine, preference, pin: ctx.pin, storageError, dismissStorageError: () => setStorageError(false), message, t, tx, toast, patchSettings,
-    settings, fashion, setFashion, model, setModel, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, setStarter, chooseIdea, pickDetected, analyzePhoto, relabel,
+    settings, fashion, setFashion, model, setModel, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library, hasCatalogue: library.garments.length > 0, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, setStarter, chooseIdea, pickDetected, analyzePhoto, relabel,
     everything, inventory, uploads, looks, ctx, prefs, setPrefs, setSource, setPin,
     view, stack, go, push, back, aiTab, setAiTab, plan, createOutfit, clearPlan, nextIdea, toggleCompare,
     shop, shopLocal, askShopping, clearShop, viewer, setViewer, draft, setDraft, addGarment, updateGarment, removeGarment,
     complete, isSaved, toggleSaved, stylePiece, styleLike, restyle, savedInputs: looks.map(savedToInput),
-    bookmarked: libraryBookmarks.flatMap((id): OutfitInput[] => [...library.looks, ...library.trends].filter(l => l.library === id)),
+    bookmarked: libraryBookmarks.flatMap((id): OutfitInput[] => [...library.looks, ...library.trends, ...SAMPLE_LOOKS, ...SAMPLE_TRENDS].filter(l => l.library === id).slice(0, 1)),
   }
 }
 export type App = ReturnType<typeof useAppState>

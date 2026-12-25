@@ -85,14 +85,14 @@ function SourceNote({ plan }: { plan: Plan }) {
   )
 }
 function Result({ plan }: { plan: Plan }) {
-  const { ctx, prefs, everything, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, setSource, t, tx } = useApp()
+  const { ctx, prefs, everything, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, setSource, hasCatalogue, t, tx } = useApp()
   const top = <div className="row editRow"><button type="button" className="link" onClick={clearPlan}>← {t('Edit preferences', 'Ubah pilihan')}</button><button type="button" className="link" onClick={() => setAiTab(2)}>{tx(WEATHER[prefs.weather])} ↗</button></div>
   if (plan.status === 'loading') return (
     <>{top}<div className="lookbox loading" role="status"><Icon name="sparkle" /><b>{t('Styling your outfit…', 'Menggayakan pakaian anda…')}</b><p>{t('Gemini is matching your pieces.', 'Gemini sedang memadankan item anda.')}</p><button type="button" className="outline" onClick={clearPlan}>{t('Cancel', 'Batal')}</button></div></>
   )
   const idea = plan.ideas[plan.index], gaps = missingSlots(idea.ids, everything), pieces = idea.ids.flatMap(id => everything.filter(g => g.id === id))
   if (gaps.length) return (
-    <>{top}<p role="status">{t('Your wardrobe needs pieces for ', 'Almari anda memerlukan item untuk ')}{gaps.map(k => tx(CATEGORIES[k])).join(', ')}.</p><Tiles items={pieces} /><button type="button" className="primary" onClick={() => go(3)}>{t('Upload clothes', 'Muat naik pakaian')}</button><button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button></>
+    <>{top}<p role="status">{t('Your wardrobe needs pieces for ', 'Almari anda memerlukan item untuk ')}{gaps.map(k => tx(CATEGORIES[k])).join(', ')}.</p><Tiles items={pieces} /><button type="button" className="primary" onClick={() => go(3)}>{t('Upload clothes', 'Muat naik pakaian')}</button>{hasCatalogue && <button type="button" className="outline" onClick={() => { setSource(false); go(1) }}>{t('Pick what I own from the library', 'Pilih yang saya miliki daripada koleksi')}</button>}</>
   )
   const upgrade = plan.upgrade && CATALOG[plan.upgrade.id], reason = plan.upgrade?.reason ?? upgrade?.reason
   const base = planOutfit(ctx, idea.ids, plan.upgrade?.id ?? null)

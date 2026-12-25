@@ -9,23 +9,9 @@ import { useApp } from './AppContext'
 import { Picks } from './LabelFields'
 import { BackLink, Chips, Photo } from './ui'
 
-export const FASHIONS: Fashion[] = ['male', 'female', 'unisex', 'all']
-export const FASHION_NAMES: Text[] = [T('Male', 'Lelaki'), T('Female', 'Wanita'), T('Unisex', 'Uniseks'), T('Explore All', 'Teroka semua')]
-const NOTES: Text[] = [
-  T('Male and Unisex pieces come first.', 'Pakaian Lelaki dan Uniseks diutamakan.'), T('Female and Unisex pieces come first.', 'Pakaian Wanita dan Uniseks diutamakan.'),
-  T('Gender-neutral pieces come first.', 'Pakaian neutral gender diutamakan.'), T('Suggestions use every category.', 'Cadangan daripada semua kategori.'),
-]
-/** First-run question. It sets priority only and can be changed anytime. */
-export function FashionStep() {
-  const { setFashion, t, tx } = useApp()
-  return (
-    <div className="fashionStep">
-      <h2>{t('What do you like to wear?', 'Apakah gaya pakaian anda?')}</h2>
-      <p>{t('This decides what appears first. Nothing is hidden, and you can change it anytime.', 'Pilihan ini menentukan apa yang dipaparkan dahulu. Tiada pakaian disembunyikan dan anda boleh menukarnya bila-bila masa.')}</p>
-      {FASHIONS.map((f, i) => <button key={f} type="button" className="lookbox" onClick={() => setFashion(f)}><b>{tx(FASHION_NAMES[i])}</b><span className="muted">{tx(NOTES[i])}</span></button>)}
-    </div>
-  )
-}
+export const FASHIONS: Fashion[] = ['male', 'female']
+export const FASHION_NAMES: Text[] = [T('Male', 'Lelaki'), T('Female', 'Wanita')]
+const NOTES: Text[] = [T('Outfits are made for the Male category.', 'Gaya dicipta untuk kategori Lelaki.'), T('Outfits are made for the Female category.', 'Gaya dicipta untuk kategori Wanita.')]
 export function FashionChoice() {
   const { fashion, setFashion, t, tx } = useApp(), i = FASHIONS.indexOf(fashion), label = t('Fashion preference', 'Pilihan fesyen')
   return <><h3 className="field">{label}</h3><Chips label={label} options={FASHION_NAMES} value={i} onChange={n => setFashion(FASHIONS[n])} /><div className="muted">{tx(NOTES[i])}</div></>

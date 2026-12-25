@@ -4,7 +4,7 @@ import { STORIES } from './data/stories'
 import { PALETTES } from './data/palettes'
 import { ACCESSORY_MIN } from './data/weights'
 import { DIRECTIONS, DIRECTION_TIPS, OCCASIONS, STYLES, T } from './i18n'
-import { isFull, traits } from './labels'
+import { isEssential, isFull, traits } from './labels'
 import { lookKey, tasteScore, type Profile } from './profile'
 import { accessoryScore, audienceScore, scoreOutfit, shoeKind, weatherScore, type Score, type ScoreContext } from './scoring'
 import type { Fashion, Garment, Outfit, OutfitInput, Prefs, SavedLook, Snapshot, Tag, Text } from './types'
@@ -48,7 +48,7 @@ export function closetPalette(ctx: Ctx): string[] {
   })
 }
 
-const fashionOf = (ctx: Ctx): Fashion => ctx.fashion ?? (['all', 'male', 'female'] as const)[ctx.preference]
+const fashionOf = (ctx: Ctx): Fashion | undefined => ctx.fashion ?? ([undefined, 'male', 'female'] as const)[ctx.preference]
 export const scoreContext = (ctx: Ctx, prefs: Prefs | null = ctx.prefs): ScoreContext => ({
   fashion: fashionOf(ctx), profile: ctx.profile, ...(prefs ? { occasion: prefs.destination, direction: prefs.direction, weather: prefs.weather, palette: targets(prefs) } : {}),
 })
@@ -149,7 +149,7 @@ export function isValidOutfit(ids: string[], wardrobe: Garment[], rules: OutfitR
   if (pieces.length !== ids.length) return false
   const count = (k: number) => pieces.filter(p => p.type === k).length, full = pieces.some(isFull)
   // A dress or a full set takes the place of the bottoms.
-  if (count(0) !== 1 || count(1) !== (full ? 0 : 1) || count(2) !== 1 || count(3) > 1 || count(4) > 1) return false
+  if (count(0) !== 1 || count(1) !== (full ? 0 : 1) || count(2) !== 1 || count(3) > 1 || pieces.filter(p => p.type === 4 && !isEssential(p)).length > 1) return false
   const pinned = rules.pin && wardrobe.some(g => g.id === rules.pin) ? rules.pin : null
   if (pinned && !ids.includes(pinned)) return false
   return pieces.every(p => {
@@ -176,10 +176,10 @@ export const alreadyOwns = (inventory: Garment[], id: number) => inventory.some(
 export function shoppingIds(ctx: Ctx): number[] {
   const { weather, extras, destination } = ctx.prefs
   const climate = weather === 1 ? [2, 4] : weather === 2 ? [7] : weather === 3 ? [3] : []
-  const fashion = fashionOf(ctx), personal = fashion === 'male' ? [1, 8] : fashion === 'female' ? [5, 4] : fashion === 'unisex' ? [8, 0] : []
+  const fashion = fashionOf(ctx), personal = fashion === 'male' ? [1, 8] : fashion === 'female' ? [5, 4] : []
   const order = [...personal, ...climate, ...[[0, 1, 2], [3, 1, 6], [8, 0, 4], [5, 6, 1]][broadStyle(destination)], 0, 1, 2, 3, 4, 5, 6, 7, 8]
   // Ideas outside the preference move to the end. They are never removed.
-  const late = (i: number) => +(fashion === 'male' ? [4, 5, 6].includes(i) : fashion === 'unisex' ? [5, 6].includes(i) : false)
+  const late = (i: number) => +(fashion === 'male' ? [4, 5, 6].includes(i) : false)
   return [...new Set(order)].sort((a, b) => late(a) - late(b)).filter(i => !alreadyOwns(ctx.inventory, i) &&
     (extras || [0, 2, 3, 7].includes(i)) && !(weather === 1 && i === 7) && !(weather === 3 && i === 2))
 }
@@ -226,7 +226,7 @@ export function ownLooks(ctx: Ctx): OutfitInput[] {
 /** Puts looks that suit the fashion preference first and keeps the rest. */
 export function prioritize<L>(looks: L[], ctx: Ctx, pieces: (look: L) => Garment[]): L[] {
   const fashion = fashionOf(ctx)
-  if (fashion === 'all' && !ctx.profile) return looks
+  if (!fashion && !ctx.profile) return looks
   const value = (look: L) => {
     const all = pieces(look), fit = all.map(g => audienceScore(traits(g).audience, fashion))
     // One clearly mismatched piece matters more than the average.

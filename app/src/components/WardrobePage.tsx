@@ -11,14 +11,16 @@ import { BackLink, Chips, Icon, LibraryNote, Photo, SourceSwitch, Tiles } from '
 const ALL = [{ en: 'All', ms: 'Semua' }, ...CATEGORIES]
 
 export function WardrobePage({ filter, setFilter }: { filter: number; setFilter: (k: number) => void }) {
-  const { inventory, library, libraryState, readCatalogue, mine, setSource, settings, setStarter, ctx, go, push, t } = useApp(), [clearing, setClearing] = useState(false)
+  const { inventory, library, libraryState, readCatalogue, hasCatalogue, settings: { mine: chosen }, setSource, settings, setStarter, ctx, go, push, t } = useApp(), [clearing, setClearing] = useState(false)
+  // Without a catalogue there is only one wardrobe to show.
+  const mine = chosen || !hasCatalogue
   const pool: Garment[] = mine ? [...inventory].reverse() : library.garments
   const items = useMemo(() => prioritize(pool, ctx, g => [g]).filter(g => filter < 0 || g.type === filter), [mine, inventory, library, ctx, filter]) // eslint-disable-line react-hooks/exhaustive-deps
   const chips = ALL.map((c, i) => { const n = i ? pool.filter(g => g.type === i - 1).length : pool.length; return { en: `${c.en} ${n}`, ms: `${c.ms} ${n}` } })
   return (
     <>
       <div className="row"><h2>{t('My wardrobe', 'Almari saya')}</h2><div className="row"><button type="button" className="link" onClick={() => push({ page: 1, kind: 'profile' })}>{t('My style', 'Gaya saya')}</button><button type="button" className="link" onClick={() => go(3)}>{t('+ Add', '+ Tambah')}</button></div></div>
-      <SourceSwitch />
+      {hasCatalogue && <SourceSwitch />}
       {!mine && (
         <>
           <p>{t('Real garments you can browse. They join your wardrobe only when you tap I own this.', 'Pakaian sebenar untuk anda teroka. Ia masuk ke almari hanya apabila anda tekan Saya miliki ini.')}</p>
@@ -31,7 +33,7 @@ export function WardrobePage({ filter, setFilter }: { filter: number; setFilter:
       {pool.length > 0 && <Chips options={chips} value={filter + 1} onChange={i => setFilter(i - 1)} />}
       {items.length ? <Tiles items={items} />
         : !mine ? <LibraryNote state={libraryState} retry={readCatalogue} />
-          : <div className="lookbox emptyCloset"><Icon name="hanger" /><b>{pool.length ? t('Nothing here yet', 'Belum ada item di sini') : t('Your wardrobe is empty', 'Almari anda kosong')}</b><p>{t('Add a photo of your clothes, or mark library pieces you already own.', 'Tambah foto pakaian anda, atau tandakan item koleksi yang anda miliki.')}</p><button type="button" className="primary" onClick={() => go(3)}>{t('Add clothes', 'Tambah pakaian')}</button><button type="button" className="outline" onClick={() => setSource(false)}>{t('Browse Outfit Library', 'Teroka Koleksi Gaya')}</button></div>}
+          : <div className="lookbox emptyCloset"><Icon name="hanger" /><b>{pool.length ? t('Nothing here yet', 'Belum ada item di sini') : t('Your wardrobe is empty', 'Almari anda kosong')}</b><p>{hasCatalogue ? t('Add a photo of your clothes, or mark library pieces you already own.', 'Tambah foto pakaian anda, atau tandakan item koleksi yang anda miliki.') : t('Add a photo of your clothes to begin.', 'Tambah foto pakaian anda untuk bermula.')}</p><button type="button" className="primary" onClick={() => go(3)}>{t('Add clothes', 'Tambah pakaian')}</button>{hasCatalogue ? <button type="button" className="outline" onClick={() => setSource(false)}>{t('Browse Outfit Library', 'Teroka Koleksi Gaya')}</button> : <button type="button" className="outline" onClick={() => push({ page: 1, kind: 'samples' })}>{t('See sample outfits', 'Lihat contoh gaya')}</button>}</div>}
     </>
   )
 }

@@ -36,7 +36,7 @@ export function GarmentFields({ value, onChange }: { value: Fields; onChange: (c
       {l.group === 6 && <><label htmlFor="worn">{t('Worn as', 'Dipakai sebagai')}</label><select id="worn" value={l.full ? 5 : value.type} onChange={e => { const n = Number(e.target.value); set('group', { full: n === 5 }, { type: (n === 5 ? 0 : n) as Category }) }}>{WORN.map((c, i) => <option key={i} value={i}>{tx(c)}</option>)}</select></>}
       <label htmlFor="audience">{t('Fashion category', 'Kategori fesyen')}{mark('audience')}</label>
       <select id="audience" value={value.labels ? l.audience ?? '' : value.tag} onChange={e => { const audience = e.target.value === '' ? null : (Number(e.target.value) as Tag); set('audience', { audience }, { tag: audience ?? 0 }) }}>
-        {TAGS.map((c, i) => <option key={i} value={i}>{tx(c)}</option>)}<option value="">{t('Not sure', 'Tidak pasti')}</option>
+        {[1, 2, 0].map(i => <option key={i} value={i}>{tx(TAGS[i])}</option>)}<option value="">{t('Not sure', 'Tidak pasti')}</option>
       </select>
       {l.reason && <p className="muted reason">{tx(l.reason)}</p>}
       <label className="picker"><input type="color" value={value.color} onChange={e => { onChange({ color: e.target.value, ...(value.labels ? { labels: edit(l, 'color', { colorName: null }) } : {}) }) }} />{t('Item color', 'Warna item')}{l.colorName && ' · ' + tx(l.colorName)} <small>{value.color.toUpperCase()}</small>{mark('color')}</label>

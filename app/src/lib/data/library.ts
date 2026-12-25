@@ -11,6 +11,8 @@ export interface LibraryGarment extends Garment {
   /** 0 mild, 1 hot, 2 cool, 3 rain */
   weather: number[]
   footwear: string | null
+  /** A dress or a full set such as baju kurung, worn without separate bottoms. */
+  full: boolean
   sourceId: string
   sourceUrl: string
 }
@@ -38,14 +40,14 @@ function toGarment(r: Raw): LibraryGarment | null {
   if (!str(r.id) || !name || type === null || !photo || !isHex(str(r.color))) return null
   return {
     id: str(r.id), name, type: type as Category, color: str(r.color), tag: (whole(r.tag, 2) ?? 0) as Tag, photo, thumb: file(r.thumb) || photo,
-    directions: numbers(r.directions, 5), occasions: numbers(r.occasions, 6), weather: numbers(r.weather, 3), footwear: str(r.footwear) || null,
+    directions: numbers(r.directions, 5), occasions: numbers(r.occasions, 6), weather: numbers(r.weather, 3), footwear: str(r.footwear) || null, full: r.full === true && type === 0,
     sourceId: str(source.id), sourceUrl: link(source.url),
   }
 }
-/** Drops a look when any piece is unknown, or when it lacks a top, bottoms or shoes. */
+/** Drops a look when any piece is unknown, or when it lacks a top, bottoms or shoes. A full set needs no bottoms. */
 function toLook(r: Raw, garments: Map<string, LibraryGarment>): LibraryLook | null {
-  const ids = Array.isArray(r.ids) ? r.ids.map(str) : [], pieces = ids.map(id => garments.get(id)), name = text(r.name)
-  if (!str(r.id) || !name || new Set(ids).size !== ids.length || pieces.some(p => !p) || [0, 1, 2].some(k => pieces.filter(p => p!.type === k).length !== 1)) return null
+  const ids = Array.isArray(r.ids) ? r.ids.map(str) : [], pieces = ids.map(id => garments.get(id)), name = text(r.name), full = pieces.some(p => p?.full)
+  if (!str(r.id) || !name || new Set(ids).size !== ids.length || pieces.some(p => !p) || [0, 1, 2].some(k => pieces.filter(p => p!.type === k).length !== (k === 1 && full ? 0 : 1))) return null
   const why = text(r.why), tip = text(r.tip)
   return {
     library: str(r.id), ids, name, style: whole(r.style, 3) ?? 0, direction: whole(r.direction, 5) ?? 0, occasionIndex: whole(r.occasion, 6) ?? 3,
@@ -75,5 +77,5 @@ export async function loadLibrary(signal?: AbortSignal): Promise<Library> {
   return readLibrary(await response.json())
 }
 
-/** Looks for the chosen model. Unisex looks suit both. */
+/** Looks for the chosen model. Looks with tag 0 suit both. */
 export const looksFor = <L extends LibraryLook>(looks: L[], preference: Tag) => looks.filter(l => !preference || !l.tag || l.tag === preference)

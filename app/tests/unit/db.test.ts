@@ -26,9 +26,21 @@ it('upgrades a version 1 database without losing anything', async () => {
   expect(all.garments[0]).toMatchObject({ id: 'old', tag: 2, createdAt: 5 })
   expect(all.garments[0].labels).toBeUndefined()
   expect(all.looks.map(l => l.id)).toEqual(['look'])
-  expect(all.settings).toMatchObject({ lang: 'ms', mine: true, pin: 'old', bookmarks: [3], fashion: null, model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [] })
+  expect(all.settings).toMatchObject({ lang: 'ms', mine: true, pin: 'old', bookmarks: [3], fashion: 'male', model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [] })
   await db.deleteGarment('old')
   await db.deleteLook('look')
+  await db.putSettings(db.DEFAULT_SETTINGS)
+})
+it('starts as male when no current preference is saved, and keeps a real choice', async () => {
+  expect(db.DEFAULT_SETTINGS).toMatchObject({ fashion: 'male', model: 1 })
+  for (const old of ['unisex', 'all', null]) {
+    await db.putSettings({ ...db.DEFAULT_SETTINGS, lang: 'ms', fashion: old as 'male', model: 2 })
+    expect((await db.loadAll()).settings).toMatchObject({ lang: 'ms', fashion: 'male', model: 1 })
+  }
+  await db.putSettings({ ...db.DEFAULT_SETTINGS, fashion: null as unknown as 'male', preference: 2 })
+  expect((await db.loadAll()).settings).toMatchObject({ fashion: 'female', model: 2 })
+  await db.putSettings({ ...db.DEFAULT_SETTINGS, fashion: 'female', model: 2 })
+  expect((await db.loadAll()).settings).toMatchObject({ fashion: 'female', model: 2 })
   await db.putSettings(db.DEFAULT_SETTINGS)
 })
 it('keeps labels, the style profile and cached results', async () => {

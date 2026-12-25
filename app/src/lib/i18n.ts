@@ -10,7 +10,7 @@ export const STYLES = list(['Casual', 'Work', 'Streetwear', 'Dinner'], ['Santai'
 export const TABS = list(['Home', 'Wardrobe', 'Pakai AI', 'Upload', 'Saved'], ['Utama', 'Almari', 'Pakai AI', 'Muat naik', 'Disimpan'])
 export const AI_TABS = list(['Outfit', 'Palette', 'Styling'], ['Gaya', 'Palet', 'Tetapan'])
 export const SOURCES = list(['My wardrobe', 'Outfit Library'], ['Almari saya', 'Koleksi Gaya'])
-export const TAGS = list(['Unisex', 'Male', 'Female'], ['Uniseks', 'Lelaki', 'Wanita'])
+export const TAGS = list(['Male & Female', 'Male', 'Female'], ['Lelaki & Wanita', 'Lelaki', 'Wanita'])
 export const SECTIONS = list(['My Wardrobe', 'My Outfit Suggestions', 'Popular Outfit', 'Shop the Look'], ['Almari Saya', 'Cadangan Gaya Saya', 'Gaya Popular', 'Beli Gaya Ini'])
 
 export const OCCASIONS = list(

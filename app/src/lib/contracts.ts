@@ -22,7 +22,7 @@ const context = {
   shoe: z.number().int().min(0).max(2),
   extras: z.union([z.literal(0), z.literal(1)]),
   preference: tag,
-  fashion: z.enum(['male', 'female', 'unisex', 'all']).default('all'),
+  fashion: z.enum(['male', 'female']).optional(),
   palette: z.array(color).length(4),
 }
 /** Short, readable hints from the local style profile. */

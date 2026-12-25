@@ -5,7 +5,7 @@ export type Text = { en: string; ms: string }
 
 /** 0 top, 1 bottom, 2 shoes, 3 outerwear, 4 extra */
 export type Category = 0 | 1 | 2 | 3 | 4
-/** 0 unisex or no preference, 1 male, 2 female */
+/** 0 suits both male and female outfits, 1 male, 2 female */
 export type Tag = 0 | 1 | 2
 
 export interface Garment {
@@ -27,7 +27,7 @@ export interface Garment {
 }
 
 /** The user's fashion preference. It sets priority and never hides owned clothes. */
-export type Fashion = 'male' | 'female' | 'unisex' | 'all'
+export type Fashion = 'male' | 'female'
 
 export interface Prefs {
   destination: number

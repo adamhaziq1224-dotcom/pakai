@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { ownLooks } from '@/lib/matching'
 import { useApp } from './AppContext'
 import { FASHIONS, FASHION_NAMES } from './ProfilePage'
-import { Chips, Icon, ModelSwitch, Sr, type IconName } from './ui'
+import { Chips, Icon, Sr, type IconName } from './ui'
 
 const PATHS = {
   gear: 'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z M19 12l2-1.500-2-3.500-2.400 1-1.700-1L14.500 4h-5l-.4 3-1.700 1L5 7 3 10.500 5 12l-2 1.500L5 17l2.400-1 1.700 1 .4 3h5l.4-3 1.700-1 2.400 1 2-3.500z',
@@ -22,8 +22,7 @@ function Line({ badge, title, note, onClick }: { badge: ReactNode; title: string
 function Settings() {
   const { fashion, setFashion, settings, setStarter, patchSettings, lang, online, t } = useApp(), i = FASHIONS.indexOf(fashion)
   const notes = [
-    t('Male and unisex clothes come first, on the male model.', 'Pakaian lelaki dan uniseks diutamakan, dengan model lelaki.'), t('Female and unisex clothes come first, on the female model.', 'Pakaian wanita dan uniseks diutamakan, dengan model wanita.'),
-    t('Unisex clothes come first.', 'Pakaian uniseks diutamakan.'), t('Every category is treated the same.', 'Semua kategori dilayan sama.'),
+    t('Male clothes come first, on the male model.', 'Pakaian lelaki diutamakan, dengan model lelaki.'), t('Female clothes come first, on the female model.', 'Pakaian wanita diutamakan, dengan model wanita.'),
   ]
   const sex = t('Sex', 'Jantina'), language = t('Language', 'Bahasa'), check = t('AI photo check', 'Semakan foto AI'), starter = t('Starter clothes', 'Pakaian permulaan')
   return (
@@ -31,7 +30,6 @@ function Settings() {
       <div className="setting"><h3>{sex}</h3><p>{t('Pakai AI uses this to choose and score your outfits.', 'Pakai AI menggunakan pilihan ini untuk memilih dan memberi skor gaya anda.')}</p>
         <Chips label={sex} options={FASHION_NAMES} value={i} onChange={n => setFashion(FASHIONS[n])} />
         <p className="settingNote" aria-live="polite">{notes[i]} {t('Nothing is hidden.', 'Tiada pakaian disembunyikan.')}</p>
-        {i > 1 && <ModelSwitch />}
       </div>
       <div className="setting"><h3>{language}</h3><Chips kind="switch" label={language} options={[{ en: 'English', ms: 'English' }, { en: 'Bahasa Melayu', ms: 'Bahasa Melayu' }]} value={lang === 'ms' ? 1 : 0} onChange={n => patchSettings({ lang: n ? 'ms' : 'en' })} /></div>
       <div className="setting"><h3>{starter}</h3><p>{t('25 ready pieces, so you can try outfits before adding your own.', '25 item sedia ada supaya anda boleh cuba gaya sebelum menambah pakaian sendiri.')}</p><Chips kind="switch" label={starter} options={[{ en: 'Off', ms: 'Tutup' }, { en: 'On', ms: 'Buka' }]} value={+settings.starter} onChange={n => setStarter(!!n)} /></div>

@@ -124,7 +124,7 @@ export function BuyCard({ id, position }: { id: number; position: number }) {
 const day = (date: string, lang: string) => new Date(date + 'T00:00:00').toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const FOCUSABLE = 'button:not(:disabled), a[href], input, select, [tabindex="0"]'
 export function DetailSheet({ raw }: { raw: OutfitInput }) {
-  const { complete, setViewer, styleLike, restyle, push, view, ctx, wear, dislike, lang, t, tx } = useApp(), o = complete(raw), score = scoreLook(o, ctx)
+  const { complete, setViewer, styleLike, restyle, push, view, ctx, wear, dislike, lang, t, tx, fashion } = useApp(), o = complete(raw), score = scoreLook(o, ctx)
   const sheet = useRef<HTMLDivElement>(null), close = () => setViewer(null)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
@@ -146,7 +146,7 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
         <button type="button" className="cross" onClick={close}><span aria-hidden="true">×</span><Sr>{t('Close', 'Tutup')}</Sr></button>
         <div className="reading" tabIndex={0}>
           <ModelView raw={raw} o={o} />
-          <div className="row facts"><span>{t('Fashion category', 'Kategori fesyen')} · <b>{tx(TAGS[outfitAudience(o.pieces)])}</b></span></div>
+          <div className="row facts"><span>{t('Outfit category', 'Kategori gaya')} · <b>{tx(TAGS[outfitAudience(o.pieces, fashion)])}</b></span></div>
           <ScoreCard score={score} />
           <small>{t('Why this outfit works', 'Kenapa gaya ini sesuai')}</small><p>{tx(o.why)}</p>
           <p><b>{t('Styling tip', 'Tip gaya')}</b> · {tx(o.tip)}</p>
@@ -154,11 +154,11 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
             <div className="lookbox trendSource">
               <b>{t('PAKAI recreation', 'Versi PAKAI')} · {o.trend!.platform}</b>
               <p>{t('Our own outfit inspired by this trend, not the original post.', 'Gaya kami sendiri berinspirasikan trend ini, bukan hantaran asal.')}</p>
-              <a className="link" target="_blank" rel="noopener noreferrer" href={link.url}>{link.publisher || link.title} · {link.title} ↗</a>
-              <div className="muted">{link.date ? `${t('Published', 'Diterbitkan')} ${day(link.date, lang)}` : t('No publish date shown', 'Tiada tarikh terbitan')}{link.checked && ` · ${t('Checked', 'Disemak')} ${day(link.checked, lang)}`}</div>
+              <a className="link" target="_blank" rel="noopener noreferrer" href={link.url}>{[link.publisher, link.title].filter(Boolean).join(' · ')} ↗</a>
+              {link.checked && <div className="muted">{link.date ? `${t('Published', 'Diterbitkan')} ${day(link.date, lang)}` : t('No publish date shown', 'Tiada tarikh terbitan')}{` · ${t('Checked', 'Disemak')} ${day(link.checked, lang)}`}</div>}
             </div>
           )}
-          {o.library && !link && <div className="muted">{t('Outfit put together by PAKAI from real garment photos.', 'Gaya disusun oleh PAKAI daripada foto pakaian sebenar.')}</div>}
+          {o.library && !link && !/^sample-/.test(o.library) && <div className="muted">{t('Outfit put together by PAKAI from real garment photos.', 'Gaya disusun oleh PAKAI daripada foto pakaian sebenar.')}</div>}
           <div className="row band">{t('Palette', 'Palet')}<Strip colors={o.pieces.filter(p => !p.deleted).map(p => p.color)} /></div>
           {owned.length > 0 && <><div className="row heading"><b>{t('Pieces from your wardrobe', 'Item daripada almari')}</b><small>{owned.length}{t(' items', ' item')}</small></div><Tiles items={owned} /></>}
           {missing.length + o.buy.length > 0 && (

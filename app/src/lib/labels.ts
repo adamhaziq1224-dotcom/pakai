@@ -8,6 +8,7 @@ export const GROUPS: Text[] = [...CATEGORIES, T('Dresses', 'Gaun'), T('Tradition
 /** Names used in Gemini's structured reply, in Group order. */
 export const GROUP_KEYS = ['Tops', 'Bottoms', 'Footwear', 'Outerwear', 'Accessories', 'Dresses', 'Traditional wear'] as const
 export const WORN_AS = ['top', 'bottom', 'footwear', 'outerwear', 'accessory', 'full_body'] as const
+/** Gemini may answer Unisex for a basic. The app shows such a piece as Male & Female. */
 export const AUDIENCE_KEYS = ['Unisex', 'Male', 'Female', 'Uncertain'] as const
 
 export const AESTHETIC_KEYS = ['Casual', 'Smart Casual', 'Streetwear', 'Minimalist', 'Old Money', 'Classic Tailored', 'Korean Style', 'Vintage', 'Y2K', 'Sporty', 'Modest Fashion', 'Formal', 'Relaxed Comfort', 'Luxury', 'Traditional Malaysian Fashion'] as const
@@ -144,14 +145,16 @@ export function traits(g: Garment): Labels {
   known.set(g, value)
   return value
 }
+/** Hijabs and socks are part of getting dressed, so they are not counted as extra accessories. */
+export const isEssential = (g: Garment) => g.type === 4 && /hijab|tudung|\bsocks?\b|stokin|sarung kaki/i.test(`${g.name.en} ${g.name.ms} ${g.labels?.subtype?.en ?? ''}`)
 export const isFull = (g: Garment) => !!g.labels?.full
 
 /** Labels for a published catalogue record, which uses the six direction codes and free text. */
-export function catalogLabels(g: { type: number; tag: number; subtype?: string | null; colorName?: string | null; directions: number[]; occasions: number[]; weather: number[]; material?: string | null; fit?: string | null; labels?: Labels | null }): Labels {
+export function catalogLabels(g: { type: number; tag: number; subtype?: string | null; colorName?: string | null; directions: number[]; occasions: number[]; weather: number[]; material?: string | null; fit?: string | null; full?: boolean; labels?: Labels | null }): Labels {
   if (g.labels) return g.labels
   const find = <K extends string>(keys: readonly K[], text?: string | null) => (text ? keys.find(k => k !== 'Unknown' && text.toLowerCase().includes(k.toLowerCase().split(' ')[0])) ?? null : null)
   return {
-    ...EMPTY_LABELS, group: g.type as Group, audience: g.tag as Tag, subtype: g.subtype ? { en: g.subtype, ms: g.subtype } : null, colorName: g.colorName ? { en: g.colorName, ms: g.colorName } : null,
+    ...EMPTY_LABELS, group: g.type as Group, full: !!g.full, audience: g.tag as Tag, subtype: g.subtype ? { en: g.subtype, ms: g.subtype } : null, colorName: g.colorName ? { en: g.colorName, ms: g.colorName } : null,
     aesthetics: g.directions.map(d => DIRECTION_MAIN[d]), occasions: g.occasions, weather: g.weather, material: find(MATERIAL_KEYS, g.material) as Material | null, fit: find(FIT_KEYS, g.fit) as Fit | null, by: 'catalog',
   }
 }
