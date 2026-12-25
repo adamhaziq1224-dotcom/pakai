@@ -1,6 +1,6 @@
 import { SCHEMES, distance, hex, mix, rgb } from './color'
 import { CATALOG } from './data/catalog'
-import { STORIES } from './data/stories'
+import { PRESETS } from './data/presets'
 import { PALETTES } from './data/palettes'
 import { ACCESSORY_MIN } from './data/weights'
 import { DIRECTIONS, DIRECTION_TIPS, OCCASIONS, STYLES, T } from './i18n'
@@ -12,7 +12,7 @@ import type { Fashion, Garment, Outfit, OutfitInput, Prefs, SavedLook, Snapshot,
 
 export interface Ctx {
   prefs: Prefs
-  /** The wardrobe: uploads, library pieces marked "I own this" and the starter clothes. */
+  /** The wardrobe: uploads and library pieces marked "I own this". Preset clothes are library pieces. */
   inventory: Garment[]
   pin: string | null
   /** The selected collection. It is a strict rule: other clothes are never recommended. */
@@ -269,17 +269,14 @@ export function prioritize<L>(looks: L[], ctx: Ctx, pieces: (look: L) => Garment
   }
   return looks.map((look, i) => ({ look, i, v: value(look) })).sort((a, b) => b.v - a.v || a.i - b.i).map(x => x.look)
 }
-/** The first Home suggestions. Outfits with the user's own clothes come before the starter outfits. */
+/** The first Home suggestions, made only from owned clothes. Outfits with the user's own uploads come first. */
 export function recipes(ctx: Ctx): OutfitInput[] {
-  const pieces = (o: OutfitInput) => o.ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
-  const explain = (o: OutfitInput) => ({ ...o, ...explainLook(pieces(o), scoreLook({ ...o, pieces: pieces(o) }, ctx), o.directionId) })
-  const find = (ids: string[]) => ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? [])
-  // Outfits with a matching model photo come first.
-  const starters = validLooks(STORIES, ctx, find).sort((a, b) => Number(hasPhoto(b.ids, ctx.fashion)) - Number(hasPhoto(a.ids, ctx.fashion)))
-  if (!starters.length) return ownLooks(ctx).slice(0, 4).map(explain)
-  const personal = pool(ctx).some(g => g.sample === undefined) ? ownLooks(ctx).filter(o => pieces(o).some(g => g.sample === undefined)).slice(0, 4).map(explain) : []
-  const first = [...personal, ...starters], used = new Set(first.map(o => lookKey(o.ids)))
-  return first.length >= 4 ? first : [...first, ...ownLooks(ctx).filter(o => !used.has(lookKey(o.ids))).slice(0, 4 - first.length).map(explain)]
+  const find = (ids: string[]) => ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? []), uploaded = (o: OutfitInput) => find(o.ids).some(g => g.version !== undefined)
+  const explain = (o: OutfitInput) => ({ ...o, ...explainLook(find(o.ids), scoreLook({ ...o, pieces: find(o.ids) }, ctx), o.directionId) })
+  // The library link is dropped, because this is now an outfit from the user's own wardrobe.
+  const own = ownLooks(ctx), known = validLooks(PRESETS, ctx, find).map(({ library: _, tag: _tag, direction: _direction, occasionIndex: _occasion, ...o }): OutfitInput => o)
+  const list = [...own.filter(uploaded).slice(0, 4).map(explain), ...known, ...own.map(explain)]
+  return list.filter((o, i) => list.findIndex(x => lookKey(x.ids) === lookKey(o.ids)) === i).slice(0, Math.max(4, own.filter(uploaded).length ? 6 : 4))
 }
 /** Shows one shopping idea with an owned outfit, or with a library look when the wardrobe has none. */
 export function shoppingLook(ctx: Ctx, library: OutfitInput[], all: Garment[], id: number, position: number): OutfitInput {
@@ -360,33 +357,4 @@ export const sameLook = (a: { ids: string[]; style: number; buy?: number[] }, b:
   a.style === b.style && keyOf(a.ids) === keyOf(b.ids) && (a.buy ?? []).join() === (b.buy ?? []).join()
 export const savedToInput = (look: SavedLook): OutfitInput => ({ ...look, savedId: look.id })
 
-/** The two approved AI-generated models. */
-export const MODEL_PHOTOS: Record<Fashion, { photo: string; name: Text }> = {
-  male: { photo: '/models/male-hd.webp', name: T('Soft Knit & Sand', 'Rajutan Krim') }, female: { photo: '/models/female-hd.webp', name: T('Off-Duty Denim', 'Denim Santai') },
-}
-/** A photo of a model wearing one exact outfit. `crop` is the place in the original wide sheet, for outfits without their own file. */
-export interface ModelPhoto { model: Fashion; ids: string[]; file?: string; crop?: number }
-const PHOTOS: ModelPhoto[] = [
-  { model: 'male', ids: STORIES[1].ids, file: MODEL_PHOTOS.male.photo }, { model: 'female', ids: STORIES[0].ids, file: MODEL_PHOTOS.female.photo },
-  // Golden Hour has none: its photo shows a long shirt, not the puff-sleeve blouse in that outfit.
-  { model: 'male', ids: STORIES[2].ids, crop: 2 },
-]
-/**
- * The model photo for an outfit, found by its exact garment IDs and never by color. Without one, the cover shows the closest photo as labeled inspiration.
- * An outfit with an extra purchase idea has no photo either, because the model does not wear that piece.
- */
-export const modelPhoto = (o: { ids: string[]; buy?: number[] }, model: Fashion): ModelPhoto | null => (o.buy?.length ? null : PHOTOS.find(p => p.model === model && lookKey(p.ids) === lookKey(o.ids)) ?? null)
-const hasPhoto = (ids: string[], model: Fashion) => !!modelPhoto({ ids }, model)
-const position = (i: number, count: number, scale: number) => 100 * ((i + .5) * scale / count - .5) / (scale - 1)
-/** Chooses the closest photo in the 4 by 3 sheet of the chosen model, by jacket first and then by top color. */
-export function modelCrop(o: Outfit) {
-  const shots = [0, 3, 11, 12, 9, 10], colors = ['#aec5df', '#e6d4b8', '#98a88b', '#f6db8a', '#b5161e', '#b69dc6'], top = o.pieces.find(g => g.type === 0), layer = o.pieces.find(g => g.type === 3)?.name.en ?? ''
-  let pic = shots.indexOf(top?.sample ?? -1)
-  if (pic < 0) pic = colors.map((c, i) => ({ i, d: distance(top?.color ?? colors[0], c) })).sort((a, b) => a.d - b.d)[0].i
-  if (/denim|jean/i.test(layer)) pic = pic === 4 ? 6 : pic === 2 ? 8 : 7
-  else if (/leather|biker/i.test(layer)) pic = pic === 5 ? 9 : 10
-  else if (/coat|trench|parka/i.test(layer) || o.buy.includes(7)) pic = 11
-  const col = pic % 4, row = Math.floor(pic / 4)
-  return { '--fx': position(col, 4, 4.064) + '%', '--fy': position(row, 3, 3.048) + '%', '--cx': position(col, 4, 4.926) + '%' }
-}
 export const searchUrl = (query: string) => 'https://www.google.com/search?q=' + encodeURIComponent(query)

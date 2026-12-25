@@ -18,19 +18,25 @@ const stock = async (page: Page) => {
 }
 test.beforeEach(({ page }) => stock(page))
 const noCatalogue = (page: Page) => page.route('**/catalog/catalog.json', r => r.fulfill({ json: { schema: 1, garments: [], outfits: [], trends: [], sources: [] } }))
-/** Most tests begin with an empty wardrobe, so the starter clothes are removed the way a user does it. */
-async function open(page: Page, starter = false) {
+/** The wardrobe starts empty. With `owned`, the user already marked all 25 preset clothes as owned. */
+async function open(page: Page, owned = false) {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await page.goto('/')
-  // 16 of the 25 starter clothes suit male outfits. The other nine stay in the wardrobe.
-  await expect(page.locator('.closetBox')).toContainText('16 items')
-  if (!starter) {
-    await tab(page, 'Wardrobe')
-    await button(page, 'Remove starter clothes').click()
-    await button(page, 'Remove').last().click()
-    await expect(page.locator('main')).toContainText('Your wardrobe is empty')
-    await tab(page, 'Home')
+  await expect(page.locator('.closetBox')).toContainText('0 items')
+  if (owned) {
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('pakai')
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const tx = request.result.transaction('settings', 'readwrite')
+        tx.objectStore('settings').put({ ownedLibrary: Array.from({ length: 25 }, (_, i) => 's' + i) }, 'app')
+        tx.oncomplete = () => { request.result.close(); resolve() }
+      }
+    }))
+    await page.reload()
+    // 13 of the 25 suit male outfits. The other twelve are women's designs.
+    await expect(page.locator('.closetBox')).toContainText('13 items')
   }
   return errors
 }
@@ -78,7 +84,8 @@ test('Home keeps the approved section order', async ({ page }) => {
   await expect(page.locator('.closetBox')).toContainText('0 items')
   await expect(page.locator('.dots button')).toHaveCount(4)
   const link = button(page, /^See all \d+ →$/), count = Number((await link.innerText()).match(/\d+/)![0])
-  expect(count).toBe(catalogue.outfits.filter(o => o.tag === 1).length)
+  // Four preset outfits suit the male model.
+  expect(count).toBe(catalogue.outfits.filter(o => o.tag === 1).length + 4)
   await link.click()
   await expect(page.locator('.sampleGrid article')).toHaveCount(count)
 })
@@ -224,13 +231,13 @@ test('missing key offers a labeled demo and manual entry', async ({ page }) => {
 })
 test('the app opens on Home as Male, asks nothing and keeps every piece reachable', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.possible article')).toHaveCount(4)
-  await expect(page.locator('.closetBox')).toContainText('16 items')
+  await expect(page.locator('.closetBox')).toContainText('0 items')
+  await expect(page.locator('.possible')).toHaveCount(0)
   await tab(page, 'Wardrobe')
   await button(page, 'Outfit Library').first().click()
   await button(page, /^All clothes/).click()
   const all = button(page, /^All \d+$/), count = Number((await all.innerText()).match(/\d+/)![0])
-  expect(count).toBe(catalogue.garments.length)
+  expect(count).toBe(catalogue.garments.length + 25)
   await expect(page.locator('.tiles button')).toHaveCount(count)
   await page.reload()
   await expect(page.locator('.closetBox')).toBeVisible()
@@ -508,46 +515,36 @@ test('changing sex in settings updates suggestions, the model and what Gemini is
   expect(JSON.parse(sent).wardrobe.map((g: { tag: number }) => g.tag)).toEqual([2, 2, 2])
 })
 
-test('a new user has ready outfits on the models and can switch the starter clothes', async ({ page }) => {
-  const errors = await open(page, true)
-  const cards = page.locator('.possible article')
-  await expect(cards).toHaveCount(4)
-  await expect(cards.filter({ hasText: 'Ready in closet · 4/4' })).toHaveCount(4)
-  // Every cover shows the selected model. Only the outfits a photo really shows go without the inspiration label.
-  await expect(cards.locator('.modelCover, .featuredPhoto, .portrait.man')).toHaveCount(4)
-  await expect(page.locator('main .portrait.woman')).toHaveCount(0)
-  for (const card of await cards.all()) expect(await card.locator('.inspo').count()).toBe(await card.locator('.portrait').count())
-  const denim = cards.filter({ hasText: 'Off-Duty Denim' }), knit = cards.filter({ hasText: 'Soft Knit & Sand' })
+test('presets live in the Outfit Library, never in My wardrobe, and photos match the clothes', async ({ page }) => {
+  const errors = await open(page)
+  await expect(page.locator('main')).not.toContainText(/starter/i)
+  const cards = page.locator('main article'), denim = cards.filter({ hasText: 'Off-Duty Denim' }), knit = cards.filter({ hasText: 'Soft Knit & Sand' })
+  // Every cover shows the selected model. Only outfits the photo really shows go without the inspiration label.
   await expect(knit.locator('.modelCover')).toHaveAttribute('src', '/models/male-hd.webp')
+  await expect(knit.locator('.inspo')).toHaveCount(0)
+  await expect(knit).toContainText('Ready in closet · 0/4')
   await expect(denim).toHaveCount(0)
+  await expect(page.locator('main .portrait.woman')).toHaveCount(0)
   await button(page, 'Female').first().click()
   await expect(denim.locator('.modelCover')).toHaveAttribute('src', '/models/female-hd.webp')
-  await expect(knit.locator('.modelCover')).toHaveCount(0)
-  await button(page, 'Male').first().click()
-  await expect(denim).toHaveCount(0)
-  await tab(page, 'Pakai AI')
-  await button(page, 'Create my outfit').click()
-  await expect(page.locator('.planResult')).toContainText('Ready in closet')
-  const starter = async (value: string) => {
-    await button(page, 'PAKAI. Open my dashboard').click()
-    await button(page, /^Settings/).click()
-    await page.getByRole('group', { name: 'Starter clothes' }).getByRole('button', { name: value, exact: true }).click()
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
-    await tab(page, 'Home')
-  }
-  await starter('Off')
-  await expect(page.locator('.closetBox')).toContainText('0 items')
-  await page.reload()
-  await expect(page.locator('.closetBox')).toContainText('0 items')
-  await starter('On')
-  await expect(page.locator('.closetBox')).toContainText('16 items')
+  await expect(knit).toHaveCount(0)
+  await expect(page.locator('main .portrait.man')).toHaveCount(0)
+  await tab(page, 'Wardrobe')
+  await expect(page.locator('main')).toContainText('Your wardrobe is empty')
+  await button(page, 'Browse Outfit Library').click()
+  await button(page, 'Butter blouse').click()
+  await button(page, 'I own this').click()
+  await button(page, 'Yes, I own it').click()
+  await tab(page, 'Wardrobe')
+  await button(page, 'My wardrobe').first().click()
+  await expect(page.locator('.tiles button')).toHaveCount(1)
   expect(errors).toEqual([])
 })
-test('own clothes lead the suggestions while starter clothes are on', async ({ page }) => {
+test('own uploads lead the suggestions', async ({ page }) => {
   await open(page, true)
   await add(page, 'Blue shirt', 'Tops')
   await tab(page, 'Home')
-  await expect(page.locator('.closetBox')).toContainText('17 items')
+  await expect(page.locator('.closetBox')).toContainText('14 items')
   await expect(page.locator('.possible article').first()).toContainText('Blue shirt')
 })
 
@@ -572,10 +569,10 @@ test('tapping the open tab scrolls to the top and keeps the result', async ({ pa
   await expect(page.locator('.planForm')).toBeVisible()
 })
 
-test('without a catalogue, popular and sample outfits come from the starter clothes', async ({ page }) => {
+test('without a catalogue, the library uses the preset clothes', async ({ page }) => {
   await noCatalogue(page)
   const errors = await open(page, true)
-  expect(await page.locator('main h2').allInnerTexts()).toEqual(['My Wardrobe', 'My Possible Outfits', 'Popular Outfit', 'Sample Outfits', 'Shop the Look'])
+  expect(await page.locator('main h2').allInnerTexts()).toEqual(['My Wardrobe', 'My Possible Outfits', 'Popular Outfit', 'Outfit Library', 'Shop the Look'])
   await expect(button(page, /^You already have \([1-9]\d*\)$/)).toHaveAttribute('aria-pressed', 'true')
   const sunday = page.locator('article').filter({ hasText: / · \d\d/ }).first(), name = await sunday.locator('strong').innerText()
   await sunday.getByRole('button', { name: 'Save' }).click()
@@ -583,7 +580,7 @@ test('without a catalogue, popular and sample outfits come from the starter clot
   await tab(page, 'Saved')
   await expect(page.locator('article')).toContainText(name)
   await tab(page, 'Wardrobe')
-  await expect(page.getByRole('group', { name: 'Wardrobe source' })).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Wardrobe source' })).toHaveCount(1)
   await tab(page, 'Home')
   await button(page, /^See all \d+ →$/).click()
   expect(await page.locator('.sampleGrid article').count()).toBeGreaterThan(4)
@@ -660,8 +657,8 @@ test.describe('the collection rule', () => {
     await tab(page, 'Home')
     await button(page, /^See all/).click()
     const card = page.locator('article').first()
-    await expect(card.locator('.closetStatus')).toContainText(/Ready in closet · \d\/\d\s*Missing: Men’s /)
-    await card.getByRole('button', { name: /^Find Men’s/ }).click()
+    await expect(card.locator('.closetStatus')).toContainText(/Ready in closet · \d\/\d\s*Missing: /)
+    await card.getByRole('button', { name: /^Find / }).click()
     await expect(button(page, 'I own this')).toBeVisible()
   })
   test('an unclear piece waits until the user chooses its collection', async ({ page }) => {
@@ -686,7 +683,7 @@ test.describe('the collection rule', () => {
   test('pieces of the other collection are kept, explained and saved looks return', async ({ page }) => {
     await open(page, true)
     await button(page, 'Female').first().click()
-    await page.locator('.possible article').filter({ hasText: 'Off-Duty Denim' }).getByRole('button', { name: 'Save' }).click()
+    await page.locator('main article').filter({ hasText: 'Off-Duty Denim' }).getByRole('button', { name: 'Save' }).click()
     await button(page, 'Male').first().click()
     await tab(page, 'Saved')
     await expect(page.locator('article')).toHaveCount(0)

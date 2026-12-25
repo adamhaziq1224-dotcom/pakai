@@ -30,8 +30,8 @@ const rows: Row[] = [
   [4, 0, 'Leather', 'Plain', null, 4, [0, 2, 8], [1, 3, 4], [0, 1]],
   [4, 2, 'Leather', 'Plain', null, 5, [1, 6, 10], [0, 3, 4, 5], [0, 1]],
 ]
-/** Women's designs by cut and construction: gathered blouse, cropped cardigan, skirts, ballet flats, heeled boots and handbags. */
-const WOMEN = new Set([7, 10, 12, 15, 16, 17, 20, 23, 24])
+/** Women's designs by cut and construction: flared high-waist jeans, gathered blouse, cropped cardigan, skirts, ballet flats, pastel trainers, heeled boots, belted flared trench and handbags. */
+const WOMEN = new Set([1, 19, 21, 7, 10, 12, 15, 16, 17, 20, 23, 24])
 /** Pieces without full coverage: short sleeves, and skirts above the ankle. */
 const NOT_MODEST = new Set([9, 12, 15, 16])
 const KINDS = ['Shirt', 'Jeans', 'Sneakers', 'Knit top', 'Tailored trousers', 'Loafers', 'Leather jacket', 'Tote bag', 'Sunglasses', 'T-shirt', 'Cardigan', 'Shirt', 'Blouse', 'Wide trousers', 'Cargo pants', 'Mini skirt', 'Midi skirt', 'Flats', 'Sneakers', 'Running shoes', 'Heeled boots', 'Trench coat', 'Denim jacket', 'Shoulder bag', 'Handbag']

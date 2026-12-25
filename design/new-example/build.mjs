@@ -9,7 +9,7 @@ const images = Object.fromEntries(readdirSync(app + '/public/images').filter(f =
 const model = name => 'data:image/webp;base64,' + readFileSync(`${app}/public/models/${name}-hd.webp`).toString('base64')
 const CHANGES = {
   'lib/data/library.ts': [["BASE + str(v) : ''", "((window as unknown as { photo: (n: string) => string }).photo(str(v).split('/').pop()!)) : ''"]],
-  'lib/matching.ts': [["'/models/male-hd.webp'", JSON.stringify(model('male'))], ["'/models/female-hd.webp'", JSON.stringify(model('female'))]],
+  'lib/models.ts': [["'/models/male-hd.webp'", JSON.stringify(model('male'))], ["'/models/female-hd.webp'", JSON.stringify(model('female'))]],
 }
 const proposed = { name: 'page-only', enforce: 'pre', transform(code, id) {
   const change = CHANGES[id.replaceAll('\\', '/').split('/app/src/')[1]]

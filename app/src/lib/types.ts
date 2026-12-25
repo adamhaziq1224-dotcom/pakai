@@ -14,7 +14,7 @@ export interface Garment {
   type: Category
   color: string
   tag: Tag
-  /** Index in the starter clothes sheets. Uploads and library pieces leave it undefined. */
+  /** Index in the preset clothes sheets. Uploads and library pieces leave it undefined. */
   sample?: number
   /** Object URL of an uploaded photo. */
   photo?: string
@@ -26,7 +26,7 @@ export interface Garment {
   version?: number
 }
 
-/** The user's fashion preference. It sets priority and never hides owned clothes. */
+/** The user's fashion preference. It is a strict rule for every recommendation. */
 export type Fashion = 'male' | 'female'
 
 export interface Prefs {

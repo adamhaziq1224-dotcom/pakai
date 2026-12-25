@@ -100,9 +100,9 @@ describe('combining Gemini with local rules', () => {
 })
 describe('collections', () => {
   it('shows a shopping idea with own clothes, a library look or alone', () => {
-    const empty = ctx({ inventory: [] }), library = [{ library: 'o1', ids: ['s0', 's1', 's2'], style: 0 }]
+    const empty = ctx({ inventory: [] }), library = [{ library: 'o1', ids: ['s0', 's4', 's2'], style: 0 }]
     expect(shoppingLook(ctx({ inventory: uploads }), library, [...SAMPLE_GARMENTS, ...uploads], 3, 0).ids.every(id => id.startsWith('u'))).toBe(true)
-    expect(shoppingLook(empty, library, SAMPLE_GARMENTS, 3, 0)).toMatchObject({ ids: ['s0', 's1', 's2'], buy: [3] })
+    expect(shoppingLook(empty, library, SAMPLE_GARMENTS, 3, 0)).toMatchObject({ ids: ['s0', 's4', 's2'], buy: [3] })
     expect(shoppingLook(empty, [], [], 3, 0)).toMatchObject({ ids: [], buy: [3] })
   })
   it('keeps a removed garment readable from its snapshot', () => {

@@ -84,7 +84,7 @@ export function checkAudience(audience: Labels['audience'], text: string): Label
 export const suitsSelection = (pieces: Garment[], fashion: Fashion) => pieces.every(p => p.deleted || genderOf(p) === 'unknown' || isGenderCompatible({ gender: genderOf(p) }, fashion))
 
 /** The structured record used by the dataset, tests and any future export. */
-export const toMetadata = (g: Garment, source: 'wardrobe' | 'starter' | 'library' = 'wardrobe') => {
+export const toMetadata = (g: Garment, source: 'wardrobe' | 'library' = 'wardrobe') => {
   const l = traits(g)
   return { id: g.id, name: g.name.en, gender: genderOf(g), category: ['tops', 'bottoms', 'footwear', 'outerwear', 'accessories'][g.type], subcategory: l.subtype?.en ?? null, colour: g.color, style: l.aesthetics, modestCompatible: isModest(g), source, classificationConfidence: l.confidence.audience ?? (genderOf(g) === 'unknown' ? 0 : 1) }
 }

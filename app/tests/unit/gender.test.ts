@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { SAMPLE_GARMENTS } from '@/lib/data/garments'
 import { readLibrary } from '@/lib/data/library'
 import { SAMPLE_LOOKS, SAMPLE_TRENDS } from '@/lib/data/samples'
-import { STORIES } from '@/lib/data/stories'
+import { PRESETS } from '@/lib/data/presets'
 import { CATALOG } from '@/lib/data/catalog'
 import { canReplace, checkAudience, genderFromWords, genderOf, isGenderCompatible, isModest, missingPieces, suitsSelection, toMetadata, validateOutfit } from '@/lib/eligible'
 import { EMPTY_LABELS, inferLabels, type Labels } from '@/lib/labels'
 import { migrateGarment } from '@/lib/migrate'
-import { DEFAULT_PREFS, buildLook, closetPalette, completeOutfit, isValidOutfit, mergeIdeas, modelPhoto, nextLook, ownLooks, pool, rankLooks, recipes, shoppingIds, shoppingLook, validLooks, type Ctx } from '@/lib/matching'
+import { DEFAULT_PREFS, buildLook, closetPalette, completeOutfit, isValidOutfit, mergeIdeas, nextLook, ownLooks, pool, rankLooks, recipes, shoppingIds, shoppingLook, validLooks, type Ctx } from '@/lib/matching'
+import { SHOTS, closestShot, modelPhoto } from '@/lib/models'
 import type { GarmentRecord } from '@/lib/db'
 import type { Category, Fashion, Garment, OutfitInput, Tag } from '@/lib/types'
 
@@ -97,7 +98,7 @@ describe('unknown classifications', () => {
   })
 })
 describe('Butter Yellow', () => {
-  const trend = SAMPLE_TRENDS.find(t => t.name.en === 'Butter yellow')!, golden = STORIES[3], find = (ids: string[]) => ids.flatMap(id => SAMPLE_GARMENTS.find(g => g.id === id) ?? [])
+  const trend = SAMPLE_TRENDS.find(t => t.name.en === 'Butter yellow')!, golden = PRESETS.find(p => p.library === 'preset-golden-hour')!, find = (ids: string[]) => ids.flatMap(id => SAMPLE_GARMENTS.find(g => g.id === id) ?? [])
   it('marks the blouse, skirt and pink bag as female', () => expect(['s12', 's15', 's16', 's24'].map(id => genderOf(find([id])[0]))).toEqual(Array(4).fill('female')))
   it('is never offered to a male user, on any screen', () => {
     const c = ctx('male', SAMPLE_GARMENTS)
@@ -118,17 +119,57 @@ describe('Butter Yellow', () => {
   })
 })
 describe('model photos', () => {
+  const library = readLibrary(JSON.parse(readFileSync('public/catalog/catalog.json', 'utf8'))), labels = JSON.parse(readFileSync('public/catalog-labels.json', 'utf8')) as Record<string, Labels>
+  const all: Garment[] = [...SAMPLE_GARMENTS, ...library.garments.map(g => ({ ...g, labels: labels[g.id] }))], find = (ids: string[]) => ids.flatMap(id => all.find(g => g.id === id) ?? [])
+  const preset = (name: string) => PRESETS.find(p => p.library === 'preset-' + name)!
   it('match by exact pieces and model only', () => {
-    expect(modelPhoto(STORIES[1], 'male')?.file).toBe('/models/male-hd.webp')
-    expect(modelPhoto(STORIES[0], 'female')?.file).toBe('/models/female-hd.webp')
-    expect(modelPhoto(STORIES[1], 'female')).toBeNull()
-    expect(modelPhoto({ ids: STORIES[1].ids.slice(0, 3) }, 'male')).toBeNull()
-    expect(modelPhoto({ ids: STORIES[1].ids, buy: [1] }, 'male')).toBeNull()
+    expect(modelPhoto(preset('soft-knit'), 'male')?.file).toBe('/models/male-hd.webp')
+    expect(modelPhoto(preset('off-duty'), 'female')?.file).toBe('/models/female-hd.webp')
+    expect(modelPhoto(preset('soft-knit'), 'female')).toBeNull()
+    expect(modelPhoto({ ids: preset('soft-knit').ids.slice(0, 3) }, 'male')).toBeNull()
+    expect(modelPhoto({ ids: preset('soft-knit').ids, buy: [1] }, 'male')).toBeNull()
+  })
+  it('gives each model at least four real outfits, all valid for that collection', () => {
+    for (const fashion of ['male', 'female'] as const) {
+      const shown = PRESETS.filter(p => modelPhoto(p, fashion))
+      expect(shown.length).toBeGreaterThanOrEqual(4)
+      for (const p of shown) expect([p.library, validateOutfit(p.ids, find(p.ids), { gender: fashion, modest: false })]).toEqual([p.library, []])
+    }
+  })
+  it('agrees with the colors of the clothes in every exact sheet photo', () => {
+    for (const fashion of ['male', 'female'] as const) for (const p of PRESETS) {
+      const shot = modelPhoto(p, fashion)?.shot
+      if (shot !== undefined) expect([p.library, closestShot(find(p.ids), fashion)]).toEqual([p.library, shot])
+    }
+  })
+  it('never shows the man with a handbag, ballet flats or a women’s cardigan', () => {
+    expect(SHOTS.male.map(s => s.shot)).not.toEqual(expect.arrayContaining([0]))
+    for (const bad of [0, 3, 5, 9]) expect(SHOTS.male.some(s => s.shot === bad)).toBe(false)
+    const used = new Set(library.looks.filter(o => o.tag === 1).map(o => closestShot(find(o.ids), 'male')))
+    for (const bad of [0, 3, 5, 9]) expect(used.has(bad)).toBe(false)
+  })
+  it('shows a long skirt for every baju kurung', () => {
+    for (const o of library.looks.filter(o => find(o.ids).some(g => g.labels?.full))) expect(SHOTS.female.find(s => s.shot === closestShot(find(o.ids), 'female'))!.skirt).toBe(true)
   })
   it('derives title pieces, palette and count from the same IDs', () => {
-    const o = completeOutfit(STORIES[1], SAMPLE_GARMENTS, SAMPLE_GARMENTS)
-    expect(o.pieces.map(p => p.id)).toEqual(STORIES[1].ids)
+    const o = completeOutfit(preset('soft-knit'), all, all)
+    expect(o.pieces.map(p => p.id)).toEqual(preset('soft-knit').ids)
     expect(o.count).toBe(4)
+  })
+})
+describe('the 25 preset clothes', () => {
+  const list = JSON.parse(readFileSync('../dataset/presets.json', 'utf8')) as { id: string; collection: string; image: string; appId: string }[]
+  it('have the same collection in the app and in the dataset', () => {
+    for (const g of SAMPLE_GARMENTS) {
+      const sold = list.filter(p => p.appId === g.id).map(p => p.collection).sort()
+      expect([g.name.en, sold]).toEqual([g.name.en, genderOf(g) === 'female' ? ['Women'] : ['Men', 'Women']])
+    }
+  })
+  it('have a photo in the matching folder', () => { for (const p of list) { expect(p.image.startsWith(p.collection + '/')).toBe(true); expect(readFileSync('../dataset/' + p.image).length).toBeGreaterThan(1000) } })
+  it('are never suggested as owned clothes', () => {
+    const o = completeOutfit(PRESETS[0], SAMPLE_GARMENTS, [])
+    expect(o.missing).toHaveLength(4)
+    expect(recipes(ctx('male', []))).toEqual([])
   })
 })
 describe('ready in closet', () => {

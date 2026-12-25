@@ -15,7 +15,7 @@ const SHOES = [[2, 18, 19, 17, 5], [5, 17, 20, 2, 5], [18, 19, 2, 20, 18], [17, 
 const OCCASION = [3, 2, 1, 0], DIRECTION = [5, 3, 2, 0]
 const tagOf = (ids: string[]) => SAMPLE_GARMENTS.find(g => ids.includes(g.id) && g.tag)?.tag ?? 0
 
-/** 100 outfits made from the 25 starter clothes. They fill the library until a clothing catalogue is published. */
+/** 100 outfits made from the 25 preset clothes. They fill the library until a clothing catalogue is published. */
 export const SAMPLE_LOOKS: LibraryLook[] = Array.from({ length: 100 }, (_, id) => {
   const s = id % 4, n = Math.floor(id / 4), a = n % 5, b = Math.floor(n / 5)
   const layer = s === 2 ? [22] : s === 3 ? [6] : []
@@ -39,10 +39,10 @@ const trendRows: [string, string, number, number[], number][] = [
   ['Red accent', 'Aksen merah', 3, [10, 1, 17, 6, 7], 0],
   ['Sporty pleats', 'Lipatan sporty', 2, [9, 15, 2, 8], 1],
   ['Tailoring & trainers', 'Seluar formal & sneakers', 1, [11, 4, 18, 8], 1],
-  ['Leather layers', 'Lapisan kulit', 3, [11, 1, 5, 6, 8], 2],
-  ['Suit trousers, running shoes', 'Seluar formal & kasut lari', 1, [0, 4, 19, 8], 1],
+  ['Leather layers', 'Lapisan kulit', 3, [11, 4, 5, 6, 8], 2],
+  ['Stripes & cargo', 'Jalur & kargo', 2, [0, 14, 18, 8], 1],
 ]
-/** Curated looks inspired by published trend articles, made from the starter clothes. They carry no live popularity data. */
+/** Curated looks inspired by published trend articles, made from the preset clothes. They carry no live popularity data. */
 export const SAMPLE_TRENDS: TrendLook[] = trendRows.map(([en, ms, style, pieces, source], i) => {
   const ids = pieces.map(sampleId)
   return {

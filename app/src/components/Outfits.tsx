@@ -3,23 +3,24 @@ import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react
 import { CATALOG } from '@/lib/data/catalog'
 import { failureText } from '@/lib/api'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { modelCrop, modelPhoto, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
+import { closestShot, modelPhoto, shotStyle } from '@/lib/models'
+import { schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
 import { genderOf } from '@/lib/eligible'
 import type { Garment, Outfit, OutfitInput, Text } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
 import { Icon, ModelSwitch, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** The selected model full length, in the photo closest to this outfit. It is inspiration, not the outfit itself. */
+/** The selected model full length: the photo of this exact outfit, or the closest one as inspiration. */
 function ModelShot({ o, hidden }: { o: Outfit; hidden?: boolean }) {
-  const { fashion, t, tx } = useApp(), label = `${tx(TAGS[fashion === 'male' ? 1 : 2])} · ${t('AI model, styling inspiration', 'Model AI, inspirasi gaya')}`
-  return <span {...(hidden ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className={'portrait ' + (fashion === 'male' ? 'man' : 'woman')} style={modelCrop(o) as CSSProperties} />
+  const { fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion)?.shot, label = `${tx(TAGS[fashion === 'male' ? 1 : 2])} · ${exact === undefined ? t('AI model, styling inspiration', 'Model AI, inspirasi gaya') : t('AI model wearing this outfit', 'Model AI memakai gaya ini')}`
+  return <span {...(hidden ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className={'portrait ' + (fashion === 'male' ? 'man' : 'woman')} style={shotStyle(exact ?? closestShot(o.pieces.filter(p => !p.deleted), fashion)) as CSSProperties} />
 }
 /** The cover always shows the selected model. A label says so whenever the model wears something else. */
 export function Scene({ o }: { o: Outfit }) {
   const { fashion, t } = useApp(), exact = modelPhoto(o, fashion)
   if (o.pieces.length < 2) return <FlatLay o={o} />
-  if (!exact) return <><span className="featureCrop"><ModelShot o={o} hidden /></span><span className="inspo">{t('Styling inspiration', 'Inspirasi gaya')}</span></>
+  if (!exact || exact.shot !== undefined) return <><span className="featureCrop"><ModelShot o={o} hidden /></span>{!exact && <span className="inspo">{t('Styling inspiration', 'Inspirasi gaya')}</span>}</>
   if (exact.file) return <img className="modelCover" src={exact.file} alt="" />
   const index = exact.crop!
   return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
@@ -42,8 +43,8 @@ function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
   useEffect(() => { if (ready) void findRender(raw) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <div className={'storyHero' + (!url && exact ? ' exactModel' : '')}>
-        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : exact ? <Scene o={o} /> : <ModelShot o={o} />}
+      <div className={'storyHero' + (!url && exact && exact.shot === undefined ? ' exactModel' : '')}>
+        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : exact && exact.shot === undefined ? <Scene o={o} /> : <ModelShot o={o} />}
         <div className="caption"><span>{tx(o.occasion)}</span><strong>{tx(o.name)}</strong></div>
       </div>
       <ModelSwitch />

@@ -49,8 +49,14 @@ One choice (Settings, or the Male/Female switch on any page) applies everywhere.
 - A piece whose collection is unclear is never recommended until you choose it. The Wardrobe tab lists these pieces.
 - Nothing is deleted. **All clothes** on the Wardrobe tab shows everything you own.
 - Female outfits give full coverage by default. **Modest outfits** in Settings turns this off.
-- A model photo appears only with the exact outfit the model wears. Every other outfit shows its real pieces.
+- Every outfit cover shows the same man or the same woman. Eight outfits have a photo that was compared with the clothes piece by piece. All others show the closest photo with the label **Styling inspiration**, and their real pieces are listed below it.
+- My wardrobe starts empty. The 25 preset clothes and every ready outfit live in the Outfit Library, and join the wardrobe only through **I own this**.
+- Pakai AI has a switch to create outfits from My wardrobe or from the Outfit Library.
 - "Ready in closet" counts a piece only when you own it, or own one of the same collection, kind, cut, pattern and nearly the same color.
+
+## Put it online
+
+`render.yaml` sets up the website on Render: **New > Blueprint**, then choose this repository. Type `GEMINI_API_KEY` in the Render dashboard, never in a file. Anyone who opens the public site can use up that key's quota, so set a spending limit in Google AI Studio first. Deploys are started by hand.
 
 ## Checks (inside `app`)
 

@@ -15,6 +15,9 @@ The project owner's own dataset, stored in `dataset/`. It replaced the earlier p
 - **IDs:** the dataset uses WO001 to WO020 for both kurung and women's jackets. The app calls the kurung WK001 to WK020.
 - **Added for PAKAI:** Malay names, fabric, cut, occasions, weather and coverage come from rules in `app/catalog/dataset-labels.mjs`, based on each item's name and category. The color value is measured from the photo.
 
+## Preset clothes
+The 25 clothes from the PAKAI prototype are stored as `dataset/presets.json` with photos in the Men and Women folders. 13 suit both collections and have a copy in each (MD and WD codes). 12 are women's designs. They are AI-generated.
+
 ## Outfits
 The 70 outfits in `dataset/outfits.json` are kept unchanged (`origin: "dataset"`). PAKAI adds 126 combinations, built separately for men and women (`origin: "generated"`).
 

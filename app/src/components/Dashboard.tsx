@@ -20,11 +20,11 @@ function Line({ badge, title, note, onClick }: { badge: ReactNode; title: string
 }
 
 function Settings() {
-  const { fashion, setFashion, modest, setModest, settings, setStarter, patchSettings, lang, online, t } = useApp(), i = FASHIONS.indexOf(fashion)
+  const { fashion, setFashion, modest, setModest, settings, patchSettings, lang, online, t } = useApp(), i = FASHIONS.indexOf(fashion)
   const notes = [
     t('Outfits use only Male clothes and pieces for both.', 'Gaya hanya menggunakan pakaian Lelaki dan item untuk kedua-duanya.'), t('Outfits use only Female clothes and pieces for both.', 'Gaya hanya menggunakan pakaian Wanita dan item untuk kedua-duanya.'),
   ]
-  const sex = t('Sex', 'Jantina'), cover = t('Modest outfits', 'Gaya menutup aurat'), language = t('Language', 'Bahasa'), check = t('AI photo check', 'Semakan foto AI'), starter = t('Starter clothes', 'Pakaian permulaan')
+  const sex = t('Sex', 'Jantina'), cover = t('Modest outfits', 'Gaya menutup aurat'), language = t('Language', 'Bahasa'), check = t('AI photo check', 'Semakan foto AI')
   return (
     <>
       <div className="setting"><h3>{sex}</h3><p>{t('Pakai AI uses this to choose and score your outfits.', 'Pakai AI menggunakan pilihan ini untuk memilih dan memberi skor gaya anda.')}</p>
@@ -33,7 +33,6 @@ function Settings() {
       </div>
       {fashion === 'female' && <div className="setting"><h3>{cover}</h3><p>{t('Long sleeves, loose cuts and ankle length, with a hijab when you own one.', 'Lengan panjang, potongan longgar dan labuh hingga buku lali, dengan tudung jika ada.')}</p><Chips kind="switch" label={cover} options={[{ en: 'Off', ms: 'Tutup' }, { en: 'On', ms: 'Buka' }]} value={+modest} onChange={n => setModest(!!n)} /></div>}
       <div className="setting"><h3>{language}</h3><Chips kind="switch" label={language} options={[{ en: 'English', ms: 'English' }, { en: 'Bahasa Melayu', ms: 'Bahasa Melayu' }]} value={lang === 'ms' ? 1 : 0} onChange={n => patchSettings({ lang: n ? 'ms' : 'en' })} /></div>
-      <div className="setting"><h3>{starter}</h3><p>{t('25 ready pieces, so you can try outfits before adding your own.', '25 item sedia ada supaya anda boleh cuba gaya sebelum menambah pakaian sendiri.')}</p><Chips kind="switch" label={starter} options={[{ en: 'Off', ms: 'Tutup' }, { en: 'On', ms: 'Buka' }]} value={+settings.starter} onChange={n => setStarter(!!n)} /></div>
       {online && <div className="setting"><h3>{check}</h3><p>{t('When you upload clothes, Gemini can name and label them. This sends the photo to Google.', 'Apabila anda memuat naik pakaian, Gemini boleh menamakan dan melabelnya. Foto dihantar kepada Google.')}</p><Chips kind="switch" label={check} options={[{ en: 'Only when I tap', ms: 'Bila saya tekan' }, { en: 'Automatic', ms: 'Automatik' }]} value={settings.autoAnalyze ? 1 : 0} onChange={n => patchSettings({ autoAnalyze: !!n })} /></div>}
     </>
   )
