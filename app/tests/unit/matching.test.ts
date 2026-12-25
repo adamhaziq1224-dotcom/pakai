@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG } from '@/lib/data/catalog'
 import { SAMPLE_GARMENTS } from '@/lib/data/garments'
-import { DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, ownLooks, pool, rankLooks, recipes, shoppingIds, shoppingLook, upgradeId, type Ctx } from '@/lib/matching'
+import { DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, ownLooks, pool, rankLooks, recipes, shoppingIds, shoppingLook, upgradeId, shortlist, withLibrary, type Ctx } from '@/lib/matching'
 import { EMPTY_LABELS, inferLabels } from '@/lib/labels'
 import type { Category, Garment, Tag } from '@/lib/types'
 
@@ -110,4 +110,36 @@ describe('collections', () => {
     expect(o.pieces[0]).toMatchObject({ deleted: true, type: 0, name: { en: 'Old tee' } })
     expect(o.missing).toEqual(['gone'])
   })
+})
+
+describe('styling before the wardrobe is complete', () => {
+  const library = SAMPLE_GARMENTS, male = (inventory: Garment[], change: Partial<Ctx> = {}, prefs: Partial<Ctx['prefs']> = {}) => ctx({ inventory, fashion: 'male', ...change }, prefs)
+  const full = library.filter(g => ['s3', 's13', 's2'].includes(g.id))
+  it('borrows a whole outfit for an empty wardrobe', () => {
+    const c = withLibrary(male([]), library), ids = buildLook(c)
+    expect(missingSlots(ids, c.inventory)).toEqual([])
+    expect(isValidOutfit(ids, c.inventory, { pin: null, extras: 1, shoe: 0, gender: 'male', modest: true })).toBe(true)
+  })
+  it('borrows nothing when owned clothes are enough', () => { const c = male(full); expect(withLibrary(c, library)).toBe(c) })
+  it('fills only the missing slot and keeps owned pieces', () => {
+    const c = withLibrary(male(full.filter(g => g.type !== 2)), library), ids = buildLook(c)
+    expect(ids).toEqual(expect.arrayContaining(['s3', 's13']))
+    expect(c.inventory.filter(g => g.type < 2).map(g => g.id).sort()).toEqual(['s13', 's3'])
+  })
+  it('never borrows from the other collection or breaks coverage', () => {
+    for (const fashion of ['male', 'female'] as const) {
+      const c = withLibrary(ctx({ inventory: [], fashion, modest: true }), library), other = fashion === 'male' ? 2 : 1
+      expect(c.inventory.length).toBeGreaterThan(3)
+      expect(c.inventory.every(g => g.tag !== other)).toBe(true)
+      expect(isValidOutfit(buildLook(c), c.inventory, { pin: null, extras: 1, shoe: 0, gender: fashion, modest: true })).toBe(true)
+    }
+  })
+  it('stays unchanged when the library cannot help', () => { const c = male([]); expect(withLibrary(c, [])).toBe(c) })
+})
+
+it('shortens the library to a few suitable pieces per slot and keeps the fixed one', () => {
+  const c = ctx({ inventory: SAMPLE_GARMENTS, fashion: 'female', modest: false }), all = shortlist(c, 50), last = all.filter(g => g.type === 0).at(-1)!
+  const short = shortlist({ ...c, pin: last.id }, 1)
+  expect(short.map(g => g.id)).toContain(last.id)
+  for (const k of [1, 2, 3, 4]) expect(short.filter(g => g.type === k)).toHaveLength(1)
 })

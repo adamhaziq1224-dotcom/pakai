@@ -5,9 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url)), app = resolve(here, '../../app'), read = p => readFileSync(p, 'utf8')
 const { build } = await import(pathToFileURL(resolve(app, 'node_modules/vite/dist/node/index.js')))
 const images = Object.fromEntries(readdirSync(app + '/public/images').filter(f => f.endsWith('.jpg')).map(f => [f.slice(0, -4), readFileSync(`${app}/public/images/${f}`).toString('base64')]))
-// The two model photos are built into the page. The app itself is not changed.
+// The two model photos and the clothing photos are built into the page. The app itself is not changed.
 const model = name => 'data:image/webp;base64,' + readFileSync(`${app}/public/models/${name}-hd.webp`).toString('base64')
 const CHANGES = {
+  'lib/data/library.ts': [["BASE + str(v) : ''", "((window as unknown as { photo: (n: string) => string }).photo(str(v).split('/').pop()!)) : ''"]],
   'lib/matching.ts': [["'/models/male-hd.webp'", JSON.stringify(model('male'))], ["'/models/female-hd.webp'", JSON.stringify(model('female'))]],
 }
 const proposed = { name: 'page-only', enforce: 'pre', transform(code, id) {
@@ -26,7 +27,12 @@ const js = [out].flat()[0].output.find(o => o.type === 'chunk').code
 const css = `:root{${Object.entries(images).map(([n, d]) => `--img-${n}:url(data:image/jpeg;base64,${d})`).join(';')}}\n`
   + (read(app + '/src/app/approved.css') + ['app', 'ai', 'dashboard'].map(f => read(`${app}/src/app/${f}.css`)).join('\n').replace('url(/models/female-hd.webp)', () => `url(${model('female')})`)).replace(/url\(\/images\/(\w+)\.jpg\)/g, 'var(--img-$1)').replace(/(\d+)dvh/g, 'calc(var(--ph)*.01*$1)')
 // The script reads the images from the style sheet, so each is stored once.
-const boot = `var IMAGES=new Proxy({},{get:(_,n)=>/base64,([^)"']+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--img-'+n))[1]});\n`
+const photos = Object.fromEntries(readdirSync(app + '/public/catalog/images').map(f => [f, readFileSync(`${app}/public/catalog/images/${f}`).toString('base64')]))
+const data = ['catalog/catalog.json', 'catalog-labels.json'].map(f => JSON.stringify(JSON.parse(read(`${app}/public/${f}`))).replaceAll('</', '<\\/'))
+const boot = `var PHOTOS=${JSON.stringify(photos)},CATALOGUE=${data[0]},LABELS=${data[1]},photoUrls={};
+// Each clothing photo becomes a local address the first time it is needed.
+function photo(n){return photoUrls[n]||(PHOTOS[n]?photoUrls[n]=URL.createObjectURL(new Blob([Uint8Array.from(atob(PHOTOS[n]),function(c){return c.charCodeAt(0)})],{type:'image/webp'})):'')}
+var IMAGES=new Proxy({},{get:(_,n)=>/base64,([^)"']+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--img-'+n))[1]});\n`
 const page = read(here + '/page.html').replace('/*CSS*/', () => css).replace('/*JS*/', () => boot + js.replaceAll('</script', '<\\/script'))
 writeFileSync(here + '/../PAKAI-New-Design.html', page)
 console.log('PAKAI-New-Design.html', (page.length / 1e6).toFixed(1) + ' MB')

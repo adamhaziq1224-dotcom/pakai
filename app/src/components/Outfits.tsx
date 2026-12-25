@@ -1,19 +1,25 @@
 'use client'
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import { CATALOG } from '@/lib/data/catalog'
 import { failureText } from '@/lib/api'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { modelPhoto, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
+import { modelCrop, modelPhoto, schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
 import { genderOf } from '@/lib/eligible'
 import type { Garment, Outfit, OutfitInput, Text } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
 import { Icon, ModelSwitch, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** The cover. A model photo appears only when the model wears these exact pieces. Every other outfit shows its real pieces. */
+/** The selected model full length, in the photo closest to this outfit. It is inspiration, not the outfit itself. */
+function ModelShot({ o, hidden }: { o: Outfit; hidden?: boolean }) {
+  const { fashion, t, tx } = useApp(), label = `${tx(TAGS[fashion === 'male' ? 1 : 2])} · ${t('AI model, styling inspiration', 'Model AI, inspirasi gaya')}`
+  return <span {...(hidden ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className={'portrait ' + (fashion === 'male' ? 'man' : 'woman')} style={modelCrop(o) as CSSProperties} />
+}
+/** The cover always shows the selected model. A label says so whenever the model wears something else. */
 export function Scene({ o }: { o: Outfit }) {
-  const { fashion } = useApp(), exact = modelPhoto(o, fashion)
-  if (!exact) return <FlatLay o={o} />
+  const { fashion, t } = useApp(), exact = modelPhoto(o, fashion)
+  if (o.pieces.length < 2) return <FlatLay o={o} />
+  if (!exact) return <><span className="featureCrop"><ModelShot o={o} hidden /></span><span className="inspo">{t('Styling inspiration', 'Inspirasi gaya')}</span></>
   if (exact.file) return <img className="modelCover" src={exact.file} alt="" />
   const index = exact.crop!
   return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
@@ -29,19 +35,19 @@ export function ScoreCard({ score }: { score: Score }) {
     </details>
   )
 }
-/** The virtual model wearing these exact pieces once such a picture exists, or the pieces themselves until then. */
+/** The virtual model wearing these exact pieces once such a picture exists, or the closest model photo until then. */
 function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
   const { renders, renderKey, findRender, tryOn, online, model, fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion), key = renderKey(raw), render = renders[key], url = render?.url, ready = o.pieces.every(p => !p.deleted)
   // Only this device's saved pictures are checked here. A new one needs a tap.
   useEffect(() => { if (ready) void findRender(raw) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <div className={'storyHero' + (url ? '' : exact ? ' exactModel' : ' laidFlat')}>
-        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : <Scene o={o} />}
+      <div className={'storyHero' + (!url && exact ? ' exactModel' : '')}>
+        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : exact ? <Scene o={o} /> : <ModelShot o={o} />}
         <div className="caption"><span>{tx(o.occasion)}</span><strong>{tx(o.name)}</strong></div>
       </div>
       <ModelSwitch />
-      {!url && <div className="muted">{exact ? t('AI model wearing this outfit. Small details can differ from the actual pieces.', 'Model AI memakai gaya ini. Butiran kecil mungkin berbeza daripada item sebenar.') : t('These are the actual pieces in this outfit.', 'Ini item sebenar dalam gaya ini.')}</div>}
+      {!url && <div className="muted">{exact ? t('AI model wearing this outfit. Small details can differ from the actual pieces.', 'Model AI memakai gaya ini. Butiran kecil mungkin berbeza daripada item sebenar.') : t('AI model for styling inspiration. The actual pieces are listed below.', 'Model AI sebagai inspirasi gaya. Item sebenar tertera di bawah.')}</div>}
       {url ? <div className="muted">{t('AI-generated picture. Small details can differ from the actual pieces.', 'Gambar dijana AI. Butiran kecil mungkin berbeza daripada item sebenar.')}</div>
         : online && ready && !exact && (
           <div className="tryOn">

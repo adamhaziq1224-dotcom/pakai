@@ -17,7 +17,7 @@ import { genderOf, isGenderCompatible, suitsSelection } from '@/lib/eligible'
 import { migrateGarment } from '@/lib/migrate'
 import { toWire } from '@/lib/wire'
 import {
-  DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, pool, sameLook, savedToInput, shoppingIds, targets, upgradeId, upgradePool, validLooks, type Ctx, type Suggestion,
+  DEFAULT_PREFS, buildLook, completeOutfit, isValidOutfit, mergeIdeas, missingSlots, nextLook, pool, sameLook, savedToInput, shoppingIds, targets, upgradeId, upgradePool, validLooks, shortlist, withLibrary, type Ctx, type Suggestion,
 } from '@/lib/matching'
 import type { Category, Fashion, Garment, OutfitInput, Prefs, SavedLook, Tag, Text } from '@/lib/types'
 
@@ -89,7 +89,7 @@ function useAppState() {
   const [renders, setRenders] = useState<Record<string, Render>>({})
   const job = useRef<AbortController | null>(null), shopJob = useRef<AbortController | null>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const { lang, mine, pin, ownedLibrary, libraryBookmarks, starter, modest } = settings, fashion = settings.fashion
+  const { lang, mine, pin, ownedLibrary, libraryBookmarks, starter, styleFrom, modest } = settings, fashion = settings.fashion
   /** One choice drives the clothes and the model on every page. */
   const model: 1 | 2 = fashion === 'male' ? 1 : 2
   const t = useCallback((en: string, ms: string) => (lang === 'ms' ? ms : en), [lang])
@@ -148,6 +148,14 @@ function useAppState() {
     // A fixed piece from the other collection waits until that collection is chosen again.
     return { ...next, pin: pool(next).some(g => g.id === pin) ? pin : null }
   }, [prefs, inventory, pin, fashion, modest, profile])
+  /** The clothes chosen in Pakai AI: the wardrobe, or every example piece in the Outfit Library. */
+  const sourceCtx: Ctx = useMemo(() => {
+    if (styleFrom === 'wardrobe') return ctx
+    const next: Ctx = { ...ctx, prefs: { ...prefs, upgrade: 0 }, inventory: everything.filter(g => !g.version), pin: null }
+    return { ...next, pin: pool(next).some(g => g.id === pin) ? pin : null }
+  }, [ctx, styleFrom, prefs, everything, pin])
+  /** What an outfit is made from. A wardrobe without a top, bottoms or shoes gets library pieces in those places only. */
+  const styleCtx = useMemo(() => (styleFrom === 'wardrobe' ? withLibrary(ctx, everything) : sourceCtx), [ctx, sourceCtx, styleFrom, everything])
   /** Owned clothes for the selected collection. The full inventory stays available on the Wardrobe tab. */
   const closet = useMemo(() => inventory.filter(g => isGenderCompatible({ gender: genderOf(g) }, fashion)), [inventory, fashion])
   const catalogue = useMemo(() => {
@@ -174,6 +182,7 @@ function useAppState() {
     patchSettings({ starter: next, ...(!next && SAMPLE_GARMENTS.some(g => g.id === pin) ? { pin: null } : {}) })
     toast(next ? T('Starter clothes are back.', 'Pakaian permulaan telah kembali.') : T('Starter clothes removed.', 'Pakaian permulaan telah dibuang.'))
   }
+  const setStyleFrom = (next: 'wardrobe' | 'library') => { if (next === styleFrom) return; invalidate(); patchSettings({ styleFrom: next }) }
   const setOwned = (id: string, own: boolean) => {
     invalidate()
     patchSettings({ ownedLibrary: own ? [...ownedLibrary.filter(k => k !== id), id] : ownedLibrary.filter(k => k !== id), ...(!own && pin === id ? { pin: null } : {}) })
@@ -189,10 +198,11 @@ function useAppState() {
   const piecesOf = (raw: OutfitInput) => raw.ids.flatMap(id => everything.find(g => g.id === id) ?? [])
   const note = (signal: Signal, raw: OutfitInput) => teach(p => learn(p, signal, piecesOf(raw), raw.occasionId))
 
-  const stylePiece = (id: string) => { invalidate(); note('select', { ids: [id], style: 0 }); patchSettings({ pin: id }); go(2) }
+  const stylePiece = (id: string) => { invalidate(); note('select', { ids: [id], style: 0 }); patchSettings({ pin: id, styleFrom: 'wardrobe' }); go(2) }
   /** Fills the form with a library look's occasion and style, so Pakai AI can remake it from owned clothes. */
   const styleLike = (look: OutfitInput) => {
     invalidate()
+    if (styleFrom !== 'wardrobe') patchSettings({ styleFrom: 'wardrobe' })
     if (look.occasionId !== undefined && look.directionId !== undefined) setPrefsState(p => ({ ...p, destination: look.occasionId!, direction: look.directionId! }))
     go(2)
   }
@@ -204,8 +214,8 @@ function useAppState() {
     go(2)
   }
 
-  const wire = (): Omit<ShoppingRequest, 'options'> => ({
-    wardrobe: pool(ctx).slice(-300).map(toWire),
+  const wire = (from: Ctx = ctx): Omit<ShoppingRequest, 'options'> => ({
+    wardrobe: (from === ctx || styleFrom === 'wardrobe' ? pool(from).slice(-300) : shortlist(from)).map(toWire),
     destination: prefs.destination, direction: prefs.direction, weather: prefs.weather, shoe: prefs.shoe, extras: prefs.extras, fashion, modest, palette: targets(prefs),
   })
   /** Readable likes and dislikes for the stylist. No photos, history or dates are included. */
@@ -217,21 +227,21 @@ function useAppState() {
     clearPlan()
     setAiTabState(0)
     teach(p => chooseOccasion(p, prefs.destination))
-    const ids = buildLook(ctx), local = upgradeId(ctx)
+    const ids = buildLook(styleCtx), local = upgradeId(styleCtx)
     const base: Plan = { status: 'ready', source: 'local', note: null, ideas: [{ ids, by: 'local' }], index: 0, seen: [ids], upgrade: local === null ? null : { id: local }, compare: null }
-    const show = (next: Plan) => { setPlan(next); if (!missingSlots(next.ideas[0].ids, inventory).length) teach(p => remember(p, [next.ideas[0].ids])) }
-    if (missingSlots(ids, inventory).length) return show(base)
+    const show = (next: Plan) => { setPlan(next); if (!missingSlots(next.ideas[0].ids, styleCtx.inventory).length) teach(p => remember(p, [next.ideas[0].ids])) }
+    if (missingSlots(ids, styleCtx.inventory).length) return show(base)
     if (!online) return show({ ...base, note: 'missing_key' })
     const controller = new AbortController()
     job.current = controller
     setPlan({ ...base, status: 'loading' })
     try {
-      const reply = await requestStyle({ ...wire(), taste: tasteHints(), avoidIds: profile.disliked.slice(-20).map(k => k.split('+')).filter(k => k.length <= 8), pin: ctx.pin, upgrades: prefs.upgrade ? upgradePool(ctx) : [] }, controller.signal)
-      const valid = reply.ideas.filter(idea => isValidOutfit(idea.ids, inventory, { pin: ctx.pin, extras: prefs.extras, shoe: prefs.shoe, gender: fashion, modest }))
+      const reply = await requestStyle({ ...wire(styleCtx), taste: tasteHints(), avoidIds: profile.disliked.slice(-20).map(k => k.split('+')).filter(k => k.length <= 8), pin: styleCtx.pin, upgrades: styleCtx.prefs.upgrade ? upgradePool(styleCtx) : [] }, controller.signal)
+      const valid = reply.ideas.filter(idea => isValidOutfit(idea.ids, styleCtx.inventory, { pin: styleCtx.pin, extras: prefs.extras, shoe: prefs.shoe, gender: fashion, modest }))
       if (controller.signal.aborted) return
       if (!valid.length) return show({ ...base, note: 'invalid_reply' })
-      const ideas = mergeIdeas(ctx, valid), upgrade = reply.upgrade && upgradePool(ctx).includes(reply.upgrade.id) ? reply.upgrade : null
-      show({ ...base, source: 'gemini', ideas, seen: [ideas[0].ids], upgrade: prefs.upgrade ? upgrade : null })
+      const ideas = mergeIdeas(styleCtx, valid), upgrade = reply.upgrade && upgradePool(styleCtx).includes(reply.upgrade.id) ? reply.upgrade : null
+      show({ ...base, source: 'gemini', ideas, seen: [ideas[0].ids], upgrade: styleCtx.prefs.upgrade ? upgrade : null })
     } catch (error) {
       if (!controller.signal.aborted) show({ ...base, note: failureCode(error) })
     }
@@ -241,7 +251,7 @@ function useAppState() {
     const now = plan.ideas[plan.index].ids
     if (compare === null) teach(p => learn(p, 'regenerate', piecesOf({ ids: now, style: 0 })))
     if (plan.index + 1 < plan.ideas.length) return setPlan({ ...plan, index: plan.index + 1, seen: [...plan.seen, plan.ideas[plan.index + 1].ids], compare })
-    const ids = nextLook(ctx, plan.seen, now)
+    const ids = nextLook(styleCtx, plan.seen, now)
     setPlan({ ...plan, source: 'local', note: null, ideas: [{ ids, by: 'local' }], index: 0, seen: [...plan.seen, ids], compare })
   }
   /** Shows one of the listed alternatives as the main result. */
@@ -393,9 +403,9 @@ function useAppState() {
   const saved = looks.map(savedToInput), shown = (l: OutfitInput) => suitsSelection(piecesOf(l), fashion)
   const marked = libraryBookmarks.flatMap((id): OutfitInput[] => [...library.looks, ...library.trends, ...SAMPLE_LOOKS, ...SAMPLE_TRENDS].filter(l => l.library === id).slice(0, 1))
   return {
-    ready, online, lang, mine, pin: ctx.pin, storageError, dismissStorageError: () => setStorageError(false), message, t, tx, toast, patchSettings,
+    ready, online, lang, mine, pin: sourceCtx.pin, storageError, dismissStorageError: () => setStorageError(false), message, t, tx, toast, patchSettings,
     settings, fashion, setFashion, model, modest, setModest, closet, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library: catalogue, hasCatalogue: library.garments.length > 0, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, setStarter, chooseIdea, pickDetected, analyzePhoto, relabel,
-    everything, inventory, uploads, looks, ctx, prefs, setPrefs, setSource, setPin,
+    everything, inventory, uploads, looks, ctx, sourceCtx, styleCtx, styleFrom, setStyleFrom, prefs, setPrefs, setSource, setPin,
     view, stack, go, push, back, aiTab, setAiTab, plan, createOutfit, clearPlan, nextIdea, toggleCompare,
     shop, shopLocal, askShopping, clearShop, viewer, setViewer, draft, setDraft, addGarment, updateGarment, removeGarment,
     complete, isSaved, toggleSaved, stylePiece, styleLike, restyle,

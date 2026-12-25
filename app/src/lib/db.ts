@@ -20,10 +20,12 @@ export interface Settings {
   ownedLibrary: string[]
   /** Outfit Library bookmarks, by catalogue outfit ID. */
   libraryBookmarks: string[]
+  /** Where Pakai AI takes clothes from. */
+  styleFrom: 'wardrobe' | 'library'
   /** The 25 starter clothes are in the wardrobe until the user removes them. */
   starter: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: 'male', modest: true, model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], starter: true }
+export const DEFAULT_SETTINGS: Settings = { lang: 'en', mine: true, preference: 0, pin: null, bookmarks: [], fashion: 'male', modest: true, model: 1, autoAnalyze: null, ownedLibrary: [], libraryBookmarks: [], styleFrom: 'wardrobe', starter: true }
 
 const NAME = 'pakai', VERSION = 2
 type Store = 'garments' | 'looks' | 'settings' | 'analysis' | 'renders'

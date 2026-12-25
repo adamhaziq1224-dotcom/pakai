@@ -3,13 +3,13 @@ import 'fake-indexeddb/auto'
 import { createRoot } from 'react-dom/client'
 import { Shell } from '@/components/Shell'
 import { CATALOG } from '@/lib/data/catalog'
-import { SAMPLE_GARMENTS } from '@/lib/data/garments'
+import { fromWire } from '@/lib/wire'
 import { DIRECTION_TIPS } from '@/lib/i18n'
 import { DEFAULT_PREFS, buildLook, type Ctx } from '@/lib/matching'
 import type { AnalysisItem } from '@/lib/contracts'
 import type { Garment } from '@/lib/types'
 
-declare const IMAGES: Record<string, string>
+declare const IMAGES: Record<string, string>, CATALOGUE: unknown, LABELS: unknown
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!
 const START = { lang: 'en', size: 1, ai: 'ok' }
 let state = structuredClone(START)
@@ -18,8 +18,8 @@ const both = (en: string, ms: string) => ({ en, ms })
 /** The sample answer for any uploaded photo. */
 const SNEAKERS: AnalysisItem = {
   name: both('Retro sneakers', 'Sneakers retro'), category: 'Footwear', wornAs: 'footwear', subcategory: both('Sneakers', 'Sneakers'), designEvidence: 'Sample', genderCategory: 'Unisex', primaryColor: both('Cream', 'Krim'), hexColor: '#eae2d2', secondaryColors: [],
-  material: 'Suede', pattern: 'Color block', fit: 'Regular', aesthetics: ['Casual', 'Vintage'], occasions: ['Campus', 'Casual Day'], weather: ['Mild', 'Hot'], formality: 3, matchingColors: [], worksWith: ['Tops', 'Bottoms'],
-  confidence: { genderCategory: .9, category: .95, color: .9, material: .8, pattern: .8, fit: .8, aesthetics: .85, occasions: .85, weather: .85, formality: .8 }, reasoning: both('Sample answer.', 'Jawapan contoh.'), box: [0, 0, 1000, 1000],
+  material: 'Suede', pattern: 'Color block', fit: 'Regular', sleeveLength: 'Not applicable', garmentLength: 'Not applicable', modestCompatible: true, aesthetics: ['Casual', 'Vintage'], occasions: ['Campus', 'Casual Day'], weather: ['Mild', 'Hot'], formality: 3, matchingColors: [], worksWith: ['Tops', 'Bottoms'],
+  confidence: { genderCategory: .9, category: .95, color: .9, material: .8, pattern: .8, fit: .8, aesthetics: .85, occasions: .85, weather: .85, formality: .8, modest: .9 }, reasoning: both('Sample answer.', 'Jawapan contoh.'), box: [0, 0, 1000, 1000],
 }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 const wait = (ms: number, signal?: AbortSignal | null) => new Promise<void>((ok, no) => { const id = setTimeout(ok, ms); signal?.addEventListener('abort', () => { clearTimeout(id); no(new DOMException('Aborted', 'AbortError')) }) })
@@ -29,17 +29,17 @@ window.fetch = async (input, init) => {
   if (path === '/api/status') return json({ configured: true, model: 'sample' })
   const image = /^\/images\/(\w+)\.jpg$/.exec(path)
   if (image) return new Response(Uint8Array.from(atob(IMAGES[image[1]]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg' } })
-  if (path === '/catalog/catalog.json') return json({ schema: 1, garments: [], outfits: [], trends: [], sources: [] })
-  if (path === '/catalog-labels.json') return json({})
+  if (path === '/catalog/catalog.json') return json(CATALOGUE)
+  if (path === '/catalog-labels.json') return json(LABELS)
   if (!path.startsWith('/api/')) return realFetch(input, init)
   await wait(900, init?.signal)
   if (state.ai === 'error') return json({ code: 'upstream' }, 503)
   const body = JSON.parse(String(init?.body))
   if (path === '/api/classify') return json({ items: [SNEAKERS], photoIssue: 'none' })
-  if (path === '/api/shopping') return json({ items: body.options.slice(0, 4).map((id: number) => ({ catalog: id, name: CATALOG[id].name, type: CATALOG[id].type, search: CATALOG[id].name.en, store: CATALOG[id].store, reason: CATALOG[id].reason })) })
-  const inventory: Garment[] = body.wardrobe.map((g: { id: string; name: string }) => SAMPLE_GARMENTS.find(s => s.id === g.id) ?? { ...g, name: { en: g.name, ms: g.name } })
+  if (path === '/api/shopping') return json({ items: body.options.slice(0, 4).map((id: number) => ({ catalog: id, name: CATALOG[id].name, gender: CATALOG[id].gender, type: CATALOG[id].type, search: CATALOG[id].name.en, store: CATALOG[id].store, reason: CATALOG[id].reason })) })
+  const inventory: Garment[] = body.wardrobe.map(fromWire)
   const { destination, direction, weather, shoe, extras } = body
-  const ctx: Ctx = { prefs: { ...DEFAULT_PREFS, destination, direction, weather, shoe, extras, swatches: body.palette, custom: true, rule: 0 }, inventory, pin: body.pin, preference: body.preference, fashion: body.fashion }
+  const ctx: Ctx = { prefs: { ...DEFAULT_PREFS, destination, direction, weather, shoe, extras, swatches: body.palette, custom: true, rule: 0 }, inventory, pin: body.pin, fashion: body.fashion, modest: body.modest }
   const looks = [0, 1, 2].map(n => buildLook(ctx, n)).filter((ids, i, all) => all.findIndex(o => o.join() === ids.join()) === i)
   const up = body.upgrades[0]
   return json({
@@ -52,8 +52,8 @@ let root = createRoot($('#app'))
 root.render(<Shell preview={false} />)
 
 const TEXT = {
-  en: { title: 'PAKAI new design', intro: 'This is your real app, running inside the page. Tap the PAKAI logo for the side panel. The clothes are the 25 starter pieces, the AI answers are samples, and nothing is kept after you close it.', lang: 'Language', size: 'Phone size', sizes: ['Small', 'Normal', 'Large'], ai: 'AI answer', ais: ['Works', 'Shows an error'], again: 'Start again' },
-  ms: { title: 'Reka bentuk baharu PAKAI', intro: 'Ini aplikasi sebenar anda, berjalan dalam halaman ini. Tekan logo PAKAI untuk panel sisi. Pakaian ialah 25 item permulaan, jawapan AI ialah contoh, dan tiada apa disimpan selepas ditutup.', lang: 'Bahasa', size: 'Saiz telefon', sizes: ['Kecil', 'Biasa', 'Besar'], ai: 'Jawapan AI', ais: ['Berjaya', 'Tunjuk ralat'], again: 'Mula semula' },
+  en: { title: 'PAKAI new design', intro: 'This is your real app, running inside the page. Tap the PAKAI logo for the side panel. It has the 25 starter clothes and your own library, the AI answers are samples, and nothing is kept after you close it.', lang: 'Language', size: 'Phone size', sizes: ['Small', 'Normal', 'Large'], ai: 'AI answer', ais: ['Works', 'Shows an error'], again: 'Start again' },
+  ms: { title: 'Reka bentuk baharu PAKAI', intro: 'Ini aplikasi sebenar anda, berjalan dalam halaman ini. Tekan logo PAKAI untuk panel sisi. Ada 25 pakaian permulaan dan koleksi anda sendiri, jawapan AI ialah contoh, dan tiada apa disimpan selepas ditutup.', lang: 'Bahasa', size: 'Saiz telefon', sizes: ['Kecil', 'Biasa', 'Besar'], ai: 'Jawapan AI', ais: ['Berjaya', 'Tunjuk ralat'], again: 'Mula semula' },
 }
 const SIZES = [[360, 780], [390, 844], [430, 932]]
 const side = $('#side')

@@ -157,6 +157,31 @@ export function missingSlots(ids: string[], inventory: Garment[]) {
   return [0, 1, 2].filter(k => !pieces.some(g => g.type === k || (k === 1 && isFull(g))))
 }
 
+/** Library pieces offered per slot, so a request to Gemini stays small. */
+const BORROWED = 14
+/** The pieces that suit the chosen occasion, style and weather best, a few per slot. The fixed piece always stays. */
+export function shortlist(ctx: Ctx, perSlot = 24): Garment[] {
+  const c = scoreContext(ctx), all = pool(ctx).map(g => ({ g, s: scoreOutfit([g], c).total })).sort((a, b) => b.s - a.s).map(x => x.g)
+  return [0, 1, 2, 3, 4].flatMap(k => all.filter(g => g.type === k).filter((g, i) => i < perSlot || g.id === ctx.pin))
+}
+/**
+ * Lets Pakai AI work before the wardrobe is complete. When no full outfit can be made from owned clothes, library pieces join,
+ * but only in the slots the wardrobe cannot fill. With a complete wardrobe the same context comes back and nothing is borrowed.
+ */
+export function withLibrary(ctx: Ctx, library: Garment[]): Ctx {
+  const gaps = missingSlots(buildLook(ctx), ctx.inventory)
+  if (!gaps.length) return ctx
+  const own = pool(ctx), owned = new Set(ctx.inventory.map(g => g.id)), c = scoreContext(ctx), offered = pool({ ...ctx, inventory: library.filter(g => !owned.has(g.id)) })
+  const best = (all: Garment[]) => all.map(g => ({ g, s: scoreOutfit([g], c).total })).sort((a, b) => b.s - a.s).slice(0, BORROWED).map(x => x.g)
+  const extra = (g: Garment) => g.type === 4 && !isEssential(g), cover = (g: Garment) => g.type === 4 && isEssential(g)
+  const borrowed = [
+    ...gaps.flatMap(k => best(offered.filter(g => g.type === k && (k !== 2 || shoeMatches(g, ctx.prefs.shoe))))),
+    // Layers and accessories are borrowed only for a whole library outfit, so a partly owned one asks for as little as possible.
+    ...(gaps.length < 3 ? [] : [(g: Garment) => g.type === 3, extra, cover].flatMap(test => (own.some(test) ? [] : best(offered.filter(test))))),
+  ]
+  return borrowed.length ? { ...ctx, inventory: [...ctx.inventory, ...borrowed] } : ctx
+}
+
 export interface OutfitRules extends Selection { pin: string | null; extras: 0 | 1; shoe: number }
 /** Checks a proposed outfit against the wardrobe. Used for every Gemini reply on both server and client. */
 export function isValidOutfit(ids: string[], wardrobe: Garment[], rules: OutfitRules) {
@@ -347,9 +372,21 @@ const PHOTOS: ModelPhoto[] = [
   { model: 'male', ids: STORIES[2].ids, crop: 2 },
 ]
 /**
- * The model photo for an outfit, found by its exact garment IDs and never by color. Without one, the app shows the real pieces.
+ * The model photo for an outfit, found by its exact garment IDs and never by color. Without one, the cover shows the closest photo as labeled inspiration.
  * An outfit with an extra purchase idea has no photo either, because the model does not wear that piece.
  */
 export const modelPhoto = (o: { ids: string[]; buy?: number[] }, model: Fashion): ModelPhoto | null => (o.buy?.length ? null : PHOTOS.find(p => p.model === model && lookKey(p.ids) === lookKey(o.ids)) ?? null)
 const hasPhoto = (ids: string[], model: Fashion) => !!modelPhoto({ ids }, model)
+const position = (i: number, count: number, scale: number) => 100 * ((i + .5) * scale / count - .5) / (scale - 1)
+/** Chooses the closest photo in the 4 by 3 sheet of the chosen model, by jacket first and then by top color. */
+export function modelCrop(o: Outfit) {
+  const shots = [0, 3, 11, 12, 9, 10], colors = ['#aec5df', '#e6d4b8', '#98a88b', '#f6db8a', '#b5161e', '#b69dc6'], top = o.pieces.find(g => g.type === 0), layer = o.pieces.find(g => g.type === 3)?.name.en ?? ''
+  let pic = shots.indexOf(top?.sample ?? -1)
+  if (pic < 0) pic = colors.map((c, i) => ({ i, d: distance(top?.color ?? colors[0], c) })).sort((a, b) => a.d - b.d)[0].i
+  if (/denim|jean/i.test(layer)) pic = pic === 4 ? 6 : pic === 2 ? 8 : 7
+  else if (/leather|biker/i.test(layer)) pic = pic === 5 ? 9 : 10
+  else if (/coat|trench|parka/i.test(layer) || o.buy.includes(7)) pic = 11
+  const col = pic % 4, row = Math.floor(pic / 4)
+  return { '--fx': position(col, 4, 4.064) + '%', '--fy': position(row, 3, 3.048) + '%', '--cx': position(col, 4, 4.926) + '%' }
+}
 export const searchUrl = (query: string) => 'https://www.google.com/search?q=' + encodeURIComponent(query)

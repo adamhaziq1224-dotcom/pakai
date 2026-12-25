@@ -1,0 +1,306 @@
+[
+ {
+  "id": "MD001",
+  "name": "Striped shirt",
+  "collection": "Men",
+  "category": "Tops",
+  "image": "Men/Tops/MD001-striped-shirt.jpg",
+  "appId": "s0"
+ },
+ {
+  "id": "WD001",
+  "name": "Striped shirt",
+  "collection": "Women",
+  "category": "Tops",
+  "image": "Women/Tops/WD001-striped-shirt.jpg",
+  "appId": "s0"
+ },
+ {
+  "id": "WD002",
+  "name": "Wide-leg jeans",
+  "collection": "Women",
+  "category": "Pants",
+  "image": "Women/Pants/WD002-wide-leg-jeans.jpg",
+  "appId": "s1"
+ },
+ {
+  "id": "MD003",
+  "name": "Retro sneakers",
+  "collection": "Men",
+  "category": "Shoes",
+  "image": "Men/Shoes/MD003-retro-sneakers.jpg",
+  "appId": "s2"
+ },
+ {
+  "id": "WD003",
+  "name": "Retro sneakers",
+  "collection": "Women",
+  "category": "Shoes",
+  "image": "Women/Shoes/WD003-retro-sneakers.jpg",
+  "appId": "s2"
+ },
+ {
+  "id": "MD004",
+  "name": "Cable knit",
+  "collection": "Men",
+  "category": "Tops",
+  "image": "Men/Tops/MD004-cable-knit.jpg",
+  "appId": "s3"
+ },
+ {
+  "id": "WD004",
+  "name": "Cable knit",
+  "collection": "Women",
+  "category": "Tops",
+  "image": "Women/Tops/WD004-cable-knit.jpg",
+  "appId": "s3"
+ },
+ {
+  "id": "MD005",
+  "name": "Tailored pants",
+  "collection": "Men",
+  "category": "Pants",
+  "image": "Men/Pants/MD005-tailored-pants.jpg",
+  "appId": "s4"
+ },
+ {
+  "id": "WD005",
+  "name": "Tailored pants",
+  "collection": "Women",
+  "category": "Pants",
+  "image": "Women/Pants/WD005-tailored-pants.jpg",
+  "appId": "s4"
+ },
+ {
+  "id": "MD006",
+  "name": "Loafers",
+  "collection": "Men",
+  "category": "Shoes",
+  "image": "Men/Shoes/MD006-loafers.jpg",
+  "appId": "s5"
+ },
+ {
+  "id": "WD006",
+  "name": "Loafers",
+  "collection": "Women",
+  "category": "Shoes",
+  "image": "Women/Shoes/WD006-loafers.jpg",
+  "appId": "s5"
+ },
+ {
+  "id": "MD007",
+  "name": "Biker jacket",
+  "collection": "Men",
+  "category": "Outerwear",
+  "image": "Men/Outerwear/MD007-biker-jacket.jpg",
+  "appId": "s6"
+ },
+ {
+  "id": "WD007",
+  "name": "Biker jacket",
+  "collection": "Women",
+  "category": "Outerwear",
+  "image": "Women/Outerwear/WD007-biker-jacket.jpg",
+  "appId": "s6"
+ },
+ {
+  "id": "WD008",
+  "name": "Wine tote",
+  "collection": "Women",
+  "category": "Accessories",
+  "image": "Women/Accessories/WD008-wine-tote.jpg",
+  "appId": "s7"
+ },
+ {
+  "id": "MD009",
+  "name": "Sunglasses",
+  "collection": "Men",
+  "category": "Accessories",
+  "image": "Men/Accessories/MD009-sunglasses.jpg",
+  "appId": "s8"
+ },
+ {
+  "id": "WD009",
+  "name": "Sunglasses",
+  "collection": "Women",
+  "category": "Accessories",
+  "image": "Women/Accessories/WD009-sunglasses.jpg",
+  "appId": "s8"
+ },
+ {
+  "id": "MD010",
+  "name": "Red tee",
+  "collection": "Men",
+  "category": "Tops",
+  "image": "Men/Tops/MD010-red-tee.jpg",
+  "appId": "s9"
+ },
+ {
+  "id": "WD010",
+  "name": "Red tee",
+  "collection": "Women",
+  "category": "Tops",
+  "image": "Women/Tops/WD010-red-tee.jpg",
+  "appId": "s9"
+ },
+ {
+  "id": "WD011",
+  "name": "Lilac cardigan",
+  "collection": "Women",
+  "category": "Tops",
+  "image": "Women/Tops/WD011-lilac-cardigan.jpg",
+  "appId": "s10"
+ },
+ {
+  "id": "MD012",
+  "name": "Sage shirt",
+  "collection": "Men",
+  "category": "Tops",
+  "image": "Men/Tops/MD012-sage-shirt.jpg",
+  "appId": "s11"
+ },
+ {
+  "id": "WD012",
+  "name": "Sage shirt",
+  "collection": "Women",
+  "category": "Tops",
+  "image": "Women/Tops/WD012-sage-shirt.jpg",
+  "appId": "s11"
+ },
+ {
+  "id": "WD013",
+  "name": "Butter blouse",
+  "collection": "Women",
+  "category": "Tops",
+  "image": "Women/Tops/WD013-butter-blouse.jpg",
+  "appId": "s12"
+ },
+ {
+  "id": "MD014",
+  "name": "Ivory trousers",
+  "collection": "Men",
+  "category": "Pants",
+  "image": "Men/Pants/MD014-ivory-trousers.jpg",
+  "appId": "s13"
+ },
+ {
+  "id": "WD014",
+  "name": "Ivory trousers",
+  "collection": "Women",
+  "category": "Pants",
+  "image": "Women/Pants/WD014-ivory-trousers.jpg",
+  "appId": "s13"
+ },
+ {
+  "id": "MD015",
+  "name": "Cargo pants",
+  "collection": "Men",
+  "category": "Pants",
+  "image": "Men/Pants/MD015-cargo-pants.jpg",
+  "appId": "s14"
+ },
+ {
+  "id": "WD015",
+  "name": "Cargo pants",
+  "collection": "Women",
+  "category": "Pants",
+  "image": "Women/Pants/WD015-cargo-pants.jpg",
+  "appId": "s14"
+ },
+ {
+  "id": "WD016",
+  "name": "Rose skirt",
+  "collection": "Women",
+  "category": "Pants",
+  "image": "Women/Pants/WD016-rose-skirt.jpg",
+  "appId": "s15"
+ },
+ {
+  "id": "WD017",
+  "name": "Navy skirt",
+  "collection": "Women",
+  "category": "Pants",
+  "image": "Women/Pants/WD017-navy-skirt.jpg",
+  "appId": "s16"
+ },
+ {
+  "id": "WD018",
+  "name": "Red flats",
+  "collection": "Women",
+  "category": "Shoes",
+  "image": "Women/Shoes/WD018-red-flats.jpg",
+  "appId": "s17"
+ },
+ {
+  "id": "MD019",
+  "name": "Green sneakers",
+  "collection": "Men",
+  "category": "Shoes",
+  "image": "Men/Shoes/MD019-green-sneakers.jpg",
+  "appId": "s18"
+ },
+ {
+  "id": "WD019",
+  "name": "Green sneakers",
+  "collection": "Women",
+  "category": "Shoes",
+  "image": "Women/Shoes/WD019-green-sneakers.jpg",
+  "appId": "s18"
+ },
+ {
+  "id": "WD020",
+  "name": "Lilac trainers",
+  "collection": "Women",
+  "category": "Shoes",
+  "image": "Women/Shoes/WD020-lilac-trainers.jpg",
+  "appId": "s19"
+ },
+ {
+  "id": "WD021",
+  "name": "Ankle boots",
+  "collection": "Women",
+  "category": "Shoes",
+  "image": "Women/Shoes/WD021-ankle-boots.jpg",
+  "appId": "s20"
+ },
+ {
+  "id": "WD022",
+  "name": "Trench coat",
+  "collection": "Women",
+  "category": "Outerwear",
+  "image": "Women/Outerwear/WD022-trench-coat.jpg",
+  "appId": "s21"
+ },
+ {
+  "id": "MD023",
+  "name": "Denim jacket",
+  "collection": "Men",
+  "category": "Outerwear",
+  "image": "Men/Outerwear/MD023-denim-jacket.jpg",
+  "appId": "s22"
+ },
+ {
+  "id": "WD023",
+  "name": "Denim jacket",
+  "collection": "Women",
+  "category": "Outerwear",
+  "image": "Women/Outerwear/WD023-denim-jacket.jpg",
+  "appId": "s22"
+ },
+ {
+  "id": "WD024",
+  "name": "Orange bag",
+  "collection": "Women",
+  "category": "Accessories",
+  "image": "Women/Accessories/WD024-orange-bag.jpg",
+  "appId": "s23"
+ },
+ {
+  "id": "WD025",
+  "name": "Pink tote",
+  "collection": "Women",
+  "category": "Accessories",
+  "image": "Women/Accessories/WD025-pink-tote.jpg",
+  "appId": "s24"
+ }
+]
