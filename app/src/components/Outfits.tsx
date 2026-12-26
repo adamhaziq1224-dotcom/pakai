@@ -1,26 +1,20 @@
 'use client'
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import { CATALOG } from '@/lib/data/catalog'
-import { failureText } from '@/lib/api'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { closestShot, modelPhoto, shotStyle } from '@/lib/models'
+import { modelPhoto, shotStyle } from '@/lib/models'
 import { schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
 import { genderOf } from '@/lib/eligible'
 import type { Garment, Outfit, OutfitInput, Text } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
-import { Icon, ModelSwitch, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
+import { Icon, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** The selected model full length: the photo of this exact outfit, or the closest one as inspiration. */
-function ModelShot({ o, hidden }: { o: Outfit; hidden?: boolean }) {
-  const { fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion)?.shot, label = `${tx(TAGS[fashion === 'male' ? 1 : 2])} · ${exact === undefined ? t('AI model, styling inspiration', 'Model AI, inspirasi gaya') : t('AI model wearing this outfit', 'Model AI memakai gaya ini')}`
-  return <span {...(hidden ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className={'portrait ' + (fashion === 'male' ? 'man' : 'woman')} style={shotStyle(exact ?? closestShot(o.pieces.filter(p => !p.deleted), fashion)) as CSSProperties} />
-}
-/** The cover always shows the selected model. A label says so whenever the model wears something else. */
+/** A Home slide: the model photo of this exact outfit. Any outfit without one shows its clothes. */
 export function Scene({ o }: { o: Outfit }) {
-  const { fashion, t } = useApp(), exact = modelPhoto(o, fashion)
-  if (o.pieces.length < 2) return <FlatLay o={o} />
-  if (!exact || exact.shot !== undefined) return <><span className="featureCrop"><ModelShot o={o} hidden /></span>{!exact && <span className="inspo">{t('Styling inspiration', 'Inspirasi gaya')}</span>}</>
+  const { fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion)
+  if (!exact) return <FlatLay o={o} />
+  if (exact.shot !== undefined) return <span className="featureCrop"><span role="img" aria-label={`${tx(TAGS[fashion === 'male' ? 1 : 2])} · ${t('AI model wearing this outfit', 'Model AI memakai gaya ini')}`} className={'portrait ' + (fashion === 'male' ? 'man' : 'woman')} style={shotStyle(exact.shot) as CSSProperties} /></span>
   if (exact.file) return <img className="modelCover" src={exact.file} alt="" />
   const index = exact.crop!
   return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
@@ -34,29 +28,6 @@ export function ScoreCard({ score }: { score: Score }) {
       <dl>{PARTS.map(p => <div key={p}><dt>{tx(PART_NAMES[p])}</dt><dd><i style={{ width: score.parts[p] + '%' }} /></dd><small>{score.parts[p]}</small></div>)}</dl>
       {score.warnings.map(w => <p key={w.en}>{tx(w)}</p>)}
     </details>
-  )
-}
-/** The virtual model wearing these exact pieces once such a picture exists, or the closest model photo until then. */
-function ModelView({ raw, o }: { raw: OutfitInput; o: Outfit }) {
-  const { renders, renderKey, findRender, tryOn, online, model, fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion), key = renderKey(raw), render = renders[key], url = render?.url, ready = o.pieces.every(p => !p.deleted)
-  // Only this device's saved pictures are checked here. A new one needs a tap.
-  useEffect(() => { if (ready) void findRender(raw) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <>
-      <div className={'storyHero' + (!url && exact && exact.shot === undefined ? ' exactModel' : '')}>
-        {url ? <img className="render" src={url} alt={`${tx(TAGS[model])} · ${t('AI picture of the full outfit', 'Gambar AI bagi gaya penuh')}`} /> : exact && exact.shot === undefined ? <Scene o={o} /> : <ModelShot o={o} />}
-        <div className="caption"><span>{tx(o.occasion)}</span><strong>{tx(o.name)}</strong></div>
-      </div>
-      <ModelSwitch />
-      {!url && <div className="muted">{exact ? t('AI model wearing this outfit. Small details can differ from the actual pieces.', 'Model AI memakai gaya ini. Butiran kecil mungkin berbeza daripada item sebenar.') : t('AI model for styling inspiration. The actual pieces are listed below.', 'Model AI sebagai inspirasi gaya. Item sebenar tertera di bawah.')}</div>}
-      {url ? <div className="muted">{t('AI-generated picture. Small details can differ from the actual pieces.', 'Gambar dijana AI. Butiran kecil mungkin berbeza daripada item sebenar.')}</div>
-        : online && ready && !exact && (
-          <div className="tryOn">
-            <button type="button" className="outline" disabled={render?.status === 'loading'} onClick={() => void tryOn(raw)}><Icon name="sparkle" />{render?.status === 'loading' ? t('Dressing the model…', 'Menggayakan model…') : t('Show on the model', 'Tunjuk pada model')}</button>
-            <div className="muted" role={render?.note ? 'alert' : undefined}>{render?.note ? `${tx(failureText(render.note))} ${t('The actual pieces are listed below.', 'Item sebenar tertera di bawah.')}` : t('Sends photos of these pieces to Gemini.', 'Menghantar foto item ini kepada Gemini.')}</div>
-          </div>
-        )}
-    </>
   )
 }
 /** Says whose collection a missing piece belongs to, such as "Men's beige trousers". */
@@ -96,7 +67,7 @@ export function OutfitPreview({ raw }: { raw: OutfitInput }) {
     <>
       <div className="spot outfitCover">
         <button type="button" className="featureLook" onClick={open}>
-          <Scene o={o} />
+          <FlatLay o={o} />
           <span className="label">
             <span><small>{label}</small><strong>{tx(o.name)}</strong><span className="muted">{tx(o.plan ? o.plan.palette : STYLES[o.style])}　·　{o.count}{t(' pieces', ' item')}</span></span>
             <span className="circle"><Icon name="arrow" /></span>
@@ -157,7 +128,7 @@ export function DetailSheet({ raw }: { raw: OutfitInput }) {
         <div className="grip" />
         <button type="button" className="cross" onClick={close}><span aria-hidden="true">×</span><Sr>{t('Close', 'Tutup')}</Sr></button>
         <div className="reading" tabIndex={0}>
-          <ModelView raw={raw} o={o} />
+          <div className="storyHero laidFlat"><FlatLay o={o} /><div className="caption"><span>{tx(o.occasion)}</span><strong>{tx(o.name)}</strong></div></div>
           <div className="row facts"><span>{t('Outfit category', 'Kategori gaya')} · <b>{tx(TAGS[outfitAudience(o.pieces, fashion)])}</b></span></div>
           <ScoreCard score={score} />
           <small>{t('Why this outfit works', 'Kenapa gaya ini sesuai')}</small><p>{tx(o.why)}</p>

@@ -69,7 +69,7 @@ export function SourceSwitch() {
 }
 export function ModelSwitch() {
   const { model, setFashion, t } = useApp()
-  const label = t('Outfit model', 'Model pakaian')
+  const label = t('Show outfits for', 'Tunjuk gaya untuk')
   return <div className="row models"><b>{label}</b><Chips kind="switch" label={label} options={TAGS.slice(1)} value={model - 1} onChange={i => setFashion(i ? 'female' : 'male')} /></div>
 }
 export function BackLink({ label }: { label: string }) {

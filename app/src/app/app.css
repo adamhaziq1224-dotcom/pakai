@@ -53,10 +53,10 @@ body{overflow-x:hidden}
 #pakai .outfitCover .featureLook:has(>.flatLay){aspect-ratio:auto;overflow:visible;padding-bottom:46px}
 #pakai .outfitCover .flatLay~.label{inset:auto 12px 0;padding:10px 14px;box-shadow:0 5px 18px #23141c1f}
 #pakai .outfitCover:has(.flatLay)+.outfitPieces{padding-top:14px}
-#pakai .flatLay{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;aspect-ratio:1;padding:12px 12px 44px;border-radius:23px;background:#efe5db;overflow:hidden}
+#pakai .flatLay{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;aspect-ratio:1;padding:12px 12px 44px;border-radius:23px;background:#fbf5ee;overflow:hidden}
 #pakai .flatLay>span{grid-column:span 3;min-width:0;min-height:0;container-type:size;display:grid;place-items:center}
 #pakai .flatLay[data-n="1"]>span,#pakai .flatLay[data-n="3"]>span:first-child{grid-column:1/-1}
-#pakai .flatLay[data-n="5"]>span:nth-child(-n+3){grid-column:span 2}
+#pakai .flatLay[data-n="5"]>span:nth-child(-n+3),#pakai .flatLay[data-n="6"]>span,#pakai .flatLay[data-n="7"]>span,#pakai .flatLay[data-n="8"]>span{grid-column:span 2}
 #pakai .flatLay .photo{width:min(100cqw,100cqh);background-color:transparent;border-radius:0;clip-path:inset(2.5%)}
 /* The sheet's close button sits in its own bar, clear of the model switch. */
 #pakai .recipeSheet .grip{margin:19px auto 20px}
@@ -84,11 +84,11 @@ body{overflow-x:hidden}
 #pakai .notOwnedList .photo{flex:none;width:38px;border-radius:9px}
 #pakai .notOwnedList span:last-child{min-width:0;overflow-wrap:anywhere}
 #pakai .notOwned .outline{margin:10px 0 0}
-/* Outfit covers show the two approved models. A label marks clothes that differ. */
-#pakai .hero{background-image:url(/models/female-hd.webp);background-size:cover;background-position:50% 14%}
+/* Page headers use the brand colours. Models appear only in the main Home slides. */
+#pakai .hero{background-image:linear-gradient(120deg,#582944,#8a4a6c 60%,#e39a78);background-size:cover}
+#pakai .findHero:before{background:none}
 /* A mouse drag swipes the row instead of picking up the photo. */
 #pakai .spot img,#pakai .outfitPieces img{pointer-events:none}
-#pakai .inspo{position:absolute;top:11px;left:11px;background:#fffffff0;color:var(--g);font-size:11.5px;font-weight:600;border-radius:12px;padding:4px 10px}
 /* Catalogue pages: empty wardrobe, ownership, trend sources and credits. */
 #pakai .emptyCloset{text-align:center;padding:26px 18px 18px;background:linear-gradient(135deg,#ffe0cf,#f3d6e3)}
 #pakai .emptyCloset>svg{width:40px;height:40px;color:var(--g);display:block;margin:0 auto 8px}

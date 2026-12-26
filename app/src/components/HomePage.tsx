@@ -33,7 +33,7 @@ function useTrends(): TrendLook[] {
   return useMemo(() => { const byId = new Map(everything.map(g => [g.id, g])); return prioritize(library.trends, ctx, o => o.ids.flatMap(id => byId.get(id) ?? [])) }, [library, everything, ctx])
 }
 
-/** Featured outfits on the chosen model. Without any outfit, one slide leads to the library. */
+/** The only place with a model: outfits with a photo of the model in these exact clothes. Without any, one slide leads to the library. */
 function Carousel({ list }: { list: OutfitInput[] }) {
   const { complete, setViewer, push, fashion, t, tx } = useApp(), [slide, setSlide] = useState(memory.slide), start = useRef<{ x: number; y: number } | null>(null), swiped = useRef(false)
   const total = Math.max(1, list.length), i = slide % total, o = list.length ? complete(list[i]) : null, show = (n: number) => { memory.slide = (n + total) % total; setSlide(memory.slide) }
@@ -146,7 +146,7 @@ export function HomePage({ openCategory }: { openCategory: (k: number) => void }
   const { ctx, closet: inventory, libraryState, readCatalogue, t, tx, push, go, setAiTab } = useApp(), list = recipes(ctx), looks = useLibrary()
   return (
     <>
-      <Carousel list={[...list, ...looks].slice(0, 4)} />
+      <Carousel list={looks.filter(o => modelPhoto(o, ctx.fashion)).slice(0, 4)} />
       <div className="closetBox">
         <div className="row"><h2 className="h3">{t('My Wardrobe', 'Almari Saya')}</h2><button type="button" className="link" onClick={() => push({ page: 0, kind: 'browse', section: 0 })}>{inventory.length}{t(' items ›', ' item ›')}</button></div>
         <div className="row groups">

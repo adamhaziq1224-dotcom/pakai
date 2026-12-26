@@ -34,5 +34,5 @@ const boot = `var PHOTOS=${JSON.stringify(photos)},CATALOGUE=${data[0]},LABELS=$
 function photo(n){return photoUrls[n]||(PHOTOS[n]?photoUrls[n]=URL.createObjectURL(new Blob([Uint8Array.from(atob(PHOTOS[n]),function(c){return c.charCodeAt(0)})],{type:'image/webp'})):'')}
 var IMAGES=new Proxy({},{get:(_,n)=>/base64,([^)"']+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--img-'+n))[1]});\n`
 const page = read(here + '/page.html').replace('/*CSS*/', () => css).replace('/*JS*/', () => boot + js.replaceAll('</script', '<\\/script'))
-writeFileSync(here + '/../PAKAI-New-Design.html', page)
-console.log('PAKAI-New-Design.html', (page.length / 1e6).toFixed(1) + ' MB')
+writeFileSync(here + '/../PAKAI-Clothes-Design.html', page)
+console.log('PAKAI-Clothes-Design.html', (page.length / 1e6).toFixed(1) + ' MB')

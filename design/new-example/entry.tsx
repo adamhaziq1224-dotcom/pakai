@@ -52,8 +52,8 @@ let root = createRoot($('#app'))
 root.render(<Shell preview={false} />)
 
 const TEXT = {
-  en: { title: 'PAKAI new design', intro: 'This is your real app, running inside the page. Tap the PAKAI logo for the side panel. My wardrobe starts empty and every preset outfit is in the Outfit Library. The AI answers are samples, and nothing is kept after you close it.', lang: 'Language', size: 'Phone size', sizes: ['Small', 'Normal', 'Large'], ai: 'AI answer', ais: ['Works', 'Shows an error'], again: 'Start again' },
-  ms: { title: 'Reka bentuk baharu PAKAI', intro: 'Ini aplikasi sebenar anda, berjalan dalam halaman ini. Tekan logo PAKAI untuk panel sisi. Almari bermula kosong dan semua gaya sedia ada berada dalam Koleksi Gaya. Jawapan AI ialah contoh, dan tiada apa disimpan selepas ditutup.', lang: 'Bahasa', size: 'Saiz telefon', sizes: ['Kecil', 'Biasa', 'Besar'], ai: 'Jawapan AI', ais: ['Berjaya', 'Tunjuk ralat'], again: 'Mula semula' },
+  en: { title: 'PAKAI clothes design', intro: 'Every outfit shows the real clothes. Models appear only in the main Home slides. This is your real app, running inside the page. Tap the PAKAI logo for the side panel. My wardrobe starts empty and every preset outfit is in the Outfit Library. The AI answers are samples, and nothing is kept after you close it.', lang: 'Language', size: 'Phone size', sizes: ['Small', 'Normal', 'Large'], ai: 'AI answer', ais: ['Works', 'Shows an error'], again: 'Start again' },
+  ms: { title: 'Reka bentuk pakaian PAKAI', intro: 'Setiap gaya menunjukkan pakaian sebenar. Model hanya ada pada slaid utama. Ini aplikasi sebenar anda, berjalan dalam halaman ini. Tekan logo PAKAI untuk panel sisi. Almari bermula kosong dan semua gaya sedia ada berada dalam Koleksi Gaya. Jawapan AI ialah contoh, dan tiada apa disimpan selepas ditutup.', lang: 'Bahasa', size: 'Saiz telefon', sizes: ['Kecil', 'Biasa', 'Besar'], ai: 'Jawapan AI', ais: ['Berjaya', 'Tunjuk ralat'], again: 'Mula semula' },
 }
 const SIZES = [[360, 780], [390, 844], [430, 932]]
 const side = $('#side')
