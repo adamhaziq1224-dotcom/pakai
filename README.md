@@ -35,6 +35,7 @@ Copy `app/.env.example` to `app/.env.local` and fill in the key. The key stays o
 |---|---|
 | `GEMINI_API_KEY` | Turns on photo classification, AI styling and shopping ideas |
 | `GEMINI_MODEL` | Optional. Default: `gemini-3.5-flash-lite` |
+| `GEMINI_BACKUP_MODEL` | Optional. Used when the main model is busy. Default: `gemini-3.1-flash-lite` |
 
 Without a key the app matches outfits on the device and accepts manual entry.
 

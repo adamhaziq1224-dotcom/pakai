@@ -27,7 +27,7 @@ const reply = (value: unknown) => generate.mockResolvedValue({ text: typeof valu
 const idea = (...ids: string[]) => ({ ids, why: text('Why'), tip: text('Tip') })
 
 const jpegHead = Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(20).fill(0)]).toString('base64')
-beforeEach(() => { vi.stubEnv('GEMINI_API_KEY', 'test-value'); vi.stubEnv('GEMINI_MODEL', ''); generate.mockReset(); resetRateLimit(); vi.spyOn(console, 'error').mockImplementation(() => {}) })
+beforeEach(() => { vi.stubEnv('GEMINI_API_KEY', 'test-value'); vi.stubEnv('GEMINI_MODEL', ''); vi.stubEnv('GEMINI_BACKUP_MODEL', ''); generate.mockReset(); resetRateLimit(); vi.spyOn(console, 'error').mockImplementation(() => {}); vi.spyOn(console, 'warn').mockImplementation(() => {}) })
 
 describe('model view', () => {
   const pieces = [{ name: 'Shoes', type: 2 }, { name: 'Shirt', type: 0 }].map(p => ({ ...p, gender: 'unisex', mimeType: 'image/jpeg', data: jpegHead }))
@@ -66,6 +66,20 @@ describe('guards', () => {
     for (let i = 0; i < 21; i++) codes.push((await style(post(styleBody))).status)
     expect(codes.filter(c => c === 200)).toHaveLength(20)
     expect(codes.at(-1)).toBe(429)
+  })
+  it.each([429, 503])('uses the backup model once when the main one answers %i', async code => {
+    generate.mockRejectedValueOnce(failure(code)).mockResolvedValue({ text: JSON.stringify({ ideas: [idea('a', 'b', 'c')], upgrade: null }) })
+    expect((await style(post(styleBody))).status).toBe(200)
+    expect(generate.mock.calls.map(c => c[0].model)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'])
+  })
+  it('stops after the backup, and never uses it for a rejected key', async () => {
+    generate.mockRejectedValue(failure(429))
+    expect((await (await style(post(styleBody))).json()).code).toBe('rate_limited')
+    expect(generate).toHaveBeenCalledTimes(2)
+    generate.mockClear()
+    generate.mockRejectedValue(failure(403))
+    expect((await (await style(post(styleBody))).json()).code).toBe('bad_key')
+    expect(generate).toHaveBeenCalledTimes(1)
   })
   it.each([[429, 'rate_limited'], [403, 'bad_key'], [500, 'upstream']])('maps Gemini status %i to %s', async (code, name) => {
     generate.mockRejectedValue(failure(code))

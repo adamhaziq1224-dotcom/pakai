@@ -5,6 +5,8 @@ import type { ApiCode } from '../contracts'
 
 /** Stable, fast model with image input and structured output. Override it with GEMINI_MODEL. */
 export const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
+/** Takes over when the main model is busy or out of quota, since Google counts each model apart. Override it with GEMINI_BACKUP_MODEL. */
+export const DEFAULT_BACKUP_MODEL = 'gemini-3.1-flash-lite'
 const TIMEOUT_MS = 40_000
 const RATE_LIMIT = 20
 const RETRY_DELAY_MS = 1200
@@ -14,6 +16,7 @@ export const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image'
 const IMAGE_TIMEOUT_MS = 90_000
 
 export const geminiModel = () => process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL
+export const backupModel = () => process.env.GEMINI_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL
 export const imageModel = () => process.env.GEMINI_IMAGE_MODEL?.trim() || DEFAULT_IMAGE_MODEL
 export const isConfigured = () => !!process.env.GEMINI_API_KEY?.trim()
 
@@ -22,17 +25,22 @@ export class RouteError extends Error {
 }
 
 type Client = InstanceType<typeof GoogleGenAI>
-/** Runs one Gemini call with a single retry on overload, and turns every failure into a typed error. */
-async function call(signal: AbortSignal, limit: number, send: (client: Client, abort: AbortSignal) => ReturnType<Client['models']['generateContent']>) {
+/** Runs one Gemini call with a single second attempt, and turns every failure into a typed error. Both attempts share one time limit. */
+async function call(signal: AbortSignal, limit: number, model: string, backup: string | null, send: (client: Client, model: string, abort: AbortSignal) => ReturnType<Client['models']['generateContent']>) {
   if (!isConfigured()) throw new RouteError('missing_key', 503)
   const timeout = AbortSignal.timeout(limit)
   try {
-    const client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!.trim(), vertexai: false }), attempt = () => send(client, AbortSignal.any([signal, timeout]))
-    // One retry covers short spikes in demand on Google's side.
-    return await attempt().catch(async error => {
-      if (!(error instanceof ApiError) || error.status !== 503) throw error
+    const client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!.trim(), vertexai: false }), attempt = (name: string) => send(client, name, AbortSignal.any([signal, timeout]))
+    return await attempt(model).catch(async error => {
+      const status = error instanceof ApiError ? error.status : 0, other = backup !== model ? backup : null
+      if (other && (status === 429 || status === 503)) {
+        console.warn(`Gemini main model is busy (status ${status}), using the backup model`)
+        return attempt(other)
+      }
+      // Without a backup, one retry covers short spikes in demand on Google's side.
+      if (status !== 503) throw error
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS))
-      return attempt()
+      return attempt(model)
     })
   } catch (error) {
     if (signal.aborted) throw new RouteError('cancelled', 499)
@@ -56,8 +64,7 @@ export function withoutLimits(value: unknown): unknown {
   return Object.fromEntries(Object.entries(value).filter(([k, v]) => !LIMITS.includes(k) || typeof v === 'object').map(([k, v]) => [k, withoutLimits(v)]))
 }
 export async function generateJson<S extends z.ZodType>(options: { system: string; parts: Part[]; schema: S; signal: AbortSignal; temperature?: number; simple?: boolean; repair?: (json: unknown) => unknown }): Promise<z.infer<S>> {
-  const model = geminiModel()
-  const reply = await call(options.signal, TIMEOUT_MS, (client, abortSignal) => client.models.generateContent({
+  const reply = await call(options.signal, TIMEOUT_MS, geminiModel(), backupModel(), (client, model, abortSignal) => client.models.generateContent({
     model, contents: [{ role: 'user', parts: options.parts }],
     config: {
       systemInstruction: options.system,
@@ -77,8 +84,8 @@ export async function generateJson<S extends z.ZodType>(options: { system: strin
 }
 /** Generates one picture. Used only for the outfit model view. */
 export async function generateImage(options: { parts: Part[]; signal: AbortSignal; aspectRatio: string }) {
-  const reply = await call(options.signal, IMAGE_TIMEOUT_MS, (client, abortSignal) => client.models.generateContent({
-    model: imageModel(), contents: [{ role: 'user', parts: options.parts }],
+  const reply = await call(options.signal, IMAGE_TIMEOUT_MS, imageModel(), null, (client, model, abortSignal) => client.models.generateContent({
+    model, contents: [{ role: 'user', parts: options.parts }],
     config: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: options.aspectRatio }, abortSignal },
   }))
   const image = reply.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData
