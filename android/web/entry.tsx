@@ -1,4 +1,5 @@
 /** The PAKAI app inside Android. It is the same interface as the website, loaded from files in the APK. */
+import './online'
 import { createRoot } from 'react-dom/client'
 import { Shell } from '@/components/Shell'
 import '@/app/approved.css'

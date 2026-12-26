@@ -29,13 +29,14 @@ import java.util.Map;
 
 /** Shows the PAKAI interface from files inside the app. Clothes and outfits are saved on this phone only. */
 public final class MainActivity extends Activity {
-    /** A fixed local address, so saved clothes stay with the app after every update. Nothing is loaded from the internet. */
+    /** A fixed local address, so saved clothes stay with the app after every update. No page is loaded from the internet. */
     private static final String HOST = "app.pakai.localhost", HOME = "https://" + HOST + "/index.html";
     private static final int PICK = 1, CAMERA = 2;
     private static final Map<String, String> TYPES = Map.of(
         "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "jpg", "image/jpeg");
 
     private WebView web;
+    private Online online;
     private ValueCallback<Uri[]> chosen;
 
     @Override protected void onCreate(Bundle state) {
@@ -54,6 +55,8 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         web.setBackgroundColor(getColor(R.color.paper));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        online = new Online(web);
+        web.addJavascriptInterface(online, "pakaiOnline");
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new Files());
 
@@ -81,7 +84,7 @@ public final class MainActivity extends Activity {
     }
     @Override @SuppressWarnings("deprecation") public void onBackPressed() { back(); }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); web.saveState(state); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { online.close(); web.destroy(); super.onDestroy(); }
 
     private final class Pages extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -94,7 +97,6 @@ public final class MainActivity extends Activity {
                 file.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-cache"));
                 return file;
             } catch (IOException missing) {
-                // The online features have no server here, so PAKAI uses its own matching.
                 return new WebResourceResponse("application/json", "utf-8", 404, "Not Found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
             }
         }
