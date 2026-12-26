@@ -1,7 +1,10 @@
 'use client'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CATALOG } from '@/lib/data/catalog'
-import { SOURCES, STYLES, TAGS } from '@/lib/i18n'
+import { SOURCES, STYLES } from '@/lib/i18n'
+import { SWIPE, drag, springBack } from '@/lib/gestures'
+import { buzz } from '@/lib/haptics'
+import { photoIn } from '@/lib/motion'
 import type { Garment, Text } from '@/lib/types'
 import { useApp } from './AppContext'
 
@@ -14,6 +17,8 @@ const PATHS = {
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   hanger: 'M9 6a3 3 0 1 1 4 2.8Q12 9 12 11L2 18q-1 2 1 2h18q2 0 1-2l-10-7',
   shuffle: 'M4 4h7m-7 0v7M4 5a9 9 0 1 1-1 11',
+  cross: 'M6 6l12 12 M18 6L6 18',
+  turn: 'M20 12a8 8 0 1 1-2.400-5.700L20 8.500 M20 3.500v5h-5',
 }
 export type IconName = keyof typeof PATHS
 export const TAB_ICONS: IconName[] = ['home', 'wardrobe', 'sparkle', 'camera', 'bookmark']
@@ -30,7 +35,7 @@ export function Photo({ g, label, large }: { g: Garment; label?: string; large?:
     return <span {...image} className={'photo' + (more ? ' more' : '')} style={{ backgroundPosition: `${k % n * 100 / (n - 1)}% ${Math.floor(k / n) * 100 / (n - 1)}%` }} />
   }
   if (!g.photo || g.deleted) return <span {...image} className="photo blank"><Icon name="hanger" /></span>
-  if ('thumb' in g) return <span {...image} className="photo cutout"><img src={large ? g.photo : g.thumb as string} alt="" loading="lazy" decoding="async" /></span>
+  if ('thumb' in g) return <span {...image} className="photo cutout"><img key={large ? g.photo : g.thumb as string} ref={photoIn} src={large ? g.photo : g.thumb as string} alt="" loading="lazy" decoding="async" /></span>
   return <span {...image} className="photo" style={{ backgroundImage: `url(${g.photo})`, backgroundSize: 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />
 }
 export function ShopPhoto({ id, label }: { id: number | null; label?: string }) {
@@ -40,15 +45,50 @@ export function ShopPhoto({ id, label }: { id: number | null; label?: string }) 
 }
 export const catalogName = (id: number) => CATALOG[id].name
 
-export function Tiles({ items, dot = true }: { items: Garment[]; dot?: boolean }) {
+/** A piece of the user's own clothes. A swipe to the left shows the same Edit and Remove as the page of the piece. */
+function SwipeTile({ g, children }: { g: Garment; children: ReactNode }) {
+  const { push, view, setOwned, t } = useApp(), frame = useRef<HTMLDivElement>(null), [shown, setShown] = useState<'no' | 'moving' | 'open'>('no'), state = useRef(shown), upload = !!g.version
+  const set = (next: typeof shown) => { state.current = next; setShown(next) }
+  const shut = () => { const tile = frame.current?.firstElementChild as HTMLElement | null; if (tile) springBack(tile); set('no') }
+  useEffect(() => {
+    const element = frame.current!, tile = element.firstElementChild as HTMLElement
+    const at = (by: number) => { const x = state.current === 'open' ? SWIPE.width - by : by; tile.style.translate = `${-(x > SWIPE.width ? SWIPE.width + (x - SWIPE.width) / 4 : Math.max(0, x))}px 0` }
+    let opened = false
+    return drag(element, {
+      axis: 'x', sign: () => (state.current === 'open' ? 1 : -1), allow: target => tile.contains(target),
+      move: by => { opened = state.current === 'open'; if (!opened && state.current === 'no') set('moving'); at(by) },
+      end: (by, flick) => { if (opened ? by > SWIPE.width * SWIPE.open || flick : by <= SWIPE.width * SWIPE.open && !flick) return shut(); const now = tile.style.translate; tile.style.translate = `${-SWIPE.width}px 0`; tile.animate([{ translate: now }, { translate: `${-SWIPE.width}px 0` }], { duration: 200, easing: 'ease-out' }); if (!opened) buzz('edge'); set('open') },
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // A touch anywhere else puts the piece back.
+  useEffect(() => {
+    if (shown !== 'open') return
+    const away = (e: PointerEvent) => { if (!frame.current?.contains(e.target as Node)) shut() }
+    document.addEventListener('pointerdown', away, true)
+    return () => document.removeEventListener('pointerdown', away, true)
+  }, [shown])
+  return (
+    <div ref={frame} className={'swipe' + (shown === 'no' ? '' : ' shown')} onClickCapture={e => { if (state.current === 'open' && (frame.current!.firstElementChild as HTMLElement).contains(e.target as Node)) { e.stopPropagation(); shut() } }}>
+      {children}
+      {shown !== 'no' && (
+        <span className="swipeActions">
+          {upload && <button type="button" onClick={() => push({ page: view.page, kind: 'edit', id: g.id })}>{t('Edit', 'Ubah')}</button>}
+          <button type="button" className="remove" onClick={() => (upload ? push({ page: view.page, kind: 'garment', id: g.id, removing: true }) : (shut(), setOwned(g.id, false)))}>{t('Remove', 'Buang')}</button>
+        </span>
+      )}
+    </div>
+  )
+}
+export function Tiles({ items, dot = true, swipe = false }: { items: Garment[]; dot?: boolean; swipe?: boolean }) {
   const { push, view, tx, pin, t } = useApp()
+  const wrap = (g: Garment, tile: ReactNode) => (swipe ? <SwipeTile key={g.id} g={g}>{tile}</SwipeTile> : tile)
   return (
     <div className="tiles">
-      {items.map(g => (
+      {items.map(g => wrap(g,
         <button key={g.id} type="button" disabled={g.deleted} onClick={() => push({ page: view.page, kind: 'garment', id: g.id })}>
           <Photo g={g} />{dot && <i className="dot" style={{ background: g.color }} />}{tx(g.name)}
           {pin === g.id && <small className="pinned">{t('Fixed', 'Tetap')}</small>}
-        </button>
+        </button>,
       ))}
     </div>
   )
@@ -57,7 +97,7 @@ export function Chips({ options, value, onChange, kind = 'chips', label }: { opt
   const { tx } = useApp()
   return (
     <div className={kind} role="group" aria-label={label}>
-      {options.map((option, i) => <button key={option.en} type="button" className={value === i ? 'on' : ''} aria-pressed={value === i} onClick={() => onChange(i)}>{tx(option)}</button>)}
+      {options.map((option, i) => <button key={option.en} type="button" className={value === i ? 'on' : ''} aria-pressed={value === i} onClick={() => { if (value !== i) buzz('tap'); onChange(i) }}>{tx(option)}</button>)}
     </div>
   )
 }
@@ -67,11 +107,6 @@ export function SourceSwitch() {
   const { mine, setSource, t } = useApp()
   return <Chips kind="switch" label={t('Wardrobe source', 'Sumber almari')} options={SOURCES} value={mine ? 0 : 1} onChange={i => setSource(!i)} />
 }
-export function ModelSwitch() {
-  const { model, setFashion, t } = useApp()
-  const label = t('Show outfits for', 'Tunjuk gaya untuk')
-  return <div className="row models"><b>{label}</b><Chips kind="switch" label={label} options={TAGS.slice(1)} value={model - 1} onChange={i => setFashion(i ? 'female' : 'male')} /></div>
-}
 export function BackLink({ label }: { label: string }) {
   const { back } = useApp()
   return <button type="button" className="link" onClick={back}>← {label}</button>
@@ -79,7 +114,7 @@ export function BackLink({ label }: { label: string }) {
 /** Says why the library is not on screen yet. */
 export function LibraryNote({ state, retry }: { state: 'loading' | 'ready' | 'failed'; retry: () => void }) {
   const { t } = useApp()
-  if (state === 'loading') return <div className="lookbox" role="status">{t('Loading the Outfit Library…', 'Memuatkan Koleksi Gaya…')}</div>
+  if (state === 'loading') return <div className="lookbox loading" role="status">{t('Loading the Outfit Library…', 'Memuatkan Koleksi Gaya…')}</div>
   if (state === 'ready') return <div className="lookbox">{t('Nothing in this category yet.', 'Belum ada item dalam kategori ini.')}</div>
   return <div className="lookbox" role="alert">{t('The Outfit Library could not load.', 'Koleksi Gaya tidak dapat dimuatkan.')}<button type="button" className="outline" onClick={retry}>{t('Try again', 'Cuba lagi')}</button></div>
 }

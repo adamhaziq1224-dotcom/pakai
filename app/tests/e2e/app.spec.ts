@@ -8,6 +8,8 @@ const both = (en: string) => ({ en, ms: en })
 const found = (change: object) => analysis({ name: both('Oxford shirt'), ...change })
 const tab = (page: Page, name: string) => page.locator('nav').getByRole('button', { name, exact: true }).click()
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
+/** Cards the user saved, without the suggestions below them. */
+const savedCards = (page: Page) => page.locator('main article:not(.suggested *)')
 /** Anything that shows a model. */
 const MODEL = '.portrait, .modelCover, .featuredPhoto, .render'
 const online = (page: Page) => page.route('**/api/status', r => r.fulfill({ json: { configured: true, model: 'mock' } }))
@@ -19,6 +21,19 @@ const stock = async (page: Page) => {
   await page.route('**/catalog/catalog.json', r => r.fulfill({ json: catalogue }))
 }
 test.beforeEach(({ page }) => stock(page))
+/** The photo cleaner answers at once in the tests. `cut` is what it finds, null when nothing stands out. */
+const cleaner = (page: Page, body: string) => page.route('**/clean/worker.mjs', r => r.fulfill({ contentType: 'text/javascript', body: `self.onmessage = async ({ data }) => { ${body} }` }))
+test.beforeEach(({ page }) => cleaner(page, 'self.postMessage({ id: data.id, cut: null })'))
+/** The opening screen leaves at once in the tests: the page believes it was drawn long ago. */
+test.beforeEach(({ page }) => page.addInitScript(() => { performance.getEntriesByName = () => [{ startTime: -9000 } as PerformanceEntry] }))
+/** Male or Female is chosen in Settings only. */
+const sex = async (page: Page, name: string) => {
+  await button(page, 'PAKAI. Open my dashboard').click()
+  await button(page, /^Settings/).click()
+  await page.getByRole('group', { name: 'Sex' }).getByRole('button', { name, exact: true }).click()
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
+  await expect(page.locator('.dashboard')).toHaveCount(0)
+}
 const noCatalogue = (page: Page) => page.route('**/catalog/catalog.json', r => r.fulfill({ json: { schema: 1, garments: [], outfits: [], trends: [], sources: [] } }))
 /** The wardrobe starts empty. With `owned`, the user already marked all 25 preset clothes as owned. */
 async function open(page: Page, owned = false) {
@@ -67,7 +82,7 @@ async function own(page: Page, counts: Record<string, number>) {
 const closet = { Tops: 2, Bottoms: 2, Shoes: 2, Outerwear: 1, Extras: 1 }
 const addThree = async (page: Page) => { await add(page, 'Blue shirt', 'Tops'); await add(page, 'Black trousers', 'Bottoms'); await add(page, 'White sneakers', 'Shoes') }
 
-for (const width of [360, 390, 430]) test(`five tabs fit ${width}px in both languages`, async ({ page }) => {
+for (const width of [320, 360, 390, 430]) test(`five tabs fit ${width}px in both languages`, async ({ page }) => {
   await page.setViewportSize({ width, height: 800 })
   const errors = await open(page)
   for (const _ of ['en', 'ms']) {
@@ -80,16 +95,58 @@ for (const width of [360, 390, 430]) test(`five tabs fit ${width}px in both lang
   }
   expect(errors).toEqual([])
 })
+test('the opening screen shows the logo and the maker for 2 seconds', async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage()
+  await stock(page)
+  await page.goto('http://127.0.0.1:3101/', { waitUntil: 'commit' })
+  const opening = page.locator('.opening')
+  await expect(opening).toHaveText('PAKAIBy Adam Haziq')
+  await expect(opening.locator('svg')).toBeVisible()
+  await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length)
+  await expect(opening).toHaveCount(0)
+  const seconds = await page.evaluate(() => (performance.now() - performance.getEntriesByName('first-contentful-paint')[0].startTime) / 1000)
+  expect(seconds).toBeGreaterThan(2)
+  expect(seconds).toBeLessThan(3.5)
+  await page.locator('nav button').nth(1).click()
+  await expect(page.locator('main h2').first()).toHaveText('My wardrobe')
+  await page.context().close()
+})
 test('Home keeps the approved section order', async ({ page }) => {
   await open(page)
   expect(await page.locator('main h2').allInnerTexts()).toEqual(['My Wardrobe', 'My Possible Outfits', 'Popular Outfit', 'Outfit Library', 'Shop the Look'])
   await expect(page.locator('.closetBox')).toContainText('0 items')
-  await expect(page.locator('.dots button')).toHaveCount(4)
+  await expect(page.locator('.dots')).toHaveCount(0)
   const link = button(page, /^See all \d+ →$/), count = Number((await link.innerText()).match(/\d+/)![0])
-  // Four preset outfits suit the male model.
-  expect(count).toBe(catalogue.outfits.filter(o => o.tag === 1).length + 4)
+  // Five preset outfits suit the male model.
+  expect(count).toBe(catalogue.outfits.filter(o => o.tag === 1).length + 5)
   await link.click()
   await expect(page.locator('.sampleGrid article')).toHaveCount(count)
+})
+test('the wardrobe card on Home switches to the sample clothes and back', async ({ page }) => {
+  await open(page)
+  const box = page.locator('.closetBox'), pick = (name: string) => box.getByRole('button', { name, exact: true }).click()
+  await expect(box.getByRole('button', { name: 'My wardrobe', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await pick('My sample')
+  await expect(box).toContainText('They are not in your wardrobe')
+  // The outfit sections below fill up from the sample clothes.
+  await expect(page.locator('.possible article')).toHaveCount(4)
+  await expect(button(page, /^From my sample \([1-9]\d*\)$/)).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Explore →').click()
+  await expect(page.locator('.totals')).toContainText('My sample')
+  await expect(page.locator('.sampleGrid article').first()).toBeVisible()
+  await button(page, '← Home').click()
+  const tops = Number(await box.locator('.cat small').first().innerText())
+  expect(tops).toBeGreaterThan(0)
+  await box.locator('.cat').first().click()
+  await expect(page.locator('.tiles button')).toHaveCount(tops)
+  await tab(page, 'Home')
+  await button(page, 'Style with Pakai AI').click()
+  await expect(page.getByRole('group', { name: 'Create from' }).getByRole('button', { name: 'Outfit Library' })).toHaveAttribute('aria-pressed', 'true')
+  await tab(page, 'Home')
+  await pick('My wardrobe')
+  await expect(page.locator('.possible')).toHaveCount(0)
+  // Looking at samples adds nothing to the wardrobe.
+  await expect(box).toContainText('0 items')
 })
 test('the form never reveals a result before submission', async ({ page }) => {
   await open(page)
@@ -134,7 +191,7 @@ test('uploads stay isolated, persist, edit and remove', async ({ page }) => {
   await page.locator('.planResult .storeLook').click()
   await page.reload()
   await tab(page, 'Saved')
-  await expect(page.locator('article')).toContainText('Ready in closet · 3/3')
+  await expect(savedCards(page)).toContainText('Ready in closet · 3/3')
   await tab(page, 'Wardrobe')
   await expect(page.locator('.tiles button')).toHaveCount(3)
   await button(page, 'Blue shirt').click()
@@ -146,16 +203,16 @@ test('uploads stay isolated, persist, edit and remove', async ({ page }) => {
   await button(page, 'Remove').click()
   await expect(page.locator('.tiles button')).toHaveCount(2)
   await tab(page, 'Saved')
-  await expect(page.locator('article')).toContainText('A piece was removed')
-  await page.locator('.featureLook').click()
+  await expect(savedCards(page)).toContainText('A piece was removed')
+  await savedCards(page).locator('.featureLook').click()
   await expect(page.getByRole('dialog')).toContainText('Removed')
   await button(page, 'Restyle in Pakai AI').click()
   await button(page, 'Create my outfit').click()
   await expect(page.locator('.notOwned')).toContainText('You do not have some of these clothes')
   await expect(page.locator('.notOwnedList button')).toHaveCount(1)
   await tab(page, 'Saved')
-  await button(page, 'Saved').first().click()
-  await expect(page.locator('article')).toHaveCount(0)
+  await savedCards(page).getByRole('button', { name: 'Saved' }).click()
+  await expect(savedCards(page)).toHaveCount(0)
   expect(errors).toEqual([])
 })
 test('Pakai AI works with an empty wardrobe and says the clothes are not owned', async ({ page }) => {
@@ -221,7 +278,7 @@ test('language and bookmarks persist', async ({ page }) => {
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ms')
   await tab(page, 'Disimpan')
-  await expect(page.locator('main article')).toHaveCount(1)
+  await expect(savedCards(page)).toHaveCount(1)
 })
 test('missing key offers a labeled demo and manual entry', async ({ page }) => {
   await open(page)
@@ -498,20 +555,20 @@ test('presets live in the Outfit Library, never in My wardrobe, and photos match
   const errors = await open(page)
   await expect(page.locator('main')).not.toContainText(/starter/i)
   const cards = page.locator('main article'), denim = cards.filter({ hasText: 'Off-Duty Denim' }), knit = cards.filter({ hasText: 'Soft Knit & Sand' })
-  // Only the main slides show a model, always in the exact outfit. Every card shows the clothes.
-  const slides = page.getByRole('region', { name: 'Featured outfits' }), clothesOnly = async () => {
+  // Only the Home photo shows a model, above its outfit. Every card shows the clothes.
+  const banner = page.locator('.banner'), clothesOnly = async () => {
     expect(await cards.count()).toBeGreaterThan(3)
     await expect(cards.locator('.flatLay')).toHaveCount(await cards.count())
     await expect(cards.locator(MODEL)).toHaveCount(0)
   }
-  await expect(slides.locator('.modelCover')).toHaveAttribute('src', '/models/male-hd.webp')
-  await expect(slides).toContainText('Soft Knit & Sand')
+  await expect(banner.locator('img')).toHaveAttribute('src', '/models/male-banner.webp')
+  await expect(banner).toContainText('Easy Polo & Denim')
   await clothesOnly()
   await expect(knit).toContainText('Ready in closet · 0/4')
   await expect(denim).toHaveCount(0)
-  await button(page, 'Female').first().click()
-  await expect(slides.locator('.modelCover')).toHaveAttribute('src', '/models/female-hd.webp')
-  await expect(slides).toContainText('Off-Duty Denim')
+  await sex(page, 'Female')
+  await expect(banner.locator('img')).toHaveAttribute('src', '/models/female-banner.webp')
+  await expect(banner).toContainText('Off-Duty Denim')
   await expect(denim.first()).toBeVisible()
   await clothesOnly()
   await expect(knit).toHaveCount(0)
@@ -564,7 +621,7 @@ test('without a catalogue, the library uses the preset clothes', async ({ page }
   await sunday.getByRole('button', { name: 'Save' }).click()
   await page.reload()
   await tab(page, 'Saved')
-  await expect(page.locator('article')).toContainText(name)
+  await expect(savedCards(page)).toContainText(name)
   await tab(page, 'Wardrobe')
   await expect(page.getByRole('group', { name: 'Wardrobe source' })).toHaveCount(1)
   await tab(page, 'Home')
@@ -605,7 +662,7 @@ test.describe('the collection rule', () => {
     await button(page, 'Find · Popular Outfit').click()
     await expect(page.locator('main')).not.toContainText('Butter yellow')
     await tab(page, 'Home')
-    await button(page, 'Female').first().click()
+    await sex(page, 'Female')
     // The blouse has short sleeves, so it appears only when full coverage is off.
     await button(page, 'Find · Popular Outfit').click()
     await expect(page.locator('main')).not.toContainText('Butter yellow')
@@ -623,7 +680,7 @@ test.describe('the collection rule', () => {
   })
   test('the choice is the same on every page and survives a reload', async ({ page }) => {
     await open(page, true)
-    await button(page, 'Female').first().click()
+    await sex(page, 'Female')
     // Every row starts at its first card again.
     await expect(page.locator('.rail').last().locator('article').first()).toContainText('Gold hoop earrings')
     expect(await page.locator('.rail').evaluateAll(all => all.map(r => r.scrollLeft))).toEqual([0, 0, 0, 0])
@@ -634,7 +691,9 @@ test.describe('the collection rule', () => {
     await button(page, 'Styling').click()
     await expect(page.getByRole('group', { name: 'Fashion preference' }).getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'true')
     await tab(page, 'Home')
-    await expect(page.getByRole('group', { name: 'Show outfits for' }).getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.banner')).toContainText('Off-Duty Denim')
+    // Only Settings changes it.
+    await expect(page.locator('main').getByRole('button', { name: /^(Male|Female)$/ })).toHaveCount(0)
   })
   test('names a missing piece and leads to it', async ({ page }) => {
     await open(page)
@@ -667,15 +726,15 @@ test.describe('the collection rule', () => {
   })
   test('pieces of the other collection are kept, explained and saved looks return', async ({ page }) => {
     await open(page, true)
-    await button(page, 'Female').first().click()
+    await sex(page, 'Female')
     await page.locator('main article').filter({ hasText: 'Off-Duty Denim' }).getByRole('button', { name: 'Save' }).click()
-    await button(page, 'Male').first().click()
+    await sex(page, 'Male')
     await tab(page, 'Saved')
-    await expect(page.locator('article')).toHaveCount(0)
+    await expect(savedCards(page)).toHaveCount(0)
     await expect(page.locator('main')).toContainText('1 saved for Female')
     await button(page, 'Show', ).last().click()
-    await expect(page.locator('article')).toContainText('Off-Duty Denim')
-    await button(page, 'Male').first().click()
+    await expect(savedCards(page)).toContainText('Off-Duty Denim')
+    await sex(page, 'Male')
     await tab(page, 'Wardrobe')
     await expect(page.getByRole('button', { name: 'Butter blouse' })).toHaveCount(0)
     await button(page, 'All clothes (25)').click()
@@ -685,15 +744,43 @@ test.describe('the collection rule', () => {
   })
 })
 
-test('the featured photo can be swiped with a mouse', async ({ page }) => {
-  await open(page, true)
-  const dots = page.locator('.dots button'), box = (await page.locator('.spot').first().boundingBox())!
-  await expect(dots.first()).toHaveAttribute('aria-current', 'true')
-  await page.mouse.move(box.x + box.width * .8, box.y + 40)
-  await page.mouse.down()
-  await page.mouse.move(box.x + box.width * .3, box.y + 40, { steps: 8 })
-  await page.mouse.up()
-  await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true')
+test('the Home photo opens the details of its outfit', async ({ page }) => {
+  await open(page)
+  const banner = page.locator('.banner'), dialog = page.getByRole('dialog')
+  await expect(page.locator('.dots')).toHaveCount(0)
+  expect(await banner.locator('img').evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0)
+  for (const [model, name, category] of [['Male', 'Easy Polo & Denim', 'Male'], ['Female', 'Off-Duty Denim', 'Female']]) {
+    await sex(page, model)
+    await expect(banner).toContainText(name)
+    await expect(banner).toContainText('4 pieces')
+    await banner.click()
+    await expect(dialog.locator('.storyHero')).toContainText(name)
+    await expect(dialog).toContainText('Match score')
+    await expect(dialog).toContainText('Outfit category · ' + category)
+    await expect(dialog.locator('.flatLay > span')).toHaveCount(4)
+    await expect(dialog.locator(MODEL)).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+  }
+})
+
+test('an empty Saved page suggests outfits that can be saved there', async ({ page }) => {
+  await open(page)
+  await tab(page, 'Saved')
+  const ideas = page.locator('.suggested article'), first = ideas.first()
+  await expect(page.locator('main')).toContainText('Outfits you save appear here.')
+  await expect(page.locator('.suggested')).toContainText('You may like')
+  await expect(page.locator('.suggested')).not.toContainText(/blouse|skirt|flats|handbag/i)
+  expect(await ideas.count()).toBeGreaterThan(2)
+  const name = await first.locator('strong').first().innerText()
+  await first.getByRole('button', { name: 'Save' }).click()
+  await expect(savedCards(page)).toHaveCount(1)
+  await expect(savedCards(page)).toContainText(name)
+  await expect(ideas.filter({ hasText: name })).toHaveCount(0)
+  await button(page, 'See all →').click()
+  await expect(page.locator('main')).toContainText('Outfit Library ·')
+  await button(page, /← Saved/).click()
+  await expect(savedCards(page)).toHaveCount(1)
 })
 
 test('Gemini may use library clothes only when the wardrobe is not complete', async ({ page }) => {
@@ -763,4 +850,368 @@ test('a tall phone photo stays inside its box on Upload', async ({ page }) => {
   expect(image.y).toBeGreaterThanOrEqual(box.y)
   expect(image.y + image.height).toBeLessThanOrEqual(box.y + box.height)
   expect(take.y).toBeGreaterThanOrEqual(box.y + box.height)
+})
+
+test.describe('look and feel', () => {
+  const style = (page: Page, selector: string, name: string) => page.locator(selector).first().evaluate((e, n) => getComputedStyle(e).getPropertyValue(n), name)
+  test('buttons shrink to 96% while pressed and come back', async ({ page }) => {
+    await open(page)
+    for (const target of ['.styleNow', '.banner', 'nav button', '.closetBox .cat']) {
+      const box = (await page.locator(target).first().boundingBox())!
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3)
+      await page.mouse.down()
+      await expect.poll(() => style(page, target, 'scale')).toBe('0.96')
+      expect(await style(page, target, 'transition-duration')).toContain('0.1s')
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+      await expect.poll(() => style(page, target, 'scale')).toMatch(/^(none|1)$/)
+      expect(await style(page, target, 'transition-duration')).toContain('0.45s')
+    }
+  })
+  test('one blush shape glides behind the five tabs of the frosted dock', async ({ page }) => {
+    await open(page)
+    await expect(page.locator('.dockPill')).toHaveCount(1)
+    expect(await style(page, '.dockPill', 'transition-duration')).toBe('0.5s')
+    expect(await style(page, 'nav', 'backdrop-filter')).toContain('blur(18px)')
+    for (const [i, name] of ['Home', 'Wardrobe', 'Pakai AI', 'Upload', 'Saved'].entries()) {
+      await tab(page, name)
+      await expect.poll(() => style(page, '.dockPill', 'clip-path')).toContain(i === 2 ? 'inset(0px 40% round' : `inset(0px ${80 - i * 20}% 0px ${i * 20}%`)
+    }
+  })
+  test('the side menu is 330 px wide and slides out before it leaves', async ({ page }) => {
+    await open(page)
+    await page.locator('.logo').click()
+    const menu = page.locator('.dashboard')
+    expect(await style(page, '.dashboard', 'animation-duration')).toBe('0.38s')
+    expect(await menu.evaluate((e: HTMLElement) => e.offsetWidth)).toBe(330)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.dashboard.closing')).toHaveCount(1)
+    expect(await style(page, '.dashboard', 'animation-duration')).toBe('0.2s')
+    await expect(menu).toHaveCount(0)
+    await expect(page.locator('.logo')).toBeFocused()
+  })
+  test('the header shrinks after 44 px of scrolling and the page below stays still', async ({ page }) => {
+    await open(page)
+    const height = () => page.locator('header').evaluate((e: HTMLElement) => e.offsetHeight), scroll = (y: number) => page.locator('main').evaluate((e, top) => e.scrollTo({ top, behavior: 'instant' }), y)
+    const words = await page.locator('header').innerText(), top = await page.locator('main').evaluate(e => e.getBoundingClientRect().top)
+    expect(await height()).toBe(68)
+    await scroll(40)
+    expect(await page.locator('header[data-small]').count()).toBe(0)
+    await scroll(60)
+    await expect.poll(height).toBe(59)
+    expect(await page.locator('header').innerText()).toBe(words)
+    expect(await page.locator('main').evaluate(e => e.getBoundingClientRect().top)).toBeCloseTo(top, 0)
+    await tab(page, 'Saved')
+    await expect.poll(height).toBe(68)
+    await tab(page, 'Home')
+    // The logo and the language button sit the same distance inside the bar.
+    const [bar, logo, lang] = await Promise.all(['header', '.logo', '.langButton'].map(async q => (await page.locator(q).boundingBox())!))
+    expect(logo.x - bar.x).toBeCloseTo(22, 0)
+    expect(bar.x + bar.width - lang.x - lang.width).toBeCloseTo(22, 0)
+  })
+  test('tabs come from the side, pages rise, and outfit details slide up and down', async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => {
+      const log: string[] = ((window as unknown as { moves: string[] }).moves = []), real = Element.prototype.animate
+      Element.prototype.animate = function (frames, options) { if (this.tagName === 'MAIN') log.push((frames as { transform: string }[])[0].transform + ' ' + (options as KeyframeAnimationOptions).duration); return real.call(this, frames, options) }
+    })
+    const moves = () => page.evaluate(() => (window as unknown as { moves: string[] }).moves.splice(0))
+    await tab(page, 'Saved')
+    await tab(page, 'Wardrobe')
+    expect(await moves()).toEqual(['translateX(25px) 300', 'translateX(-25px) 300'])
+    await button(page, 'My style').click()
+    await button(page, /^← /).click()
+    expect(await moves()).toEqual(['translateY(23px) 320', 'translateY(-23px) 320'])
+    await tab(page, 'Home')
+    await page.locator('.banner').click()
+    expect(await style(page, '.recipeSheet', 'animation-duration')).toBe('0.38s')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.recipeSheet.closing')).toHaveCount(1)
+    expect(await style(page, '.recipeSheet', 'animation-duration')).toBe('0.2s')
+    await expect(page.locator('.recipeSheet')).toHaveCount(0)
+    await expect(page.locator('.banner')).toBeFocused()
+  })
+  test('photos shine while they load, fade in once, and show a hanger when they fail', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>(ok => { release = ok })
+    await page.route(/\/catalog\/(images|thumbs)\//, async r => { await held; return r.request().url().includes('MT021') ? r.abort() : r.fulfill({ path: jpg, contentType: 'image/jpeg' }) })
+    await open(page)
+    await page.locator('.banner').click()
+    const photos = page.locator('.recipeSheet .flatLay .cutout')
+    await expect(photos.first()).toHaveAttribute('data-shine', '')
+    expect(await photos.nth(1).locator('img').evaluate(e => getComputedStyle(e).opacity)).toBe('0')
+    // Photos further down wait quietly.
+    expect(await page.locator('main .cutout[data-shine]').count()).toBeLessThan(12)
+    release()
+    await expect(photos.nth(1)).toHaveAttribute('data-ready', 'soft')
+    await expect.poll(() => photos.nth(1).locator('img').evaluate(e => getComputedStyle(e).opacity)).toBe('1')
+    await expect(photos.first()).toHaveAttribute('data-ready', 'failed')
+    await expect(page.locator('.recipeSheet [data-shine]')).toHaveCount(0)
+  })
+  test('small buttons have a touch area of at least 44 px', async ({ page }) => {
+    await open(page)
+    for (const target of ['.langButton', '.logo', '.shuffle', 'main .heading .link', '.closetStatus .link', '.storeLook', '.closetBox .switch button']) {
+      const missed = await page.locator(target).first().evaluate((b: HTMLElement) => {
+        b.scrollIntoView({ block: 'center', inline: 'center' })
+        const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2
+        return [[0, 0], [-21, 0], [21, 0], [0, -21], [0, 21]].filter(([dx, dy]) => !b.contains(document.elementFromPoint(x + dx, y + dy)))
+      })
+      expect([target, missed]).toEqual([target, []])
+    }
+  })
+  test('text uses the packed font, never under 11 px, and nothing moves with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page)
+    expect(await page.evaluate(() => document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replaceAll('"', ''))))).toEqual(['Inter'])
+    const small = await page.locator('#pakai *').evaluateAll(all => all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(e).fontSize) < (e.closest('nav') ? 11 : 12)).length)
+    expect(small).toBe(0)
+    expect(await page.locator('#pakai *').evaluateAll(all => all.filter(e => { const s = getComputedStyle(e); return s.transitionDuration.split(', ').some(t => t !== '0s') || s.animationName !== 'none' }).length)).toBe(0)
+  })
+})
+
+test.describe('gestures', () => {
+  /** A real finger: down, moves in small steps, then up. `hold` waits before moving, `slow` avoids a flick. */
+  async function finger(page: Page, target: ReturnType<Page['locator']>, by: { x?: number; y?: number }, options: { hold?: number; slow?: boolean; keep?: boolean; at?: [number, number] } = {}) {
+    const client = await page.context().newCDPSession(page), box = (await target.boundingBox())!, [ax, ay] = options.at ?? [.5, .5], x = box.x + box.width * ax, y = box.y + box.height * ay
+    // A flick carries its own times, 8 ms apart, so a busy computer cannot make it slow.
+    const began = Date.now() / 1000; let step = 0
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', dx = 0, dy = 0) => client.send('Input.dispatchTouchEvent', { type, ...(options.slow || options.hold ? {} : { timestamp: began + step++ * .008 }), touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y: y + dy }] })
+    await send('touchStart')
+    if (options.hold) await page.waitForTimeout(options.hold)
+    for (let i = 1; i <= 10; i++) { await send('touchMove', (by.x ?? 0) * i / 10, (by.y ?? 0) * i / 10); if (options.slow) await page.waitForTimeout(12) }
+    if (options.slow) await page.waitForTimeout(140)
+    if (!options.keep) await send('touchEnd')
+    return () => send('touchEnd')
+  }
+  const shift = (page: Page, selector: string) => page.locator(selector).first().evaluate(e => getComputedStyle(e).translate)
+  const swiped = async (page: Page) => { await addThree(page); await tab(page, 'Wardrobe') }
+
+  test('outfit details follow the finger, spring back, and close past 108 px or with a flick', async ({ page }) => {
+    await open(page)
+    await page.locator('.banner').click()
+    const sheet = page.locator('.recipeSheet'), hero = sheet.locator('.storyHero')
+    await expect.poll(() => sheet.evaluate(e => e.getAnimations().filter(a => a.playState === 'running').length)).toBe(0)
+    const lift = await finger(page, hero, { y: 80 }, { slow: true, keep: true })
+    expect(await shift(page, '.recipeSheet')).toBe('0px 80px')
+    await lift()
+    await expect.poll(() => shift(page, '.recipeSheet')).toMatch(/^(none|0px)/)
+    await expect(page.getByRole('dialog')).toHaveCount(1)
+    await finger(page, hero, { y: 130 }, { slow: true })
+    await expect(sheet).toHaveCount(0)
+    await page.locator('.banner').click()
+    await page.waitForTimeout(450)
+    await finger(page, hero, { y: 104 })
+    await expect(sheet).toHaveCount(0)
+  })
+  test('details scroll as usual and are pulled only from their top', async ({ page }) => {
+    await open(page)
+    await page.locator('.banner').click()
+    await page.waitForTimeout(450)
+    const reading = page.locator('.reading')
+    await finger(page, reading, { y: -200 }, { slow: true })
+    await expect.poll(() => reading.evaluate(e => e.scrollTop)).toBeGreaterThan(80)
+    await finger(page, reading, { y: 60 }, { slow: true })
+    await expect(page.getByRole('dialog')).toHaveCount(1)
+    expect(await shift(page, '.recipeSheet')).toBe('none')
+  })
+  test('pulling Home down shuffles the Outfit Library and shows it', async ({ page }) => {
+    await open(page)
+    const names = () => page.locator('main .heading', { hasText: 'Outfit Library' }).locator('xpath=following-sibling::*[1]').locator('article .label strong').allInnerTexts(), before = await names()
+    await finger(page, page.locator('.closetBox'), { y: 90 }, { slow: true })
+    expect(await names()).toEqual(before)
+    const lift = await finger(page, page.locator('.closetBox'), { y: 200 }, { slow: true, keep: true })
+    expect(await shift(page, 'main')).toBe('0px 90px')
+    await lift()
+    await expect.poll(names).not.toEqual(before)
+    await expect.poll(() => page.locator('main').evaluate(e => e.scrollTop)).toBeGreaterThan(300)
+    await expect.poll(() => shift(page, 'main')).toBe('none')
+    // Further down, the same finger only scrolls. Pages without a button to match do nothing.
+    await expect(page.locator('main')).not.toHaveAttribute('data-pull')
+    await tab(page, 'Upload')
+    await expect(page.locator('main')).not.toHaveAttribute('data-pull')
+    await expect(button(page, 'Take photo')).toBeVisible()
+  })
+  test('pulling an AI result down tries another combination', async ({ page }) => {
+    await open(page)
+    await tab(page, 'Pakai AI')
+    await button(page, 'Create my outfit').click()
+    await expect(button(page, 'Try another combination')).toBeVisible()
+    // The shine is only for boxes that are loading.
+    await expect(page.locator('.notOwned')).toBeVisible()
+    expect(await page.locator('.notOwned').evaluate(e => getComputedStyle(e, '::after').animationName)).toBe('none')
+    const pieces = () => page.locator('.planResult .pieceCircle').evaluateAll(all => all.map(e => e.getAttribute('aria-label')).join()), before = await pieces()
+    await page.waitForTimeout(400)
+    await finger(page, page.locator('.planTitle'), { y: 200 }, { slow: true })
+    await expect.poll(pieces).not.toBe(before)
+  })
+  test('holding an outfit opens its menu, and moving or tapping does not', async ({ page }) => {
+    await open(page)
+    const card = page.locator('main article').first(), menu = page.locator('.holdMenu')
+    await card.scrollIntoViewIfNeeded()
+    const name = await card.locator('.label strong').innerText()
+    await finger(page, card.locator('.flatLay'), { y: -60 }, { hold: 200, slow: true })
+    await page.waitForTimeout(400)
+    await expect(menu).toHaveCount(0)
+    await finger(page, card.locator('.flatLay'), {}, { hold: 600 })
+    await expect(menu).toBeVisible()
+    await expect(page.locator('.recipeSheet')).toHaveCount(0)
+    await expect(menu.locator('h2')).toHaveText(name)
+    expect(await menu.locator('.holdRows button').allInnerTexts()).toEqual(['Save', 'Style this with my clothes', 'Not for me'])
+    await page.waitForTimeout(400)
+    await menu.getByRole('button', { name: 'Save' }).tap()
+    await expect(menu).toHaveCount(0)
+    await expect(card.getByRole('button', { name: 'Saved' })).toBeVisible()
+    await finger(page, card.locator('.flatLay'), {}, { hold: 600 })
+    await page.waitForTimeout(400)
+    await finger(page, menu.locator('h2'), { y: 120 }, { slow: true })
+    await expect(menu).toHaveCount(0)
+    await card.locator('.featureLook').tap()
+    await expect(page.locator('.recipeSheet')).toBeVisible()
+  })
+  test('swiping own clothes shows Edit and Remove, and removing still asks first', async ({ page }) => {
+    await open(page)
+    await swiped(page)
+    const tile = page.locator('.swipe').first(), actions = page.locator('.swipeActions')
+    await expect(page.locator('.tiles button')).toHaveCount(3)
+    await finger(page, tile, { x: -15 }, { slow: true })
+    await expect(actions).toHaveCount(0)
+    await finger(page, tile, { x: -60 }, { slow: true })
+    await expect(actions.getByRole('button')).toHaveText(['Edit', 'Remove'])
+    await expect.poll(() => shift(page, '.swipe.shown > button')).toBe('-76px')
+    for (const b of await actions.getByRole('button').all()) { const box = (await b.boundingBox())!; expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44) }
+    // A tap on the piece only puts it back.
+    await tile.locator('> button').tap({ position: { x: 90, y: 40 } })
+    await expect(actions).toHaveCount(0)
+    await expect(page.locator('.tiles')).toBeVisible()
+    await finger(page, tile, { x: -60 }, { slow: true })
+    await page.waitForTimeout(250)
+    await actions.getByRole('button', { name: 'Remove' }).tap()
+    await expect(page.locator('main').getByRole('alert')).toContainText('Remove this item and its photo?')
+    await button(page, 'Keep').click()
+    await tab(page, 'Wardrobe')
+    await expect(page.locator('.tiles button')).toHaveCount(3)
+    await finger(page, page.locator('.swipe').first(), { x: -60 }, { slow: true })
+    await page.waitForTimeout(250)
+    await actions.getByRole('button', { name: 'Edit' }).tap()
+    await expect(button(page, 'Save changes')).toBeVisible()
+  })
+  test('the Android app feels taps, limits, holds and saves, and the website stays silent', async ({ page }) => {
+    // Without the Android part, every action works and nothing is called.
+    expect(await page.evaluate(() => 'pakaiTouch' in window)).toBe(false)
+    await page.addInitScript(() => { const w = window as unknown as { felt: string[]; pakaiTouch: object }; w.felt = []; w.pakaiTouch = { buzz: (kind: string) => w.felt.push(kind) } })
+    await open(page)
+    const felt = () => page.evaluate(() => (window as unknown as { felt: string[] }).felt.splice(0))
+    await tab(page, 'Saved')
+    await tab(page, 'Home')
+    await tab(page, 'Home')
+    expect(await felt()).toEqual(['tap', 'tap'])
+    await sex(page, 'Female')
+    await sex(page, 'Female')
+    expect(await felt()).toEqual(['tap'])
+    // A pull counts only from the top, and the click above may have scrolled the page a little.
+    await page.locator('main').evaluate(e => e.scrollTo({ top: 0, behavior: 'instant' }))
+    await page.waitForTimeout(100)
+    // One tick when a pull passes its limit, none for a short pull.
+    await finger(page, page.locator('.closetBox'), { y: 90 }, { slow: true })
+    expect(await felt()).toEqual([])
+    // The page springs back for 0.45 s before the next pull.
+    await page.waitForTimeout(500)
+    await finger(page, page.locator('.closetBox'), { y: 200 }, { slow: true })
+    expect(await felt()).toEqual(['edge'])
+    await page.waitForTimeout(900)
+    const card = page.locator('main article').first()
+    await card.scrollIntoViewIfNeeded()
+    await finger(page, card.locator('.flatLay'), {}, { hold: 600 })
+    expect(await felt()).toEqual(['hold'])
+    await page.waitForTimeout(400)
+    await page.locator('.holdMenu').getByRole('button', { name: 'Save' }).tap()
+    expect(await felt()).toEqual(['done'])
+    await card.getByRole('button', { name: 'Saved' }).tap()
+    expect(await felt()).toEqual([])
+  })
+})
+
+test.describe('photo cleaning', () => {
+  /** A red shape on a clear background, wider than it is tall. */
+  const RED = "const c = new OffscreenCanvas(300, 100), g = c.getContext('2d'); g.fillStyle = '#c02020'; g.fillRect(0, 0, 300, 100); const cut = await c.convertToBlob({ type: 'image/png' })"
+  const answer = `${RED}; self.postMessage({ id: data.id, cut })`
+  /** Colors of a shown photo, by place from 0 to 1. */
+  const look = (page: Page, selector: string, places: [number, number][]) => page.locator(selector).first().evaluate(async (e, list) => {
+    const url = e instanceof HTMLImageElement ? e.src : /url\("(.+)"\)/.exec(getComputedStyle(e).backgroundImage)![1], image = await createImageBitmap(await (await fetch(url)).blob()), c = new OffscreenCanvas(image.width, image.height), g = c.getContext('2d')!
+    g.drawImage(image, 0, 0)
+    return list.map(([x, y]) => { const [r, gr] = g.getImageData(Math.floor(x * (image.width - 1)), Math.floor(y * (image.height - 1)), 1, 1).data; return r > 150 && gr < 80 ? 'red' : r > 235 && gr > 230 ? 'ivory' : 'other' })
+  }, places)
+  const PLACES: [number, number][] = [[.5, .5], [.2, .5], [.5, .2], [.02, .02]]
+  const upload = async (page: Page) => { await tab(page, 'Upload'); await page.locator('#gallery').setInputFiles(jpg); await expect(page.locator('.drop img')).toBeVisible() }
+
+  test('an upload is cleaned by itself, turned, saved, and can go back to the original', async ({ page }) => {
+    await cleaner(page, answer)
+    await open(page)
+    await upload(page)
+    await expect(page.locator('main')).toContainText('Background removed on this device.')
+    await expect.poll(() => look(page, '.drop img', PLACES)).toEqual(['red', 'red', 'ivory', 'ivory'])
+    await button(page, 'Turn').click()
+    await expect.poll(() => look(page, '.drop img', PLACES)).toEqual(['red', 'ivory', 'red', 'ivory'])
+    await button(page, 'Original photo').click()
+    await expect.poll(() => look(page, '.drop img', PLACES)).not.toContain('red')
+    await button(page, 'Clean photo').click()
+    await expect.poll(() => look(page, '.drop img', PLACES)).toEqual(['red', 'ivory', 'red', 'ivory'])
+    await page.locator('#piece').fill('Red scarf')
+    await page.locator('#audience').selectOption({ label: 'Male & Female' })
+    await button(page, 'Add to wardrobe').click()
+    // Both photos are kept on the device, also after a restart.
+    await page.reload()
+    await tab(page, 'Wardrobe')
+    await expect.poll(() => look(page, '.tiles .photo', PLACES)).toEqual(['red', 'ivory', 'red', 'ivory'])
+    await button(page, 'Red scarf').click()
+    await button(page, 'Edit').click()
+    await expect(page.locator('.editPhoto img')).toBeVisible()
+    await button(page, 'Original photo').click()
+    await button(page, 'Save changes').click()
+    await page.reload()
+    await tab(page, 'Wardrobe')
+    await expect.poll(() => look(page, '.tiles .photo', PLACES)).not.toContain('red')
+    await expect(page.locator('.tiles button')).toHaveCount(1)
+  })
+  test('the original is used when nothing stands out or the cleaner is missing', async ({ page }) => {
+    await open(page)
+    await upload(page)
+    await expect(page.locator('main')).toContainText('The clothing did not stand out, so the original photo is used.')
+    await expect(button(page, 'Add to wardrobe')).toBeEnabled()
+    await page.route('**/clean/worker.mjs', r => r.abort())
+    await button(page, 'Try cleaning again').click()
+    await expect(button(page, 'Try cleaning again')).toBeVisible()
+    await expect(button(page, 'Add to wardrobe')).toBeEnabled()
+  })
+  test('saving waits for the cleaning, unless the original is chosen', async ({ page }) => {
+    await cleaner(page, 'await new Promise(() => {})')
+    await open(page)
+    await upload(page)
+    await expect(page.locator('main')).toContainText('Cleaning the photo on this device…')
+    await expect(button(page, 'Add to wardrobe')).toBeDisabled()
+    await button(page, 'Original photo').click()
+    await expect(button(page, 'Add to wardrobe')).toBeEnabled()
+  })
+  test('a piece labelled by hand can still ask Gemini', async ({ page }) => {
+    await online(page)
+    await open(page)
+    await add(page, 'Khaki pants', 'Bottoms', 'Male')
+    await button(page, 'Khaki pants').click()
+    await expect(button(page, 'Add AI labels')).toBeVisible()
+  })
+  test('the real cleaner finds a pair of shoes and fetches nothing before an upload', async ({ page }) => {
+    test.slow()
+    const fetched: string[] = []
+    page.on('request', r => { if (r.url().includes('/clean/')) fetched.push(new URL(r.url()).pathname) })
+    await page.unroute('**/clean/worker.mjs')
+    await open(page)
+    await tab(page, 'Upload')
+    expect(fetched).toEqual([])
+    const shoes = (await import('node:fs')).readdirSync('public/catalog/images').find(f => f.startsWith('ps-MS015'))!
+    // The page answers catalogue photos itself in these tests, so the file is read from disk.
+    await page.locator('#gallery').setInputFiles('public/catalog/images/' + shoes)
+    await expect(page.locator('main')).toContainText('Background removed on this device.', { timeout: 60_000 })
+    const [middle, corner, edge] = await look(page, '.drop img', [[.5, .6], [.02, .02], [.98, .5]])
+    expect([middle, corner, edge]).toEqual(['other', 'ivory', 'ivory'])
+  })
 })

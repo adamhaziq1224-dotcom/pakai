@@ -9,6 +9,9 @@ import { SAMPLE_GARMENTS } from '@/lib/data/garments'
 import { EMPTY_LIBRARY, loadLibrary, type LibraryLook } from '@/lib/data/library'
 import { PRESETS } from '@/lib/data/presets'
 import { SAMPLE_LOOKS, SAMPLE_TRENDS } from '@/lib/data/samples'
+import type { Shown } from './PhotoTools'
+import type { PhotoView } from '@/lib/clean'
+import { buzz } from '@/lib/haptics'
 import { OCCASIONS, T } from '@/lib/i18n'
 import { FAMILIES } from '@/lib/color'
 import { cropPhoto, fromBase64, garmentPicture, toBase64, type Prepared } from '@/lib/image'
@@ -29,7 +32,7 @@ export type View =
   | { page: number; kind: 'samples' }
   | { page: number; kind: 'profile' }
   | { page: number; kind: 'credits' }
-  | { page: number; kind: 'garment'; id: string }
+  | { page: number; kind: 'garment'; id: string; removing?: boolean }
   | { page: number; kind: 'edit'; id: string }
   | { page: number; kind: 'product'; item: ShopItem }
 export interface Draft {
@@ -41,8 +44,10 @@ export interface Draft {
   chosen: number
   saved: number[]
   issue: 'none' | 'dark' | 'blurry' | 'partly_hidden'
+  /** The cleaned or turned photo. The untouched one stays in `photo`. */
+  view: PhotoView; shown: Shown | null; cleaning: boolean
 }
-export const EMPTY_DRAFT: Draft = { photo: null, name: '', bilingual: null, type: 0, color: '#7890af', tag: 0, origin: 'none', labels: null, source: null, found: [], chosen: -1, saved: [], issue: 'none' }
+export const EMPTY_DRAFT: Draft = { photo: null, name: '', bilingual: null, type: 0, color: '#7890af', tag: 0, origin: 'none', labels: null, source: null, found: [], chosen: -1, saved: [], issue: 'none', view: { original: false, turns: 0 }, shown: null, cleaning: false }
 
 export interface Plan {
   status: 'loading' | 'ready'
@@ -82,7 +87,7 @@ function useAppState() {
   const [aiTab, setAiTabState] = useState(0)
   const [plan, setPlan] = useState<Plan | null>(null)
   const [shop, setShop] = useState<Shop>(NO_SHOP)
-  const [viewer, setViewer] = useState<OutfitInput | null>(null)
+  const [viewer, setViewer] = useState<OutfitInput | null>(null), [holding, setHolding] = useState<OutfitInput | null>(null)
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [message, setMessage] = useState<Text | null>(null)
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
@@ -170,8 +175,8 @@ function useAppState() {
   /** Every change of inputs drops the previous result. A new one needs Create my outfit. */
   const invalidate = () => { clearPlan(); clearShop() }
 
-  const go = (page: number) => { setViewer(null); clearPlan(); setAiTabState(0); setStack([{ page, kind: 'root' }]) }
-  const push = (next: View) => { setViewer(null); setStack(s => [...s, next]) }
+  const go = (page: number) => { setViewer(null); setHolding(null); clearPlan(); setAiTabState(0); setStack([{ page, kind: 'root' }]) }
+  const push = (next: View) => { setViewer(null); setHolding(null); setStack(s => [...s, next]) }
   const back = () => setStack(s => (s.length > 1 ? s.slice(0, -1) : s))
   const setAiTab = (tab: number) => { clearPlan(); setAiTabState(tab); setStack([{ page: 2, kind: 'root' }]) }
 
@@ -180,6 +185,7 @@ function useAppState() {
   const setSource = (next: boolean) => { if (next !== mine) patchSettings({ mine: next }) }
   const setStyleFrom = (next: 'wardrobe' | 'library') => { if (next === styleFrom) return; invalidate(); patchSettings({ styleFrom: next }) }
   const setOwned = (id: string, own: boolean) => {
+    if (own) buzz('done')
     invalidate()
     patchSettings({ ownedLibrary: own ? [...ownedLibrary.filter(k => k !== id), id] : ownedLibrary.filter(k => k !== id), ...(!own && pin === id ? { pin: null } : {}) })
     toast(own ? T('Added to your wardrobe.', 'Ditambah ke almari anda.') : T('Removed from your wardrobe.', 'Dibuang daripada almari anda.'))
@@ -258,7 +264,7 @@ function useAppState() {
   })
   const toggleCompare = () => { if (plan?.compare) setPlan({ ...plan, compare: null }); else if (plan) nextIdea(plan.ideas[plan.index].ids) }
   const dislike = (raw: OutfitInput) => { note('dislike', raw); toast(T('Noted. You will see fewer looks like this.', 'Baik. Gaya seperti ini akan dikurangkan.')) }
-  const wear = (raw: OutfitInput) => { note('wear', raw); toast(T('Added to your wear history.', 'Ditambah ke sejarah pemakaian.')) }
+  const wear = (raw: OutfitInput) => { buzz('done'); note('wear', raw); toast(T('Added to your wear history.', 'Ditambah ke sejarah pemakaian.')) }
 
   /** Generated pictures are cached by model, garments and garment versions. */
   const renderKey = (raw: OutfitInput) => [`${fashion}${RENDERS}`, ...piecesOf(raw).map(g => `${g.id}@${g.version ?? 0}`).sort()].join('|')
@@ -301,10 +307,12 @@ function useAppState() {
   const toggleSaved = (raw: OutfitInput) => {
     if (raw.library) {
       const id = raw.library, kept = isSaved(raw)
+      if (!kept) buzz('done')
       note(kept ? 'unsave' : 'save', raw)
       return patchSettings({ libraryBookmarks: kept ? libraryBookmarks.filter(k => k !== id) : [id, ...libraryBookmarks] })
     }
     const existing = savedMatch(raw)
+    if (!existing) buzz('done')
     note(existing ? 'unsave' : 'save', raw)
     if (existing) {
       setLooks(all => all.filter(l => l.id !== existing.id))
@@ -342,32 +350,36 @@ function useAppState() {
     const name = draft.name.trim()
     if (!draft.photo || !name) return toast(T('Choose a photo and name your item.', 'Pilih gambar dan namakan item.'))
     const text = draft.bilingual && Object.values(draft.bilingual).includes(name) ? draft.bilingual : { en: name, ms: name }
-    const record: db.GarmentRecord = { id: newId(), name: text, type: draft.type, color: draft.color, tag: draft.labels?.audience ?? draft.tag, photo: draft.photo.blob, createdAt: Date.now(), ...(draft.labels ? { labels: draft.labels } : {}) }
+    const record: db.GarmentRecord = { id: newId(), name: text, type: draft.type, color: draft.color, tag: draft.labels?.audience ?? draft.tag, photo: (draft.shown ?? draft.photo).blob, createdAt: Date.now(), ...(draft.shown ? { original: draft.photo.blob, view: draft.view } : {}), ...(draft.labels ? { labels: draft.labels } : {}) }
     // Without a chosen collection the name may decide. Otherwise the piece waits for a check.
     Object.assign(record, migrateGarment(record))
-    const garment = db.toGarment(record, draft.photo.url), unsure = genderOf(garment) === 'unknown', saved = [...draft.saved, draft.chosen], more = draft.found.length > 1 && saved.length < draft.found.length
+    const garment = db.toGarment(record, (draft.shown ?? draft.photo).url), unsure = genderOf(garment) === 'unknown', saved = [...draft.saved, draft.chosen], more = draft.found.length > 1 && saved.length < draft.found.length
     invalidate()
     if (draft.labels) teach(p => learnCorrections(p, draft.labels!))
     setRecords(all => [...all, record])
     setUploads(all => [...all, garment])
     patchSettings({ mine: true, pin: null })
     // Other garments from the same photo stay available to save next.
-    if (more) setDraft(d => ({ ...d, photo: d.source, saved, chosen: -1, name: '', bilingual: null, labels: null }))
+    if (more) setDraft(d => ({ ...d, photo: d.source, saved, chosen: -1, name: '', bilingual: null, labels: null, view: EMPTY_DRAFT.view, shown: null, cleaning: false }))
     else { setDraft(EMPTY_DRAFT); go(1) }
     // The piece stays usable for this visit even when the browser cannot store it.
+    buzz('done')
     if (await persist(db.putGarment(record))) toast(unsure ? T('Added. Choose Male, Female or both before Pakai AI uses it.', 'Ditambah. Pilih Lelaki, Wanita atau kedua-duanya sebelum Pakai AI menggunakannya.') : T('Added to your wardrobe.', 'Ditambah ke almari anda.'))
   }
-  const updateGarment = async (id: string, change: Pick<Garment, 'name' | 'type' | 'color' | 'tag'> & { labels?: Labels }) => {
+  const updateGarment = async (id: string, change: Pick<Garment, 'name' | 'type' | 'color' | 'tag'> & { labels?: Labels }, picture?: { base: Blob; view: PhotoView; shown: Shown | null }) => {
     const old = records.find(r => r.id === id)
     if (!old) return
-    const record: db.GarmentRecord = { ...old, ...change, updatedAt: Date.now() }
+    const { original: _original, view: _view, ...rest } = old
+    const record: db.GarmentRecord = picture ? { ...rest, ...change, photo: (picture.shown?.blob ?? picture.base), ...(picture.shown ? { original: picture.base, view: picture.view } : {}), updatedAt: Date.now() } : { ...old, ...change, updatedAt: Date.now() }
     invalidate()
     if (change.labels) teach(p => learnCorrections(p, change.labels!, old.labels?.edited))
     setRecords(all => all.map(r => (r.id === id ? record : r)))
-    setUploads(all => all.map(g => (g.id === id ? { ...db.toGarment(record, g.photo!) } : g)))
+    setUploads(all => all.map(g => (g.id === id ? { ...db.toGarment(record, picture ? picture.shown?.url ?? URL.createObjectURL(picture.base) : g.photo!) } : g)))
     back()
     if (await persist(db.putGarment(record))) toast(T('Changes saved.', 'Perubahan disimpan.'))
   }
+  /** The untouched photo of an upload, and how it is shown. */
+  const pictureOf = (id: string) => { const r = records.find(x => x.id === id); return r ? { base: r.original ?? r.photo, view: r.view ?? { original: true, turns: 0 } } : null }
   /** Adds labels to a piece saved before labels existed, or refreshes them. The user's corrections are kept. */
   const relabel = async (id: string, signal: AbortSignal) => {
     const old = records.find(r => r.id === id)
@@ -403,7 +415,7 @@ function useAppState() {
     settings, fashion, setFashion, model, modest, setModest, closet, profile, teach, resetProfile: () => teach(() => EMPTY_PROFILE), dislike, wear, library: catalogue, renders, renderKey, findRender, tryOn, libraryState, readCatalogue, setOwned, chooseIdea, pickDetected, analyzePhoto, relabel,
     everything, inventory, uploads, looks, ctx, sourceCtx, styleCtx, styleFrom, setStyleFrom, prefs, setPrefs, setSource, setPin,
     view, stack, go, push, back, aiTab, setAiTab, plan, createOutfit, clearPlan, nextIdea, toggleCompare,
-    shop, shopLocal, askShopping, clearShop, viewer, setViewer, draft, setDraft, addGarment, updateGarment, removeGarment,
+    shop, shopLocal, askShopping, clearShop, viewer, setViewer, holding, setHolding, draft, setDraft, addGarment, updateGarment, pictureOf, removeGarment,
     complete, isSaved, toggleSaved, stylePiece, styleLike, restyle,
     savedInputs: saved.filter(shown), bookmarked: marked.filter(shown), hiddenSaved: [...saved, ...marked].filter(l => !shown(l)).length,
   }

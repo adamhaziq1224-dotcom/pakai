@@ -1,0 +1,5 @@
+Used to remove the background of a photo on the device. Photos are not sent anywhere for this.
+
+u2netp.onnx: U-2-Net (small), Xuebin Qin and others, Apache License 2.0, https://github.com/xuebinqin/U-2-Net
+  ONNX file from https://github.com/danielgatis/rembg (MIT)
+ort.mjs, ort.wasm: ONNX Runtime Web 1.31.1, Microsoft, MIT License, https://github.com/microsoft/onnxruntime

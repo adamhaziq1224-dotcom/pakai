@@ -1,10 +1,15 @@
+import type { PhotoView } from './clean'
 import type { ClassifyReply } from './contracts'
 import type { Labels } from './labels'
 import { EMPTY_PROFILE, type Profile } from './profile'
 import type { Category, Fashion, Garment, Lang, SavedLook, Tag, Text } from './types'
 
 /** Local records. Photos stay in this browser unless the user asks Gemini to analyze one. */
-export interface GarmentRecord { id: string; name: Text; type: Category; color: string; tag: Tag; photo: Blob; createdAt: number; updatedAt?: number; labels?: Labels }
+export interface GarmentRecord {
+  id: string; name: Text; type: Category; color: string; tag: Tag; photo: Blob; createdAt: number; updatedAt?: number; labels?: Labels
+  /** The photo before cleaning or turning, and what was done to it. Missing when the photo is as uploaded. */
+  original?: Blob; view?: PhotoView
+}
 export interface Settings {
   /** True shows My wardrobe on the Wardrobe tab, false the Outfit Library. */
   lang: Lang; mine: boolean; preference: Tag; pin: string | null; bookmarks: number[]

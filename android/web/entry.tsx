@@ -6,6 +6,7 @@ import '@/app/approved.css'
 import '@/app/app.css'
 import '@/app/ai.css'
 import '@/app/dashboard.css'
+import '@/app/feel.css'
 
 createRoot(document.getElementById('root')!).render(<Shell preview={false} />)
 

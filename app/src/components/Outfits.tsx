@@ -1,24 +1,16 @@
 'use client'
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { CATALOG } from '@/lib/data/catalog'
+import { HOLD, swallowClick, useSheetPull } from '@/lib/gestures'
+import { buzz } from '@/lib/haptics'
 import { CATEGORIES, STYLES, TAGS } from '@/lib/i18n'
-import { modelPhoto, shotStyle } from '@/lib/models'
 import { schemeName, scoreLook, searchUrl, shoppingLook } from '@/lib/matching'
 import { PARTS, PART_NAMES, outfitAudience, verdict, type Score } from '@/lib/scoring'
 import { genderOf } from '@/lib/eligible'
 import type { Garment, Outfit, OutfitInput, Text } from '@/lib/types'
 import { catalogShopItem, useApp } from './AppContext'
-import { Icon, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
+import { Icon, type IconName, Photo, ShopPhoto, Sr, Strip, Tiles } from './ui'
 
-/** A Home slide: the model photo of this exact outfit. Any outfit without one shows its clothes. */
-export function Scene({ o }: { o: Outfit }) {
-  const { fashion, t, tx } = useApp(), exact = modelPhoto(o, fashion)
-  if (!exact) return <FlatLay o={o} />
-  if (exact.shot !== undefined) return <span className="featureCrop"><span role="img" aria-label={`${tx(TAGS[fashion === 'male' ? 1 : 2])} · ${t('AI model wearing this outfit', 'Model AI memakai gaya ini')}`} className={'portrait ' + (fashion === 'male' ? 'man' : 'woman')} style={shotStyle(exact.shot) as CSSProperties} /></span>
-  if (exact.file) return <img className="modelCover" src={exact.file} alt="" />
-  const index = exact.crop!
-  return <span className="featuredPhoto" aria-hidden="true" style={{ backgroundPosition: `${index % 2 ? 99.55 : .45}% ${index > 1 ? 99.55 : .45}%` }} />
-}
 /** The 0 to 100 match score with each part behind it. */
 export function ScoreCard({ score }: { score: Score }) {
   const { t, tx } = useApp()
@@ -95,9 +87,19 @@ export function OutfitPreview({ raw }: { raw: OutfitInput }) {
     </>
   )
 }
+/** Holding the card for 0.45 s opens a menu with its actions. Moving the finger 9 px cancels it. */
 export function LookCard({ raw }: { raw: OutfitInput }) {
-  const { complete } = useApp()
-  return <article className="recipe itemStory"><OutfitPreview raw={raw} /><div className="row foot"><Status o={complete(raw)} /><SaveButton o={raw} /></div></article>
+  const { complete, setHolding } = useApp(), hold = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout>; let: () => void } | null>(null)
+  const cancel = () => { if (hold.current) { clearTimeout(hold.current.timer); hold.current.let(); hold.current = null } }
+  useEffect(() => cancel, [])
+  const press = (e: PointerEvent) => {
+    cancel()
+    if (e.pointerType === 'mouse' || !e.isPrimary) return
+    const now = { x: e.clientX, y: e.clientY, let: () => {}, timer: setTimeout(() => { now.let = swallowClick(); buzz('hold'); setHolding(raw) }, HOLD.delay) }
+    hold.current = now
+  }
+  const slip = (e: PointerEvent) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > HOLD.slip) cancel() }
+  return <article className="recipe itemStory" onPointerDown={press} onPointerMove={slip} onPointerUp={cancel} onPointerCancel={cancel} onContextMenu={e => { if ((e.nativeEvent as globalThis.PointerEvent).pointerType !== 'mouse' && hold.current) e.preventDefault() }}><OutfitPreview raw={raw} /><div className="row foot"><Status o={complete(raw)} /><SaveButton o={raw} /></div></article>
 }
 export function BuyCard({ id, position }: { id: number; position: number }) {
   const { ctx, library, everything } = useApp()
@@ -106,25 +108,52 @@ export function BuyCard({ id, position }: { id: number; position: number }) {
 
 const day = (date: string, lang: string) => new Date(date + 'T00:00:00').toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const FOCUSABLE = 'button:not(:disabled), a[href], input, select, [tabindex="0"]'
-export function DetailSheet({ raw }: { raw: OutfitInput }) {
-  const { complete, setViewer, styleLike, restyle, push, view, ctx, wear, dislike, lang, t, tx, fashion } = useApp(), o = complete(raw), score = scoreLook(o, ctx)
-  const sheet = useRef<HTMLDivElement>(null), close = () => setViewer(null)
+/** Focus stays inside a sheet, Escape closes it, and focus goes back as soon as the sheet starts to leave. */
+function useSheet(sheet: RefObject<HTMLDivElement | null>, close: () => void, closing: boolean) {
   useEffect(() => {
+    if (closing) return
     const before = document.activeElement as HTMLElement | null
-    sheet.current?.querySelector<HTMLElement>('.cross')?.focus()
+    sheet.current?.querySelector<HTMLElement>('.cross')?.focus({ preventScroll: true })
     return () => { if (before?.isConnected) before.focus({ preventScroll: true }) }
-  }, [])
-  const keys = (e: KeyboardEvent) => {
+  }, [closing]) // eslint-disable-line react-hooks/exhaustive-deps
+  useSheetPull(sheet, close, closing)
+  return (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.stopPropagation(); return close() }
     if (e.key !== 'Tab') return
     const all = [...sheet.current!.querySelectorAll<HTMLElement>(FOCUSABLE)], edge = e.shiftKey ? all[0] : all[all.length - 1]
     if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus() }
   }
+}
+/** The menu of a held card. Every action is also a button on the card or in its details. */
+export function HoldMenu({ raw, closing }: { raw: OutfitInput; closing: boolean }) {
+  const { complete, setHolding, isSaved, toggleSaved, styleLike, restyle, wear, dislike, t, tx } = useApp(), o = complete(raw), kept = isSaved(raw)
+  const sheet = useRef<HTMLDivElement>(null), close = () => setHolding(null), keys = useSheet(sheet, close, closing)
+  const row = (icon: IconName, label: string, act: () => void) => <button type="button" onClick={() => { close(); act() }}><Icon name={icon} />{label}</button>
+  return (
+    <>
+      <div className={'veil sheetVeil' + (closing ? ' closing' : '')} onClick={close} />
+      <div ref={sheet} className={'holdMenu' + (closing ? ' closing' : '')} inert={closing} role={closing ? undefined : 'dialog'} aria-modal={closing ? undefined : true} aria-label={tx(o.name)} onKeyDown={keys}>
+        <div className="grip" />
+        <div className="row"><h2>{tx(o.name)}</h2><button type="button" className="cross" onClick={close}><span aria-hidden="true">×</span><Sr>{t('Close', 'Tutup')}</Sr></button></div>
+        <div className="holdRows">
+          {row('bookmark', kept ? t('Saved', 'Disimpan') : t('Save', 'Simpan'), () => toggleSaved(raw))}
+          {!o.missing.length && row('hanger', t('Wear today', 'Pakai hari ini'), () => wear(raw))}
+          {o.library && row('sparkle', t('Style this with my clothes', 'Gayakan dengan pakaian saya'), () => styleLike(raw))}
+          {o.savedId && row('sparkle', t('Restyle in Pakai AI', 'Gayakan semula'), () => restyle(raw))}
+          {row('cross', t('Not for me', 'Tidak sesuai'), () => dislike(raw))}
+        </div>
+      </div>
+    </>
+  )
+}
+export function DetailSheet({ raw, closing }: { raw: OutfitInput; closing: boolean }) {
+  const { complete, setViewer, styleLike, restyle, push, view, ctx, wear, dislike, lang, t, tx, fashion } = useApp(), o = complete(raw), score = scoreLook(o, ctx)
+  const sheet = useRef<HTMLDivElement>(null), close = () => setViewer(null), keys = useSheet(sheet, close, closing)
   const owned = o.pieces.filter(p => !o.missing.includes(p.id)), missing = o.pieces.filter(p => o.missing.includes(p.id)), link = o.trend?.link
   return (
     <>
-      <div className="veil" onClick={close} />
-      <div ref={sheet} className="recipeSheet" role="dialog" aria-modal="true" aria-label={tx(o.name)} onKeyDown={keys}>
+      <div className={'veil sheetVeil' + (closing ? ' closing' : '')} onClick={close} />
+      <div ref={sheet} className={'recipeSheet' + (closing ? ' closing' : '')} inert={closing} role={closing ? undefined : 'dialog'} aria-modal={closing ? undefined : true} aria-label={tx(o.name)} onKeyDown={keys}>
         <div className="grip" />
         <button type="button" className="cross" onClick={close}><span aria-hidden="true">×</span><Sr>{t('Close', 'Tutup')}</Sr></button>
         <div className="reading" tabIndex={0}>

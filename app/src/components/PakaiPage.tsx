@@ -1,5 +1,6 @@
 'use client'
 import { failureText } from '@/lib/api'
+import { usePull } from '@/lib/gestures'
 import { PALETTES } from '@/lib/data/palettes'
 import { CATALOG } from '@/lib/data/catalog'
 import { AI_TABS, CATEGORIES, DIRECTIONS, FOOTWEAR, OCCASIONS, RULES, RULE_HELP, SOURCES, TOGGLE, TONES, UPGRADES, WEATHER } from '@/lib/i18n'
@@ -99,6 +100,8 @@ function NotOwned({ pieces, all }: { pieces: Garment[]; all: boolean }) {
 }
 function Result({ plan }: { plan: Plan }) {
   const { styleCtx: ctx, prefs, everything, inventory, closet, fashion, complete, clearPlan, setAiTab, nextIdea, toggleCompare, chooseIdea, dislike, wear, push, go, setSource, t, tx } = useApp()
+  // Pulling the result down does the same as Try another combination.
+  usePull(plan.status === 'ready' && !missingSlots(plan.ideas[plan.index].ids, everything).length ? () => nextIdea(null) : null)
   const top = <div className="row editRow"><button type="button" className="link" onClick={clearPlan}>← {t('Edit preferences', 'Ubah pilihan')}</button><button type="button" className="link" onClick={() => setAiTab(2)}>{tx(WEATHER[prefs.weather])} ↗</button></div>
   if (plan.status === 'loading') return (
     <>{top}<div className="lookbox loading" role="status"><Icon name="sparkle" /><b>{t('Styling your outfit…', 'Menggayakan pakaian anda…')}</b><p>{t('Gemini is matching your pieces.', 'Gemini sedang memadankan item anda.')}</p><button type="button" className="outline" onClick={clearPlan}>{t('Cancel', 'Batal')}</button></div></>

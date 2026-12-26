@@ -30,15 +30,15 @@ export function WardrobePage({ filter, setFilter }: { filter: number; setFilter:
       {unsure.length > 0 && <div className="lookbox needsCheck" role="status"><b>{t(`${unsure.length} to check`, `${unsure.length} untuk disemak`)}</b><p>{t('Choose Male, Female or both for these. Pakai AI will not use them until then.', 'Pilih Lelaki, Wanita atau kedua-duanya. Pakai AI tidak akan menggunakannya sebelum itu.')}</p><Tiles items={unsure} /></div>}
       {full.length > 0 && <Chips kind="switch" label={t('Clothes shown', 'Pakaian dipaparkan')} options={[FASHION_NAMES[FASHIONS.indexOf(fashion)], { en: `All clothes (${full.length})`, ms: `Semua pakaian (${full.length})` }]} value={+every} onChange={i => setEvery(!!i)} />}
       {pool.length > 0 && <Chips options={chips} value={filter + 1} onChange={i => setFilter(i - 1)} />}
-      {items.length ? <Tiles items={items} />
+      {items.length ? <Tiles items={items} swipe={mine} />
         : !mine ? <LibraryNote state={libraryState} retry={readCatalogue} />
           : <div className="lookbox emptyCloset"><Icon name="hanger" /><b>{pool.length ? t('Nothing here yet', 'Belum ada item di sini') : t('Your wardrobe is empty', 'Almari anda kosong')}</b><p>{t('Add a photo of your clothes, or mark library pieces you already own.', 'Tambah foto pakaian anda, atau tandakan item koleksi yang anda miliki.')}</p><button type="button" className="primary" onClick={() => go(3)}>{t('Add clothes', 'Tambah pakaian')}</button><button type="button" className="outline" onClick={() => setSource(false)}>{t('Browse Outfit Library', 'Teroka Koleksi Gaya')}</button></div>}
     </>
   )
 }
 
-export function GarmentView({ id }: { id: string }) {
-  const { everything, pin, setPin, stylePiece, removeGarment, setOwned, inventory, library, push, view, stack, online, relabel, updateGarment, ctx, fashion, setFashion, t, tx } = useApp(), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Text | null>(null)
+export function GarmentView({ id, removing = false }: { id: string; removing?: boolean }) {
+  const { everything, pin, setPin, stylePiece, removeGarment, setOwned, inventory, library, push, view, stack, online, relabel, updateGarment, ctx, fashion, setFashion, t, tx } = useApp(), [asking, setAsking] = useState(removing), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Text | null>(null)
   const g = everything.find(item => item.id === id)
   const parent = stack[stack.length - 2], label = parent?.kind === 'root' && parent.page === 1 ? t('My wardrobe', 'Almari saya') : t('Back', 'Kembali')
   if (!g) return <><BackLink label={label} /><p>{t('This item is no longer in your wardrobe.', 'Item ini tiada lagi dalam almari anda.')}</p></>
@@ -55,7 +55,7 @@ export function GarmentView({ id }: { id: string }) {
       <div className="lookbox">
         <Photo g={g} label={tx(g.name)} large /><h2>{tx(g.name)}</h2><i className="dot" style={{ background: g.color }} />{tx(l ? GROUPS[l.group] : CATEGORIES[g.type])}{!upload && ' · ' + t('Outfit Library', 'Koleksi Gaya')}
         {facts.length > 0 && <div className="muted">{facts.join(' · ')}</div>}
-        {upload && (!l || l.by === 'rules' || gender === 'unknown') && online && <><button type="button" className="outline" disabled={busy} onClick={analyze}>{busy ? t('Analyzing…', 'Menganalisis…') : t('Add AI labels', 'Tambah label AI')}</button><div className="muted">{t('Sends this photo to Gemini.', 'Menghantar foto ini kepada Gemini.')}</div></>}
+        {upload && (!l || l.by !== 'gemini' || gender === 'unknown') && online && <><button type="button" className="outline" disabled={busy} onClick={analyze}>{busy ? t('Analyzing…', 'Menganalisis…') : t('Add AI labels', 'Tambah label AI')}</button><div className="muted">{t('Sends this photo to Gemini.', 'Menghantar foto ini kepada Gemini.')}</div></>}
         {problem && <p role="alert">{tx(problem)}</p>}
         {upload && gender === 'unknown' && <div role="status"><p>{t('Which collection is this piece for?', 'Item ini untuk koleksi yang mana?')}</p><Chips label={t('Fashion category', 'Kategori fesyen')} options={[...FASHION_NAMES, TAGS[0]]} value={-1} onChange={i => { const audience = ([1, 2, 0] as const)[i]; void updateGarment(g.id, { name: g.name, type: g.type, color: g.color, tag: audience, labels: edit(l ?? { ...EMPTY_LABELS, group: g.type }, 'audience', { audience }) }) }} /></div>}
         {!owned && !asking && <><button type="button" className="primary" onClick={() => setAsking(true)}><Icon name="hanger" />{t('I own this', 'Saya miliki ini')}</button><a className="outline" target="_blank" rel="noopener noreferrer" href={searchUrl(g.name.en)}>{t('Find similar on Google', 'Cari yang serupa di Google')} ↗</a></>}

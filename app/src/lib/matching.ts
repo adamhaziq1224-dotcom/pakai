@@ -274,7 +274,10 @@ export function recipes(ctx: Ctx): OutfitInput[] {
   const find = (ids: string[]) => ids.flatMap(id => ctx.inventory.find(g => g.id === id) ?? []), uploaded = (o: OutfitInput) => find(o.ids).some(g => g.version !== undefined)
   const explain = (o: OutfitInput) => ({ ...o, ...explainLook(find(o.ids), scoreLook({ ...o, pieces: find(o.ids) }, ctx), o.directionId) })
   // The library link is dropped, because this is now an outfit from the user's own wardrobe.
-  const own = ownLooks(ctx), known = validLooks(PRESETS, ctx, find).map(({ library: _, tag: _tag, direction: _direction, occasionIndex: _occasion, ...o }): OutfitInput => o)
+  const known = validLooks(PRESETS, ctx, find).map(({ library: _, tag: _tag, direction: _direction, occasionIndex: _occasion, ...o }): OutfitInput => o)
+  // Four presets fill the row, so the slow search through every combination is skipped.
+  if (known.length >= 4 && !ctx.inventory.some(g => g.version !== undefined)) return known.slice(0, 4)
+  const own = ownLooks(ctx)
   const list = [...own.filter(uploaded).slice(0, 4).map(explain), ...known, ...own.map(explain)]
   return list.filter((o, i) => list.findIndex(x => lookKey(x.ids) === lookKey(o.ids)) === i).slice(0, Math.max(4, own.filter(uploaded).length ? 6 : 4))
 }

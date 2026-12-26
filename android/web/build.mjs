@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true })
 const result = await build({
   configFile: false, envDir: false, root: web, publicDir: false, logLevel: 'error', cacheDir: resolve(tmpdir(), 'pakai-android-cache'),
   define: { 'process.env.NODE_ENV': '"production"' }, resolve: { alias: { '@': web + '/src' }, dedupe: ['react', 'react-dom', 'zod'] },
-  build: { write: false, assetsInlineLimit: 0, cssCodeSplit: false, target: 'chrome111', lib: { entry: here + '/entry.tsx', formats: ['iife'], name: 'Pakai', cssFileName: 'app' }, rolldownOptions: { external: [/^\/(images|models)\//] } },
+  build: { write: false, assetsInlineLimit: 0, cssCodeSplit: false, target: 'chrome111', lib: { entry: here + '/entry.tsx', formats: ['iife'], name: 'Pakai', cssFileName: 'app' }, rolldownOptions: { external: [/^\/(images|models|fonts)\//] } },
 })
 for (const file of [result].flat()[0].output) {
   if (file.type === 'chunk') writeFileSync(out + '/app.js', file.code)

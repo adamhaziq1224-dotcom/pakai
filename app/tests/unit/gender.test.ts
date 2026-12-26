@@ -136,6 +136,9 @@ describe('model photos', () => {
       for (const p of shown) expect([p.library, validateOutfit(p.ids, find(p.ids), { gender: fashion, modest: false })]).toEqual([p.library, []])
     }
   })
+  it('opens a complete outfit for the right collection from each Home photo', () => {
+    for (const [name, gender] of [['polo-denim', 'male'], ['off-duty', 'female']] as const) expect(validateOutfit(preset(name).ids, find(preset(name).ids), { gender, modest: true })).toEqual([])
+  })
   it('agrees with the colors of the clothes in every exact sheet photo', () => {
     for (const fashion of ['male', 'female'] as const) for (const p of PRESETS) {
       const shot = modelPhoto(p, fashion)?.shot

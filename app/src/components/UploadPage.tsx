@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { failureCode, failureText } from '@/lib/api'
 import type { ApiCode } from '@/lib/contracts'
 import { CATEGORIES, T } from '@/lib/i18n'
@@ -8,7 +8,8 @@ import { GROUPS } from '@/lib/labels'
 import type { Category, Text } from '@/lib/types'
 import { EMPTY_DRAFT, useApp } from './AppContext'
 import { GarmentFields, type Fields } from './LabelFields'
-import { BackLink, Icon, Photo } from './ui'
+import { PhotoTools, type Shown } from './PhotoTools'
+import { BackLink, Icon } from './ui'
 
 const ISSUES = {
   dark: T('The photo is dark, so some details may be wrong.', 'Gambar gelap, jadi beberapa butiran mungkin salah.'),
@@ -44,7 +45,7 @@ export function UploadPage() {
   useEffect(() => () => job.current?.abort(), [])
   const stop = () => { job.current?.abort(); job.current = null; setBusy(false) }
 
-  const release = () => new Set([draft.photo?.url, draft.source?.url]).forEach(url => url && URL.revokeObjectURL(url))
+  const release = () => new Set([draft.photo?.url, draft.source?.url, draft.shown?.url]).forEach(url => url && URL.revokeObjectURL(url))
   const usePhoto = (photo: Prepared) => {
     stop()
     setProblem(null); setNote(null)
@@ -57,7 +58,9 @@ export function UploadPage() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    try { usePhoto(await prepareImage(file, file.name)) } catch { toast(T('Try a JPG or PNG photo.', 'Cuba gambar JPG atau PNG.')) }
+    // A phone can need a moment to hand the photo over, so a photo that does not open is tried once more.
+    const open = () => prepareImage(file, file.name)
+    try { usePhoto(await open().catch(() => new Promise(ok => setTimeout(ok, 500)).then(open))) } catch { toast(T('Try a JPG or PNG photo.', 'Cuba gambar JPG atau PNG.')) }
   }
   const demo = (photo: Prepared) => {
     const guess = guessFromFilename(photo.filename)
@@ -86,7 +89,8 @@ export function UploadPage() {
   return (
     <>
       <h2>{t('Add clothes', 'Tambah pakaian')}</h2><p>{t('Photograph one item against a plain background.', 'Ambil gambar satu item dengan latar kosong.')}</p>
-      <div className="drop">{draft.photo ? <img alt={t('Preview of your item', 'Pratonton item anda')} src={draft.photo.url} /> : <Icon name="camera" />}</div>
+      <div className={'drop' + (draft.photo && !waiting && draft.cleaning ? ' cleaning' : '')}>{draft.photo ? <img alt={t('Preview of your item', 'Pratonton item anda')} src={(waiting ? null : draft.shown?.url) ?? draft.photo.url} /> : <Icon name="camera" />}</div>
+      {draft.photo && !waiting && <PhotoTools base={draft.photo.blob} view={draft.view} onView={view => setDraft(d => ({ ...d, view }))} onShown={(shown, cleaning) => setDraft(d => ({ ...d, shown, cleaning }))} />}
       <input ref={camera} hidden type="file" accept="image/*" capture="environment" id="camera" onChange={choose} /><input ref={gallery} hidden type="file" accept="image/*" id="gallery" onChange={choose} />
       <button type="button" className="primary" onClick={() => camera.current?.click()}><Icon name="camera" />{draft.photo ? t('Retake photo', 'Ambil semula') : t('Take photo', 'Ambil gambar')}</button>
       <button type="button" className="outline" onClick={() => gallery.current?.click()}>{t('Choose from gallery', 'Pilih dari galeri')}</button>
@@ -107,19 +111,21 @@ export function UploadPage() {
       </div>
       <DetectedPicker />
       {!waiting && <><div className="labelFields"><GarmentFields value={draft} onChange={change => setDraft(d => ({ ...d, ...change }))} /></div>
-      <button type="button" className="primary" onClick={addGarment}>{t('Add to wardrobe', 'Tambah ke almari')}</button></>}
+      <button type="button" className="primary" disabled={!!draft.photo && draft.cleaning} onClick={addGarment}>{t('Add to wardrobe', 'Tambah ke almari')}</button></>}
     </>
   )
 }
 
 export function EditGarment({ id }: { id: string }) {
-  const { uploads, updateGarment, toast, t, tx } = useApp(), g = uploads.find(item => item.id === id)
+  const { uploads, updateGarment, pictureOf, toast, t, tx } = useApp(), g = uploads.find(item => item.id === id)
+  const [picture] = useState(() => pictureOf(id)), [view, setView] = useState(picture?.view ?? { original: true, turns: 0 }), [shown, setShown] = useState<Shown | null>(null), [cleaning, setCleaning] = useState(false)
+  const plain = useMemo(() => (picture ? URL.createObjectURL(picture.base) : ''), [picture]), same = !!picture && view.original === picture.view.original && view.turns === picture.view.turns
   const [value, setValue] = useState<Fields>(() => ({ name: g ? tx(g.name) : '', type: g?.type ?? 0, color: g?.color ?? '#7890af', tag: g?.tag ?? 0, labels: g?.labels ?? null }))
   if (!g) return <BackLink label={t('Back', 'Kembali')} />
   const save = () => {
     const name = value.name.trim()
     if (!name) return toast(T('Name your item.', 'Namakan item anda.'))
-    void updateGarment(id, { ...value, labels: value.labels ?? undefined, name: name === g.name.en || name === g.name.ms ? g.name : { en: name, ms: name } })
+    void updateGarment(id, { ...value, labels: value.labels ?? undefined, name: name === g.name.en || name === g.name.ms ? g.name : { en: name, ms: name } }, picture && !same ? { base: picture.base, view, shown } : undefined)
   }
-  return <><BackLink label={t('Back', 'Kembali')} /><h2>{t('Edit item', 'Ubah item')}</h2><div className="editPhoto"><Photo g={g} label={tx(g.name)} /></div><GarmentFields value={value} onChange={change => setValue(v => ({ ...v, ...change }))} /><button type="button" className="primary" onClick={save}>{t('Save changes', 'Simpan perubahan')}</button></>
+  return <><BackLink label={t('Back', 'Kembali')} /><h2>{t('Edit item', 'Ubah item')}</h2><div className={'editPhoto' + (cleaning ? ' cleaning' : '')}><img src={same ? g.photo : shown?.url ?? plain} alt={tx(g.name)} /></div>{picture && <PhotoTools base={picture.base} view={view} onView={setView} onShown={(next, busy) => { setShown(next); setCleaning(busy) }} />}<GarmentFields value={value} onChange={change => setValue(v => ({ ...v, ...change }))} /><button type="button" className="primary" disabled={cleaning} onClick={save}>{t('Save changes', 'Simpan perubahan')}</button></>
 }

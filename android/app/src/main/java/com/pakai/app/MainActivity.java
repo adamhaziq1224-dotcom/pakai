@@ -33,7 +33,8 @@ public final class MainActivity extends Activity {
     private static final String HOST = "app.pakai.localhost", HOME = "https://" + HOST + "/index.html";
     private static final int PICK = 1, CAMERA = 2;
     private static final Map<String, String> TYPES = Map.of(
-        "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "jpg", "image/jpeg");
+        "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "jpg", "image/jpeg", "woff2", "font/woff2",
+        "mjs", "text/javascript", "wasm", "application/wasm", "onnx", "application/octet-stream");
 
     private WebView web;
     private Online online;
@@ -57,6 +58,7 @@ public final class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         online = new Online(web);
         web.addJavascriptInterface(online, "pakaiOnline");
+        web.addJavascriptInterface(new Touch(web), "pakaiTouch");
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new Files());
 

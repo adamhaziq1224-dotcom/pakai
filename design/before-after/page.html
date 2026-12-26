@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAKAI before and after</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,"Segoe UI",sans-serif;background:#efe4e4;color:#2c1c28;min-height:100vh;display:flex;justify-content:center;align-items:center;gap:44px;padding:22px 20px}
+.side{flex:none;width:276px}.side h1{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.03em;margin-bottom:8px}.side p{font-size:14px;line-height:1.55;color:#6c5a65}.side h2{font-size:13px;margin:12px 0 6px}
+.seg{display:flex;background:#fff;border-radius:18px;padding:4px;gap:4px}
+.seg button{flex:1;font:600 13px/1.4 inherit;font-family:inherit;min-height:44px;padding:6px;border:0;border-radius:14px;background:none;color:inherit;cursor:pointer}.seg [aria-pressed=true]{background:#582944;color:#fff}
+ul{padding-left:18px;font-size:13px;line-height:1.55}
+.again{margin-top:16px;width:100%;font:600 14px inherit;font-family:inherit;min-height:44px;border-radius:14px;border:1px solid #58294440;background:#fff;color:#582944;cursor:pointer}
+:focus-visible{outline:3px solid #a14d7c;outline-offset:2px}
+.phones{flex:none;display:flex;gap:46px}
+figure{flex:none}
+figcaption{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:20px}
+.old figcaption{color:#6c5a65}.new figcaption{color:#582944}
+.phone{border-radius:42px;overflow:hidden;background:#f7f4f1;box-shadow:0 0 0 9px #161016,0 40px 80px -24px #2c1c2880;display:flex;flex-direction:column}
+.bar{flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;font-size:13px;font-weight:600}.bar svg{height:12px}
+iframe{flex:1;width:100%;border:0;background:#f7f4f1}
+@media(min-width:941px) and (max-height:880px){.side .try{display:none}}
+/* Narrow windows: the settings go above the two phones. */
+@media(max-width:940px){body{flex-direction:column;justify-content:flex-start;gap:18px;padding:16px 12px}.side{width:100%;max-width:640px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.side h1,.side>p,.side .try{grid-column:1/-1}.side .set h2{margin:4px 0 5px}.side .try{display:none}.again{margin:0;align-self:end}}
+</style></head><body>
+<aside class="side"><h1>PAKAI before and after</h1><p>Both phones run your real app. Tap or scroll one and the other follows, so you can compare the same page.</p>
+<div class="set"><h2 id="l1">Language</h2><div class="seg" id="lang" role="group" aria-labelledby="l1"><button data-v="en">English</button><button data-v="ms">Bahasa Melayu</button></div></div>
+<div class="set"><h2 id="l2">Phone width</h2><div class="seg" id="size" role="group" aria-labelledby="l2"><button data-v="320">320</button><button data-v="360">360</button><button data-v="390">390</button></div></div>
+<div class="set"><h2 id="l3">Move together</h2><div class="seg" id="sync" role="group" aria-labelledby="l3"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+<div class="set"><h2 id="l4">Motion speed</h2><div class="seg" id="speed" role="group" aria-labelledby="l4"><button data-v="1">Normal</button><button data-v="0.2">Slow motion</button></div></div>
+<div class="set"><h2 id="l5">Photo loading</h2><div class="seg" id="photos" role="group" aria-labelledby="l5"><button data-v="fast">Normal</button><button data-v="slow">Slow photos</button></div></div>
+<div class="try"><h2>What to try on the After phone</h2><ul><li>Press and pull Home down: new outfits</li><li>Tap an outfit, then pull its details down to close</li><li>Hold an outfit card for half a second: its menu opens</li><li>Wardrobe: own a piece, then drag it left</li><li>Change tabs, tap the logo, scroll: soft motion</li><li>Choose Slow photos: photos shine, then fade in</li></ul></div>
+<button class="again" id="again">Start again</button></aside>
+<main class="phones" id="phones"></main>
+<script>
+/*DATA*/
+const $=s=>document.querySelector(s),START={lang:'en',size:'390',sync:'on',speed:'1',photos:'fast'};let st={...START};
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),text=s=>new TextDecoder().decode(bytes(s)),urls={},TYPE={jpg:'image/jpeg',webp:'image/webp',woff2:'font/woff2'};
+/* Each photo becomes a local address the first time it is needed. Both phones share it. */
+const photo=n=>urls[n]||(DATA.files[n]?urls[n]=URL.createObjectURL(new Blob([bytes(DATA.files[n])],{type:TYPE[n.split('.').pop()]})):'');
+const KINDS=[['before','old','Before'],['after','new','After']],code={};
+for(const [k] of KINDS)code[k]={js:text(DATA[k].js),css:text(DATA[k].css).replace(/url\((\/[\w/.-]+)\)/g,(_,n)=>`url(${photo(n)})`)};
+$('#phones').innerHTML=KINDS.map(([k,c,t])=>`<figure class="${c}"><figcaption>${t}</figcaption><div class="phone"><div class="bar" aria-hidden="true"><span class="clock"></span><svg viewBox="0 0 60 12" fill="#2c1c28"><path d="M0 8h3v4H0zM5 6h3v6H5zM10 3h3v9h-3zM15 0h3v12h-3z"/><rect x="34" y="1" width="22" height="10" rx="3"/><rect x="57" y="4" width="2" height="4" rx="1"/></svg></div><iframe id="${k}" title="PAKAI ${t.toLowerCase()}"></iframe></div></figure>`).join('');
+const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
+/* There is no server here, so Pakai AI uses the app's own matching. */
+async function answer(input,init){const u=String(input?.url??input);if(u.endsWith('/catalog/catalog.json'))return json(DATA.catalog);if(u.endsWith('/catalog-labels.json'))return json(DATA.labels);if(u.endsWith('/api/status'))return json({configured:false});if(u.startsWith('/api/'))return json({code:'missing_key'},503);return fetch(DATA.files[u]?photo(u):input,init)}
+const docOf=k=>$('#'+k).contentDocument,other=k=>k==='before'?'after':'before';
+function start(){for(const [k] of KINDS){const old=$('#'+k),n=old.cloneNode();old.replaceWith(n);const w=n.contentWindow,d=n.contentDocument;d.open();d.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div></body></html>');d.close();
+w.photo=photo;w.fetch=answer;
+/* The gestures are for fingers. Here the mouse plays the finger. */
+const kind=Object.getOwnPropertyDescriptor(w.PointerEvent.prototype,'pointerType');Object.defineProperty(w.PointerEvent.prototype,'pointerType',{...kind,get(){const v=kind.get.call(this);return v==='mouse'?'touch':v}});
+
+/* Slow photos: each address is handed over late, like a weak connection. */
+const set=w.Element.prototype.setAttribute,late=(img,v)=>{if(st.photos!=='slow')return set.call(img,'src',v);if(img.wanted===v)return;img.wanted=v;setTimeout(()=>set.call(img,'src',v),1300+Math.random()*900)};
+w.Element.prototype.setAttribute=function(n,v){n==='src'&&this.tagName==='IMG'?late(this,v):set.call(this,n,v)};const own=Object.getOwnPropertyDescriptor(w.HTMLImageElement.prototype,'src');Object.defineProperty(w.HTMLImageElement.prototype,'src',{...own,set(v){late(this,v)}});
+const s=d.createElement('style');s.textContent=code[k].css+'\n*{scrollbar-width:none}*::-webkit-scrollbar{display:none}body{-webkit-user-select:none;user-select:none}img{-webkit-user-drag:none}';d.head.append(s);follow(k,d,w);const j=d.createElement('script');j.textContent='(function(){'+code[k].js+'\n})()';d.body.append(j)}
+if(st.lang==='ms')setLang(20)}
+function setLang(tries=0){for(const [k] of KINDS){const b=docOf(k).querySelector('.langButton');if(!b){if(tries)setTimeout(()=>setLang(tries-1),150);return}const now=b.textContent.trim()==='BM'?'ms':'en';if(now!==st.lang)b.click()}}
+
+/* Moving together: the same button, field or scroll place is found in the other phone by its order on the page. */
+const TAPS='button,a[href],summary,.veil',live=(d,q)=>[...d.querySelectorAll(q)].filter(e=>!e.closest('.closing')),busy=new WeakSet();
+function follow(k,d,w){
+const twin=(e,q)=>{const i=live(d,q).indexOf(e);return i<0?null:live(docOf(other(k)),q)[i]};
+d.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a){e.preventDefault();if(e.isTrusted)open(a.href,'_blank','noopener');return}if(!e.isTrusted||st.sync!=='on')return;const b=e.target.closest(TAPS);if(!b)return;const t=twin(b,TAPS);if(t&&t.textContent.trim()===b.textContent.trim())t.click()},true);
+/* A pull in the new app presses the matching button in the old one. */
+if(k==='after')d.addEventListener('pointerup',()=>{if(st.sync!=='on')return;const o=docOf('before'),y=e=>parseFloat((e?.style.translate||'').split(' ')[1])||0,again=[...o.querySelectorAll('main button')].find(b=>/^(Try another combination|Cuba padanan lain)$/.test(b.textContent.trim()));if(y(d.querySelector('main'))>65)(again??o.querySelector('.shuffle'))?.click();setTimeout(()=>{if(!d.querySelector('.recipeSheet:not(.closing)'))o.querySelector('.recipeSheet .cross')?.click()},120)},true);
+d.addEventListener('change',e=>{if(!e.isTrusted||st.sync!=='on'||e.target.type==='file')return;const t=twin(e.target,'input,select');if(!t)return;const p=t.tagName==='SELECT'?HTMLSelectElement:HTMLInputElement,W=docOf(other(k)).defaultView;Object.getOwnPropertyDescriptor(W[p.name].prototype,'value').set.call(t,e.target.value);for(const n of['input','change'])t.dispatchEvent(new W.Event(n,{bubbles:true}))},true);
+d.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Escape'&&st.sync==='on')docOf(other(k)).querySelector('[role=dialog]')?.dispatchEvent(new (docOf(other(k)).defaultView.KeyboardEvent)('keydown',{key:'Escape',bubbles:true}))},true);
+d.addEventListener('scroll',e=>{const s=e.target;if(st.sync!=='on'||!s.matches)return;if(busy.has(s)){busy.delete(s);return}const q=s.matches('.rail')?'.rail':s.matches('main')?'main':s.matches('.reading')?'.reading':s.matches('.dashBody')?'.dashBody':'';if(!q)return;const t=twin(s,q);if(!t)return;
+const across=q==='.rail',size=x=>across?x.scrollWidth-x.clientWidth:x.scrollHeight-x.clientHeight,at=(across?s.scrollLeft:s.scrollTop)/(size(s)||1),to=place(s,t,across)??Math.round(at*size(t)),now=across?t.scrollLeft:t.scrollTop;if(Math.abs(to-now)>1){busy.add(t);t.scrollTo({[across?'left':'top']:to,behavior:'instant'})}},true)}
+/* Pages differ a little in height, so the block at the top of one phone is lined up with the same block in the other. */
+function place(s,t,across){if(across)return null;const a=[...s.children],b=[...t.children],y=s.scrollTop;if(a.length!==b.length||!a.length)return null;const top=(e,p)=>e.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop;let i=0;while(i<a.length-1&&top(a[i+1],s)<=y+20)i++;const h=a[i].getBoundingClientRect().height||1;return Math.round(top(b[i],t)+(y-top(a[i],s))/h*b[i].getBoundingClientRect().height)}
+
+function show(){for(const k of Object.keys(START))document.querySelectorAll('#'+k+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k]))}
+/* Shrinks both phones when the window is too small for them. */
+function fit(){const w=+st.size,h=w===320?700:w===360?780:844,stacked=innerWidth<=940,side=$('.side').getBoundingClientRect(),roomW=innerWidth-(stacked?24:side.width+44+40),roomH=stacked?Math.max(innerHeight-side.height-60,420):innerHeight-44;for(const p of document.querySelectorAll('.phone')){p.style.width=w+'px';p.style.height=h+'px'}$('#phones').style.zoom=Math.max(.36,Math.min(1,roomW/(2*w+46+18),roomH/(h+66)))}
+document.addEventListener('click',e=>{if(e.target.id==='again'){st={...START};show();fit();return start()}const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.id;st[k]=b.dataset.v;show();if(k==='lang')setLang();if(k==='size')fit()});
+addEventListener('resize',fit);
+(function slow(){for(const [k] of KINDS)for(const a of docOf(k)?.getAnimations?.()??[])if(a.playbackRate!==+st.speed)a.playbackRate=+st.speed;requestAnimationFrame(slow)})();
+setInterval(()=>{const t=new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'});document.querySelectorAll('.clock').forEach(c=>c.textContent=t);const b=docOf('after')?.querySelector('.langButton');if(b){const l=b.textContent.trim()==='BM'?'ms':'en',o=docOf('before').querySelector('.langButton');if(st.sync==='on'&&o&&o.textContent===b.textContent&&l!==st.lang){st.lang=l;show()}}},400);
+const font=document.createElement('style');font.textContent=(code.after.css.match(/@font-face\s*\{[^}]*\}/)||[''])[0];document.head.append(font);
+start();show();fit();
+</script></body></html>

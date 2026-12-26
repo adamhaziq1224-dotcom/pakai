@@ -40,7 +40,7 @@ function Settings() {
 
 const FOCUSABLE = 'button:not(:disabled), a[href], input, select'
 /** Opened from the PAKAI logo: a summary of the wardrobe, shortcuts and settings. */
-export function Dashboard({ close, openTab }: { close: () => void; openTab: (page: number) => void }) {
+export function Dashboard({ close, closing, openTab }: { close: () => void; closing: boolean; openTab: (page: number) => void }) {
   const { ctx, closet: inventory, savedInputs, bookmarked, profile, fashion, setSource, push, t, tx } = useApp(), [settings, setSettings] = useState(false)
   const panel = useRef<HTMLDivElement>(null), looks = useMemo(() => ownLooks(ctx).length, [ctx]), name = tx(FASHION_NAMES[FASHIONS.indexOf(fashion)])
   // Each view starts with its own close or back button.
@@ -54,8 +54,8 @@ export function Dashboard({ close, openTab }: { close: () => void; openTab: (pag
   const visit = (page: number, then?: () => void) => { close(); openTab(page); then?.() }
   return (
     <>
-      <div className="veil dashVeil" onClick={close} />
-      <div ref={panel} className="dashboard" role="dialog" aria-modal="true" aria-label={settings ? t('Settings', 'Tetapan') : t('My dashboard', 'Papan pemuka saya')} onKeyDown={keys}>
+      <div className={'veil dashVeil' + (closing ? ' closing' : '')} onClick={close} />
+      <div ref={panel} className={'dashboard' + (closing ? ' closing' : '')} inert={closing} role={closing ? undefined : 'dialog'} aria-modal={closing ? undefined : true} aria-label={settings ? t('Settings', 'Tetapan') : t('My dashboard', 'Papan pemuka saya')} onKeyDown={keys}>
         {settings ? (
           <div className="dashBody"><div className="dashTop"><button type="button" onClick={() => setSettings(false)}><Glyph name="back" /><Sr>{t('Back to dashboard', 'Kembali ke papan pemuka')}</Sr></button><h2>{t('Settings', 'Tetapan')}</h2></div><Settings /></div>
         ) : (
